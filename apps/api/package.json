@@ -1,0 +1,22 @@
+{
+  "name": "@sanayihub/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "predev": "pnpm build",
+    "dev": "concurrently --kill-others-on-fail \"tsc -p tsconfig.json --watch\" \"node --watch dist/main.js\"",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --max-warnings=0",
+    "test": "pnpm build && node --test dist/*.test.js"
+  },
+  "dependencies": {
+    "@nestjs/common":"12.0.1","@nestjs/core":"12.0.1","@nestjs/platform-express":"12.0.1",
+    "@nestjs/swagger":"12.0.1","@prisma/adapter-pg":"7.10.0","@prisma/client":"7.10.0",
+    "dotenv":"17.4.2","pg":"8.23.0","reflect-metadata":"0.2.2","rxjs":"7.8.2",
+    "helmet":"8.3.0"
+  },
+  "devDependencies": {"@types/node":"26.4.0","@types/express":"5.0.6","typescript":"6.0.3","concurrently":"10.0.5","eslint":"9.39.5","typescript-eslint":"8.68.0"}
+}

@@ -1,0 +1,13 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/api/src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+model IndustrialZone {
+  id String @id @default(uuid()) @db.Uuid
+  slug String @unique
+  name String
+  createdAt DateTime @default(now())
+}

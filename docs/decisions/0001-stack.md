@@ -1,0 +1,2 @@
+# ADR 0001 — Adopt ETIC-style foundation
+Accepted: pnpm monorepo with independent Next.js web and NestJS REST API; PostgreSQL/Prisma, pgvector-ready image; mobile Expo later. Gemini server adapter planned with opt-in quota gate. No microservices or external graph DB initially. Keep product and research data scoped to ASBAŞ. ETIC dependency versions reused as starting baseline; verify install/build and update deliberately rather than floating latest.

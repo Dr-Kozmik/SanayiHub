@@ -1,0 +1,22 @@
+name: sanayihub
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sanayihub}
+      POSTGRES_USER: ${POSTGRES_USER:-sanayihub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sanayihub_dev_only}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes: [sanayihub_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.31.0
+    profiles: [mail]
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+volumes:
+  sanayihub_pg:
