@@ -1,3 +1,4 @@
+import type { ListingQuery } from './market.controller.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { requireCompany, visibleCompanies, type Actor } from '../auth/actor.js';
 import { audit } from '../common/audit.js';
@@ -22,10 +23,17 @@ export class MarketService {
     });
   }
 
-  async listings(actor: Actor, q: { zoneId?: string; kind?: 'SUPPLY' | 'NEED'; search?: string; materialId?: string; mine?: boolean; page: number; pageSize: number }) {
+  async listings(actor: Actor, q: ListingQuery) {
     const where: Prisma.ListingWhereInput = {
       AND: [
         q.mine ? { companyId: requireCompany(actor) } : { status: 'ACTIVE', reservedQuantity: { lt: this.db.listing.fields.quantity }, company: { AND: [visibleCompanies(actor), q.zoneId ? { zoneId: q.zoneId } : {}] } },
+        q.saved === 'true' ? { favorites: { some: { userId: actor.userId } } } : {},
+        { tradeType: q.tradeType, resourceType: q.resourceType, origin: q.origin },
+        q.sector ? { company: { sector: { contains: q.sector, mode: 'insensitive' } } } : {},
+        q.grade ? { OR: [{ grade: { equals: q.grade, mode: 'insensitive' } }, { acceptedGrades: { has: q.grade } }] } : {},
+        q.maxTry ? { currency: 'TRY', tradeType: 'SALE', unitPriceMinor: { lte: q.maxTry } } : {},
+        q.available ? { AND: [{ OR: [{ availableFrom: null }, { availableFrom: { lte: q.available } }] },
+          { OR: [{ availableUntil: null }, { availableUntil: { gte: q.available } }] }] } : {},
         q.kind ? { kind: q.kind } : {},
         q.materialId ? { materialId: q.materialId } : {},
         q.search ? { OR: [{ title: { contains: q.search, mode: 'insensitive' } }, { material: { name: { contains: q.search, mode: 'insensitive' } } }] } : {},
@@ -43,7 +51,23 @@ export class MarketService {
       where: { id, OR: [{ companyId: actor.companyId ?? '00000000-0000-0000-0000-000000000000' }, { status: 'ACTIVE', company: visibleCompanies(actor) }] }, include,
     });
     if (!row) throw new NotFoundException('İlan bulunamadı');
-    return { ...row, isOwn: row.companyId === actor.companyId };
+    const favorite = await this.db.listingFavorite.findUnique({ where: { userId_listingId: { userId: actor.userId, listingId: id } } });
+    return { ...row, saved: !!favorite, isOwn: row.companyId === actor.companyId };
+  }
+
+  async favorite(actor: Actor, listingId: string, saved: boolean) {
+    const data = { userId: actor.userId, listingId };
+    if (saved) {
+      await this.listing(actor, listingId);
+      await this.db.listingFavorite.upsert({ where: { userId_listingId: data }, create: data, update: {} });
+    } else await this.db.listingFavorite.deleteMany({ where: data });
+    return { saved };
+  }
+
+  private validateTerms({ tradeType = 'SALE', unitPriceMinor: price, barterTerms }: Pick<ListingInput, 'tradeType' | 'unitPriceMinor' | 'barterTerms'>) {
+    if ((tradeType === 'BARTER') !== !!barterTerms) throw new ConflictException('Yalnız takasta karşılık şartı zorunludur');
+    if (tradeType === 'SALE' ? price === 0 : price !== 0)
+      throw new ConflictException('Satış fiyatı pozitif veya belirsiz, takas ve bedelsiz devir fiyatı sıfır olmalı');
   }
 
   private async assertPublishable(companyId: string) {
@@ -53,6 +77,7 @@ export class MarketService {
 
   async create(actor: Actor, data: ListingInput, publish: boolean) {
     const companyId = requireCompany(actor);
+    this.validateTerms(data);
     if (publish) await this.assertPublishable(companyId);
     if (!(await this.db.material.findUnique({ where: { id: data.materialId } }))) throw new NotFoundException('Malzeme bulunamadı');
     // Sentetik firmanın kaydı da sentetiktir; demo etiketi kaybolmaz.
@@ -72,12 +97,17 @@ export class MarketService {
     if (!current) throw new NotFoundException('İlan bulunamadı');
     if (data.status === 'ACTIVE') await this.assertPublishable(companyId);
     if (data.quantity !== undefined && current.reservedQuantity.gt(data.quantity as string)) throw new ConflictException('Miktar, anlaşmaya bağlanmış miktarın altına inemez');
-    if (data.unit && data.unit !== current.unit && (await this.db.offer.count({ where: { listingId: id, status: { in: ['PENDING', 'ACCEPTED'] } } })))
-      throw new ConflictException('Açık teklif varken birim değiştirilemez');
+    this.validateTerms({ ...current, ...data });
     const from = data.availableFrom === undefined ? current.availableFrom : data.availableFrom;
     const until = data.availableUntil === undefined ? current.availableUntil : data.availableUntil;
     if (from && until && new Date(from) > new Date(until)) throw new ConflictException('Bitiş tarihi başlangıçtan önce olamaz');
     const row = await this.db.$transaction(async (tx) => {
+      const [locked] = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Listing" WHERE id = ${id}::uuid AND "updatedAt" = ${current.updatedAt} FOR UPDATE`;
+      if (!locked) throw new ConflictException('İlan değişti, sayfayı yenileyin');
+      const changed = (['unit', 'currency', 'tradeType', 'barterTerms', 'materialId', 'legalClass', 'lot', 'grade', 'resourceType'] as const)
+        .some((field) => data[field] !== undefined && data[field] !== current[field]);
+      if (changed && await tx.offer.count({ where: { listingId: id, status: { in: ['PENDING', 'ACCEPTED'] } } }))
+        throw new ConflictException('Açık teklif veya anlaşma varken işlem ve ürün koşulları değiştirilemez');
       const updated = await tx.listing.update({ where: { id }, data });
       await audit(tx, actor, 'listing.update', id);
       return updated;

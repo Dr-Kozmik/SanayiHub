@@ -106,6 +106,8 @@ model User {
   mfaEnabled      Boolean           @default(false)
   claims          OwnershipClaim[]
   documents       PrivateDocument[]
+  favorites       ListingFavorite[]
+  messageReads    MessageRead[]
   aiConversations AiConversation[]
   id              String            @id @default(uuid()) @db.Uuid
   email           String            @unique
@@ -150,6 +152,9 @@ model Company {
   claims          OwnershipClaim[]
   tickets         AccountTicket[]
   documents       PrivateDocument[]
+  notifyMatches   Boolean               @default(true)
+  notifyMessages  Boolean               @default(true)
+  notifyLogistics Boolean               @default(true)
   aiConversations AiConversation[]
   id              String                @id @default(uuid()) @db.Uuid
   externalId      String?               @unique
@@ -283,6 +288,12 @@ model ResearchRelation {
 }
 
 model Listing {
+  tradeType        TradeType     @default(SALE)
+  resourceType     ResourceType?
+  barterTerms      String?
+  lot              String?
+  certificate      String?
+  favorites        ListingFavorite[]
   id               String        @id @default(uuid()) @db.Uuid
   externalId       String?       @unique
   companyId        String        @db.Uuid
@@ -363,6 +374,8 @@ model MatchFeedback {
 }
 
 model Offer {
+  tradeType      TradeType       @default(SALE)
+  barterTerms    String?
   id             String          @id @default(uuid()) @db.Uuid
   listingId      String          @db.Uuid
   sellerId       String          @db.Uuid
@@ -390,6 +403,7 @@ model Offer {
 }
 
 model OfferRevision {
+  barterTerms    String?
   id             String   @id @default(uuid()) @db.Uuid
   offerId        String   @db.Uuid
   version        Int
@@ -403,6 +417,7 @@ model OfferRevision {
 }
 
 model Message {
+  reads     MessageRead[]
   id        String   @id @default(uuid()) @db.Uuid
   offerId   String   @db.Uuid
   companyId String   @db.Uuid
@@ -415,6 +430,7 @@ model Message {
 }
 
 model Notification {
+  dedupeKey String?   @unique
   id        String    @id @default(uuid()) @db.Uuid
   companyId String    @db.Uuid
   text      String
@@ -451,6 +467,16 @@ model Carrier {
 }
 
 model Shipment {
+  vehicleMode     VehicleMode    @default(SHARED)
+  vehicleLabel    String?
+  capacityKg      Int?
+  cargoClass      String?
+  volumeM3        Decimal?       @db.Decimal(18, 3)
+  forklift        Boolean?
+  requirements    String?
+  permitNote      String?
+  quoteSource     String?
+  quoteValidUntil DateTime?
   id            String         @id @default(uuid()) @db.Uuid
   agreementId   String         @unique @db.Uuid
   carrierId     String?        @db.Uuid
@@ -707,4 +733,44 @@ model PrivateDocument {
   createdAt DateTime        @default(now())
 
   @@index([purpose, targetId])
+}
+
+enum ResourceType {
+  RAW_MATERIAL
+  SURPLUS
+  USED_EQUIPMENT
+}
+
+enum TradeType {
+  SALE
+  BARTER
+  FREE
+}
+
+enum VehicleMode {
+  OWN
+  CONTRACTED
+  SHARED
+}
+
+model ListingFavorite {
+  userId    String   @db.Uuid
+  listingId String   @db.Uuid
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+  @@index([listingId])
+}
+
+model MessageRead {
+  userId    String   @db.Uuid
+  messageId String   @db.Uuid
+  readAt    DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, messageId])
+  @@index([messageId])
 }

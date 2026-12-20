@@ -73,6 +73,9 @@ export class MatchingService {
     const ids = [listing.materialId, ...rows.flatMap((r) =>
       supply ? (r.fromMaterialId === listing.materialId ? [r.toMaterialId] : []) : (r.toMaterialId === listing.materialId ? [r.fromMaterialId] : []))];
     const others = (await this.counterparts(supply ? 'NEED' : 'SUPPLY', ids, listing.companyId)).filter((o) => o.reservedQuantity.lt(o.quantity));
+    const companyRows = await this.db.company.findMany({ where: { id: { in: [listing.companyId, ...others.map((o) => o.companyId)] } },
+      select: { id: true, visibility: true, notifyMatches: true, zoneId: true } });
+    const companies = new Map(companyRows.map((c) => [c.id, c]));
     const keep: string[] = [];
     for (const other of others) {
       const [s, n] = supply ? [listing, other] : [other, listing];
@@ -82,9 +85,21 @@ export class MatchingService {
         status: result.status, score: result.score, checks: result.checks as unknown as Prisma.InputJsonValue,
         components: result.components as unknown as Prisma.InputJsonValue, distanceM: distance, rulesVersion: RULES_VERSION, inputHash: result.inputHash,
       };
-      await this.db.match.upsert({
+      const match = await this.db.match.upsert({
         where: { supplyId_needId: { supplyId: s.id, needId: n.id } }, create: { supplyId: s.id, needId: n.id, ...data }, update: { ...data, computedAt: new Date() },
       });
+      if (result.status === 'ELIGIBLE') {
+        const notices = [[s, n], [n, s]] as const;
+        await this.db.notification.createMany({
+          data: notices.flatMap(([recipient, otherSide]) => {
+            const otherCompany = companies.get(otherSide.companyId)!;
+            if (!companies.get(recipient.companyId)?.notifyMatches || otherCompany.visibility === 'PRIVATE' ||
+                (otherCompany.visibility === 'ZONE' && otherCompany.zoneId !== recipient.company.zoneId)) return [];
+            return [{ companyId: recipient.companyId, text: 'İlanınız için yeni bir simbiyoz fırsatı var.',
+              link: `/pazar/${recipient.id}`, dedupeKey: `match:${match.id}:${recipient.companyId}` }];
+          }), skipDuplicates: true,
+        });
+      }
     }
     await this.db.match.deleteMany({ where: { ...own, [supply ? 'needId' : 'supplyId']: { notIn: keep } } });
   }
