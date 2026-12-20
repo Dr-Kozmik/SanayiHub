@@ -11,3 +11,6 @@ Next: team uploads research under data/research/; review sources and agree schem
 - Actual API liveness 200; readiness 503 with database absent as expected.
 - Docker is unavailable in this runner; real PostgreSQL startup/migration/readiness + VPS deployment are not verified. CI is configured, not yet observed.
 - No Gemini calls; provider and UI features are plans, not implemented.
+
+## Implementation handoff
+Scope expanded by user: web-first product implementation including interactive 2D/3D and AI-responsive dashboard. See [implementation checklist](implementation.md), [handoff](HANDOFF.md), [design brief](../design/README.md) and root CLAUDE.md. P0 verification above remains historical; do not mark new modules done before tests. Start checkpoint A and advance in small slices. Expo follows stable web. No production launch/paid Gemini yet.
