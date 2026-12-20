@@ -54,6 +54,7 @@ test('ilan yayınlanınca eşleşme komşuluğu hesaplanır, kapanınca silinir;
   assert.equal((await buyer('POST', `/matches/${matches[0].id}/feedback`, { useful: false, reason: 'Kaplama uygun değil' })).status, 200);
   assert.equal((await buyer('PATCH', `/listings/${id}`, { status: 'CLOSED' })).status, 200);
   assert.equal((await buyer('GET', `/matches?listingId=${id}`)).body.length, 0);
+  assert.equal(await t.db.match.count({where:{needId:id}}),0);
 });
 test('özel akış yalnız sahibine görünür; firma yalnız kendi profilini düzenler', async () => {
   const me = (await seller('GET', '/auth/me')).body;

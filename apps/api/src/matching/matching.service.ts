@@ -85,21 +85,30 @@ export class MatchingService {
         status: result.status, score: result.score, checks: result.checks as unknown as Prisma.InputJsonValue,
         components: result.components as unknown as Prisma.InputJsonValue, distanceM: distance, rulesVersion: RULES_VERSION, inputHash: result.inputHash,
       };
-      const match = await this.db.match.upsert({
-        where: { supplyId_needId: { supplyId: s.id, needId: n.id } }, create: { supplyId: s.id, needId: n.id, ...data }, update: { ...data, computedAt: new Date() },
-      });
-      if (result.status === 'ELIGIBLE') {
-        const notices = [[s, n], [n, s]] as const;
-        await this.db.notification.createMany({
-          data: notices.flatMap(([recipient, otherSide]) => {
-            const otherCompany = companies.get(otherSide.companyId)!;
-            if (!companies.get(recipient.companyId)?.notifyMatches || otherCompany.visibility === 'PRIVATE' ||
-                (otherCompany.visibility === 'ZONE' && otherCompany.zoneId !== recipient.company.zoneId)) return [];
-            return [{ companyId: recipient.companyId, text: 'İlanınız için yeni bir simbiyoz fırsatı var.',
-              link: `/pazar/${recipient.id}`, dedupeKey: `match:${match.id}:${recipient.companyId}` }];
-          }), skipDuplicates: true,
+      // A parallel recomputation can still hold a copy of a just-closed listing.
+      await this.db.$transaction(async tx => {
+        const current = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Listing"
+          WHERE status = 'ACTIVE' AND "reservedQuantity" < quantity
+          AND ((id = ${s.id}::uuid AND "updatedAt" = ${s.updatedAt})
+            OR (id = ${n.id}::uuid AND "updatedAt" = ${n.updatedAt}))
+          ORDER BY id FOR SHARE`;
+        if (current.length !== 2) return;
+        const match = await tx.match.upsert({
+          where: { supplyId_needId: { supplyId: s.id, needId: n.id } }, create: { supplyId: s.id, needId: n.id, ...data }, update: { ...data, computedAt: new Date() },
         });
-      }
+        if (result.status === 'ELIGIBLE') {
+          const notices = [[s, n], [n, s]] as const;
+          await tx.notification.createMany({
+            data: notices.flatMap(([recipient, otherSide]) => {
+              const otherCompany = companies.get(otherSide.companyId)!;
+              if (!companies.get(recipient.companyId)?.notifyMatches || otherCompany.visibility === 'PRIVATE' ||
+                  (otherCompany.visibility === 'ZONE' && otherCompany.zoneId !== recipient.company.zoneId)) return [];
+              return [{ companyId: recipient.companyId, text: 'İlanınız için yeni bir simbiyoz fırsatı var.',
+                link: `/pazar/${recipient.id}`, dedupeKey: `match:${match.id}:${recipient.companyId}` }];
+            }), skipDuplicates: true,
+          });
+        }
+      });
     }
     await this.db.match.deleteMany({ where: { ...own, [supply ? 'needId' : 'supplyId']: { notIn: keep } } });
   }
@@ -131,7 +140,7 @@ export class MatchingService {
   async list(actor: Actor, q: { listingId?: string; status?: 'ELIGIBLE' | 'NEEDS_REVIEW' | 'REJECTED'; zoneId?: string }) {
     const scope: Prisma.ListingWhereInput = q.zoneId && managesZone(actor, q.zoneId)
       ? { company: { zoneId: q.zoneId } } : { companyId: actor.companyId ?? '00000000-0000-0000-0000-000000000000' };
-    const visible = { company: visibleCompanies(actor) };
+    const visible = { status: 'ACTIVE' as const, company: visibleCompanies(actor) };
     const rows = await this.db.match.findMany({
       where: {
         AND: [
