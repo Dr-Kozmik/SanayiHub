@@ -1,3 +1,4 @@
+import { mappedPoint } from '../directory/location.js';
 import type { ShipmentInput } from './logistics.controller.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { managesZone, requireCompany, requireCompanyAdmin, type Actor } from '../auth/actor.js';
@@ -23,8 +24,8 @@ export class LogisticsService {
 
   private party = (id: string): Prisma.OfferWhereInput => ({ OR: [{ sellerId: id }, { buyerId: id }] });
   private async places(ids: string[]) {
-    const rows = await this.db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, zoneId: true, origin: true, facilities: { where: { lat: { not: null }, lon: { not: null }, geoSource: { not: null } }, take: 1 } } });
-    return new Map(rows.map((c) => [c.id, { id: c.id, name: c.name, zoneId: c.zoneId, origin: c.origin, point: c.facilities[0] && (c.origin === 'DEMO' || !/temsili|sentetik|örnek/i.test(c.facilities[0].geoSource!)) ? ({ lat: c.facilities[0].lat!, lon: c.facilities[0].lon! } satisfies Point) : null }]));
+    const rows = await this.db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, zoneId: true, origin: true, facilities: { select:{ lat:true, lon:true, geoSource:true, footprint:true }, take: 2 } } });
+    return new Map(rows.map((c) => [c.id, { id: c.id, name: c.name, zoneId: c.zoneId, origin: c.origin, point: c.facilities.length===1 && c.facilities[0] && c.facilities[0].lat!==null && c.facilities[0].lon!==null && (c.origin === 'DEMO' || (mappedPoint(c.facilities[0]) && !/temsili|sentetik|örnek/i.test(c.facilities[0].geoSource!))) ? ({ lat: c.facilities[0].lat!, lon: c.facilities[0].lon! } satisfies Point) : null }]));
   }
 
   async list(actor: Actor) {

@@ -5,7 +5,8 @@
 - W01–04 web ilk dilim. apps/web/app/(app) ana sayfa ve simbiyoz, components/assistant ve candidates, lib/api ve assistant. Konuşma sürümü, tek mesajlık izin, güvenli rotalar, iki yönlü kanıt ve aday listesi.
 - Web typecheck, lint ve 7 unit testi geçti. İzole PostgreSQL üzerinde eski beş migration, araştırma dry-run ve iki aktarım başarılı. 454 firma, 408 malzeme, 2142 akış, 634 aday, 4 bina. CSV ve mobil npm kilidi yerel değişiklikleri korunuyor.
 - API birleşimi 6704dd1. W02–07, W09–12 API ilk dilimleri (4032a60, 597c53b, 05a2c66). Accounts ve commerce migration izole v11_root ve test veritabanlarına uygulandı. Kapanan ilan eşleşmesinin paralel işlemde yeniden yazılması giderildi. pnpm test:integration ilk çalışmada 26/27, düzeltme sonrası 27/27.
-- Sonraki adım aylık metrikler, hesap ve ticaret ekranları, birleşik tarayıcı testi. Üretim ve canlı Gemini denenmedi.
+- W05–12 web hesap, yönetim, ilan, bildirim ve sevkiyat ekranları 8174e1d ve be43d0e. W17 yerel Compose ve runbook 2715883. W13 aylık göstergeler ve 20261220113000_monthly_metrics. 28 API birim, 30 DB entegrasyon, web 7 ve mobil 8 test geçti. Web ve mobil lint ve typecheck geçti. İlk Chrome koşusu 17 senaryo geçti. Aylık form ve son erişim kapsamı değişiklikleri için tekrar koşulacak.
+- Sonraki adım üyelik kapsamı migration, mobil MFA, son regresyon. Üretim ve canlı Gemini denenmedi.
 
 ## Önceki bütünleştirme
 Last update: 2026-12-20. Web V2 ve mobil dalları main'e bütünleştirildi (son commit için `git log`; bu dosyadaki SHA'ya güvenmeyin).

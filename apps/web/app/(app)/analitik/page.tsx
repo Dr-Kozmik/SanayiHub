@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Monthly } from '@/components/monthly';
 import { EnergyChart } from '@/components/energy-chart';
 import { useSession } from '@/components/session';
 import { Async, Badge, Button, Empty, ErrorBox, Field, inputClass, OriginBadge, PageHeader, Panel, Tabs } from '@/components/ui';
@@ -10,8 +11,15 @@ import type { Energy, Origin } from '@/lib/types';
 
 export default function Analytics() {
   const { me, zone } = useSession();
-  const [tab, setTab] = useState<'enerji' | 'etki' | 'aktar'>('enerji');
-  return <><PageHeader title="Analitik" /><Tabs value={tab} onChange={setTab} items={[['enerji', 'Enerji'], ...(me.companyId ? [['etki', 'Karbon ve kaynak etkisi'], ['aktar', 'Sayaç verisi aktar']] as ['etki' | 'aktar', string][] : [])]} />{tab === 'enerji' ? <EnergyView zoneId={zone.id} /> : tab === 'etki' ? <Impact /> : <Import canImport={me.isCompanyAdmin} />}</>;
+  type Tab='enerji'|'etki'|'aktar'|'aylik';
+  const [tab,setTab]=useState<Tab>('enerji');
+  const canReport=!!me.companyId && (me.isCompanyAdmin || me.specialty==='ENERGY');
+  const items:[Tab,string][]=[['enerji','Enerji']];
+  if(me.companyId)items.push(['etki','Karbon ve kaynak etkisi']);
+  if(canReport)items.push(['aylik','Aylık göstergeler'],['aktar','Sayaç verisi aktar']);
+  return <><PageHeader title="Analitik" /><Tabs value={tab} onChange={setTab} items={items}/>
+    {tab==='enerji'?<EnergyView zoneId={zone.id}/>:tab==='etki'?<Impact/>:tab==='aylik'&&canReport?
+      <Monthly key={me.companyId} admin={me.isCompanyAdmin} demo={me.company?.origin==='DEMO'}/>:<Import canImport={canReport}/>}</>;
 }
 const pct = (v: number | null) => (v === null ? 'Karşılaştırılamıyor' : `${v > 0 ? '+' : v < 0 ? '-' : ''}%${num(Math.abs(v), 1)}`);
 function EnergyView({ zoneId }: { zoneId: string }) {
