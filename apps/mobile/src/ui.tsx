@@ -160,14 +160,14 @@ export function Orb() {
     </Svg>
   );
 }
-export function Logo({ width = 132 }: { width?: number }) {
+export function Logo({ width = 94 }: { width?: number }) {
   return (
     <Image
       accessibilityLabel="SİMBİO₂"
       accessible
       source={require('../assets/simbio2.png')}
       resizeMode="contain"
-      style={{ width, maxWidth: '100%', aspectRatio: 1282 / 380, alignSelf: 'center' }}
+      style={{ width, height: Math.round(width * 380 / 1282), maxWidth: '100%', alignSelf: 'center' }}
     />
   );
 }
