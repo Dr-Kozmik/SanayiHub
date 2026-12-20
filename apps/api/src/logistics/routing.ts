@@ -1,6 +1,6 @@
 import { distanceM, type Point } from '../common/geo.js';
 
-export interface Load { id: string; kg: number; start: number; end: number; pickup: Point; dropoff: Point }
+export interface Load { compatibility?: string; id: string; kg: number; start: number; end: number; pickup: Point; dropoff: Point }
 export interface Stop { loadId: string; type: 'pickup' | 'dropoff'; point: Point }
 export interface Route { loadIds: string[]; totalKg: number; windowStart: number; windowEnd: number; stops: Stop[]; distanceM: number; separateDistanceM: number }
 
@@ -25,7 +25,7 @@ export function groupLoads(loads: Load[], capacityKg: number): Route[] {
   const groups: { loads: Load[]; kg: number; start: number; end: number }[] = [];
   for (const l of [...loads].sort((a, b) => a.start - b.start || a.id.localeCompare(b.id))) {
     if (l.kg > capacityKg) continue;
-    const g = groups.find((x) => x.kg + l.kg <= capacityKg && Math.max(x.start, l.start) < Math.min(x.end, l.end));
+    const g = groups.find((x) => x.loads[0]?.compatibility === l.compatibility && x.kg + l.kg <= capacityKg && Math.max(x.start, l.start) < Math.min(x.end, l.end));
     if (g) { g.loads.push(l); g.kg += l.kg; g.start = Math.max(g.start, l.start); g.end = Math.min(g.end, l.end); }
     else groups.push({ loads: [l], kg: l.kg, start: l.start, end: l.end });
   }
