@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import type { LocationStatus, MapCompany } from '@/lib/types';
 import { inputClass } from './ui';
 
@@ -13,7 +13,8 @@ export function CompanyList({ companies, selected, onSelect }: { companies: MapC
   const [filter, setFilter] = useState('missing');
   const sectors = useMemo(() => [...new Set(companies.flatMap((c) => (c.sector ?? '').split(',').map((s) => s.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'tr')), [companies]);
   const allowed = FILTERS.find(([k]) => k === filter)![2];
-  const list = companies.filter((c) => allowed.includes(c.location) && (!sector || (c.sector ?? '').includes(sector)) && fold(c.name).includes(fold(text.trim())));
+  const query=useDeferredValue(fold(text.trim()));
+  const list = useMemo(()=>companies.filter((c) => allowed.includes(c.location) && (!sector || (c.sector ?? '').includes(sector)) && fold(c.name).includes(query)),[allowed,companies,sector,query]);
   return (
     <section aria-label="Firma listesi">
       <div className="space-y-2">

@@ -6,22 +6,29 @@ export class ApiError extends Error {
   constructor(readonly status: number, message: string, readonly fields: Record<string, string> = {}) { super(message); }
 }
 export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal; headers?: Record<string, string> } = {}): Promise<T> {
+  const timeout = AbortSignal.timeout(45000);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   let res: Response;
+  let text: string;
   try {
     res = await fetch(BASE + path, {
-      method: options.method ?? (options.body === undefined ? 'GET' : 'POST'), credentials: 'include', signal: options.signal,
+      method: options.method ?? (options.body === undefined ? 'GET' : 'POST'), credentials: 'include', signal,
       headers: { ...(options.body === undefined ? {} : { 'content-type': 'application/json' }), ...options.headers },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
+    text = await res.text();
   } catch (e) {
+    if (timeout.aborted) throw new ApiError(0, 'İstek zaman aşımına uğradı. Tekrarlamadan önce işlem durumunu kontrol edin.');
     if ((e as Error).name === 'AbortError') throw e;
     throw new ApiError(0, 'Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip yeniden deneyin.');
   }
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  const fallback: Record<number,string> = {401:'Oturumunuz sona erdi. Yeniden giriş yapın.',403:'Bu işlem için yetkiniz yok.',409:'Kayıt değişti. Yenileyin.',429:'İstek sınırına ulaştınız. Lütfen bekleyin.'};
+  let data;
+  try { data = text ? JSON.parse(text) : null; }
+  catch { throw new ApiError(res.status, fallback[res.status] ?? 'Sunucu yanıtı okunamadı.'); }
   if (!res.ok) {
-    const fields = Object.fromEntries(((data?.errors ?? []) as { field: string; message: string }[]).map((x) => [x.field, x.message]));
-    throw new ApiError(res.status, data?.message ?? 'Beklenmeyen hata', fields);
+    const fields = Object.fromEntries(((Array.isArray(data?.errors) ? data.errors : []) as { field: string; message: string }[]).map((x) => [x.field, x.message]));
+    throw new ApiError(res.status, res.status < 500 && typeof data?.message === 'string' ? data.message : fallback[res.status] ?? 'Beklenmeyen hata', fields);
   }
   return data as T;
 }

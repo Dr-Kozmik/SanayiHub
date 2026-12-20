@@ -1,4 +1,5 @@
 'use client';
+import { Source } from './assistant';
 import Link from 'next/link';
 import { distance, num } from '@/lib/format';
 import type { Candidate, Component, Relation } from '@/lib/types';
@@ -37,12 +38,28 @@ export function Comparison({ items }: { items: Candidate[] }) {
       </tbody></table></div>
   );
 }
-export const RelationItem = ({ r }: { r: Relation }) => (
-  <li className="rounded-xl border border-line p-3 text-sm">
-    <p className="font-semibold">{r.material.name}</p>
-    <p className="mt-1"><Link className="text-primary hover:underline" href={`/firmalar/${r.giver.id}`}>{r.giver.name}</Link><span aria-label="alıcısı"> → </span><Link className="text-primary hover:underline" href={`/firmalar/${r.receiver.id}`}>{r.receiver.name}</Link></p>
-    <div className="mt-2 flex flex-wrap gap-1.5"><Badge tone={r.evidence === 'REPORTED' ? 'green' : 'amber'}>{r.status}</Badge><Badge>{r.evidence === 'REPORTED' ? 'Kaynaklı' : 'Teknik çıkarım'}</Badge></div>
-    <details className="mt-2"><summary className="min-h-8 font-medium text-primary">Gerekçe ve doğrulanacaklar</summary>
-      <div className="space-y-2 text-muted">{r.rationale && <p>{r.rationale}</p>}{r.preprocessing && <p><b>Ön işlem:</b> {r.preprocessing}</p>}{r.toVerify && <p><b>Doğrulanacak:</b> {r.toVerify}</p>}{r.sourceUrl && <a className="text-primary underline" href={r.sourceUrl} target="_blank" rel="noreferrer noopener">Aktarım kaynağı</a>}</div></details>
-  </li>
-);
+const evidence = (value?: string|null) => value==='REPORTED'?'Kaynakta bildirildi':value==='INFERRED'?'Teknik çıkarım':'Kanıt bilinmiyor';
+export function RelationItem({r,select}:{r:Relation;select?:(id:string)=>void}) {
+  const side = (giver:boolean) => {
+    const company=giver?r.giver:r.receiver;
+    const material=giver?r.giverMaterial??r.material:r.receiverMaterial;
+    return <section className="space-y-1">
+      <p className="text-xs font-semibold text-muted">{giver?'Verici':'Alıcı'} · {evidence(giver?r.giverEvidence:r.receiverEvidence)}</p>
+      <Link className="font-bold text-primary hover:underline" href={'/firmalar/'+company.id}>{company.name}</Link>
+      <p>{material?.name??'Malzeme bilinmiyor'} · {(giver?r.giverForm:r.receiverForm)??'Biçim bilinmiyor'}</p>
+      <p className="text-xs text-muted">{(giver?r.giverFlowType:r.receiverFlowType)??'Akış bilinmiyor'} · {(giver?r.giverScope:r.receiverScope)??'Kapsam bilinmiyor'}</p>
+      <div className="flex flex-wrap gap-3 text-xs"><Source value={giver?r.giverSourceUrl:r.receiverSourceUrl} label={giver?'Verici kaynağı':'Alıcı kaynağı'}/>
+      {select && <button type="button" className="font-semibold text-primary" onClick={()=>select(company.id)}>Haritada seç</button>}</div>
+    </section>;
+  };
+  return <li className="space-y-3 rounded-xl border border-line p-3 text-sm">
+    <Badge tone="amber">{r.origin==='FLOW'?'Akış adayı':'Araştırma adayı'}</Badge>
+    {side(true)}
+    <div className="rounded-lg bg-canvas p-2 text-xs"><b>↓ Ön işlem</b> {r.preprocessing??'Bilinmiyor'}<br/><b>Aracı tesis</b> {r.intermediaryFacilityStatus??'Bilinmiyor'}</div>
+    {side(false)}
+    <details><summary className="min-h-8 font-medium text-primary">Gerekçe ve doğrulanacaklar</summary>
+      <div className="space-y-2 text-muted"><p>Aktarım · {r.status} · {evidence(r.evidence)}</p><p>{r.rationale}</p><p>{r.toVerify}</p>
+      <p>{distance(r.distanceM??null)}</p><p>{r.economics??'Ekonomik uygunluk bilinmiyor'}</p><p>{r.impact??'Çevresel etki bilinmiyor'}</p>
+      {r.review?.map(note=><p key={note}>{note}</p>)}<Source value={r.sourceUrl} label="Aktarım kaynağı"/></div></details>
+  </li>;
+}

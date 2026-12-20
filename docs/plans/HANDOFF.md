@@ -1,5 +1,12 @@
 # Agent handoff — canonical continuation state
 
+## V1.1 · feat/sanayihub-v1.1
+- Taban f51f891. Harita V2 ve mobil SDK değişiklikleri bu tabanda birleşik. Son commit için `git log -1 --oneline`.
+- W01–04 web ilk dilim. apps/web/app/(app) ana sayfa ve simbiyoz, components/assistant ve candidates, lib/api ve assistant. Konuşma sürümü, tek mesajlık izin, güvenli rotalar, iki yönlü kanıt ve aday listesi.
+- Web typecheck, lint ve 7 unit testi geçti. İzole PostgreSQL üzerinde eski beş migration, araştırma dry-run ve iki aktarım başarılı. 454 firma, 408 malzeme, 2142 akış, 634 aday, 4 bina. CSV ve mobil npm kilidi yerel değişiklikleri korunuyor.
+- Sonraki adım SİM, hesap ve ticaret API dallarının entegrasyonu, birleşik migration ve tarayıcı testleri. Üretim ve canlı Gemini denenmedi.
+
+## Önceki bütünleştirme
 Last update: 2026-12-20. Web V2 ve mobil dalları main'e bütünleştirildi (son commit için `git log`; bu dosyadaki SHA'ya güvenmeyin).
 
 ## Main bütünleştirme doğrulaması (2026-12-20)
