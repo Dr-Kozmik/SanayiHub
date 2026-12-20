@@ -161,12 +161,14 @@ export function Page({
   tabs = false,
   demo = true,
   footer,
+  scrollRef,
 }: {
   title: string;
   children: React.ReactNode;
   tabs?: boolean;
   demo?: boolean;
   footer?: React.ReactNode;
+  scrollRef?: React.RefObject<ScrollView | null>;
 }) {
   return (
     <SafeAreaView style={S.fill}>
@@ -190,6 +192,10 @@ export function Page({
           />
         </View>
         <ScrollView
+          ref={scrollRef}
+          onContentSizeChange={() =>
+            scrollRef?.current?.scrollToEnd({ animated: false })
+          }
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={S.page}
         >

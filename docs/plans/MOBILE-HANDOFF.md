@@ -11,3 +11,6 @@ M0 pushed. SVG home, safe areas, opt-in in-memory demo, scoped SecureStore read/
 
 ## M2 • Connect catalog, company profiles and private listing drafts
 M1 pushed. /companies, /listings, detail, /materials and unpublished POST /listings mapped from source. Search, validation, confirmation and session-local demo. tsc/lint and 3 tests pass. No live CRUD. Next assistant/network.
+
+## M3 • Add structured chat, optional on-device speech and match map
+M2 pushed. Web ref 464a7dc, unchanged API. POST /assistant/query, GET /matches and /zones/:id/map from source. Local deterministic example, editable transcript before submission, no raw audio upload. Expo Go uses unavailable state. Native module requires development build, untested. Lint, tsc, 3 tests pass. Next operations.

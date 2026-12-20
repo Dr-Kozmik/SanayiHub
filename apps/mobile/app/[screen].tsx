@@ -1,3 +1,6 @@
+import { Voice } from '../src/voice';
+import { Chat } from '../src/chat';
+import { Network } from '../src/network';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from 'react-native';
 import { useSession } from '../src/session';
@@ -10,7 +13,16 @@ export default function Screen() {
   }>();
   const { demo, me, logout } = useSession();
   const safe = /^[a-zA-Z0-9-]+$/.test(id) ? id : '';
+  const { initial } = useLocalSearchParams<{ initial?: string }>();
+  if (screen === 'voice') return <Voice />;
+  if (screen === 'chat')
+    return (
+      <Chat
+        initial={typeof initial === 'string' ? initial.slice(0, 500) : ''}
+      />
+    );
   const views: Record<string, [string, React.ReactNode]> = {
+    network: ['İş birliği ağı', <Network key="net" id={safe} />],
     profile: [
       'Profil',
       <>

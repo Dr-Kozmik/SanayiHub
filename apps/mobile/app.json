@@ -3,12 +3,19 @@
     "name": "SİMBİYOZ",
     "slug": "sanayihub",
     "scheme": "sanayihub",
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Konuşmanızı cihazda metne çevirmek için mikrofon izni gerekli.",
+          "speechRecognitionPermission": "Türkçe konuşmanızı metne çevirmek için izin gerekli."
+        }
+      ]
+    ],
     "userInterfaceStyle": "light",
     "ios": { "bundleIdentifier": "com.sanayihub.mobile" },
-    "android": {
-      "package": "com.sanayihub.mobile",
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
-    }
+    "android": { "package": "com.sanayihub.mobile" }
   }
 }

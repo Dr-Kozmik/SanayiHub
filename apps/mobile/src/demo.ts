@@ -86,6 +86,61 @@ export function fixture(): Client {
       return schema.parse(firms.find((f) => path.endsWith('/' + f.id)));
     if (path.startsWith('/listings/'))
       return schema.parse(rows.find((l) => path.endsWith('/' + l.id)));
+    const match = {
+      id: 'one',
+      supply,
+      need,
+      status: 'NEEDS_REVIEW',
+      score: 72,
+      distanceM: null,
+      rulesVersion: 'demo',
+      checks: [
+        {
+          label: 'Kalite',
+          status: 'review',
+          detail: 'Alıcının kabul ettiği kalite doğrulanmadı.',
+        },
+      ],
+    };
+    if (route === '/matches')
+      return schema.parse(
+        !q.has('listingId') || ['s', 'n'].includes(q.get('listingId')!)
+          ? [match]
+          : [],
+      );
+    if (route === '/zones/zone/map')
+      return schema.parse({
+        facilities: {
+          features: firms.map((f, i) => ({
+            properties: { companyId: f.id, name: f.name, lat: i, lon: i },
+          })),
+        },
+      });
+    if (route === '/assistant/query') {
+      const text = String((body as { text: string }).text).toLocaleLowerCase(
+        'tr',
+      );
+      const energy = text.includes('enerji');
+      return schema.parse({
+        provider: 'Yerel örnek',
+        intent: energy ? 'energy_analysis' : 'resource_match',
+        summary: energy
+          ? 'Örnek sayaç özetini açabilirsin.'
+          : 'Sabit demo senaryosu · Alüminyum levha için kalite kontrolü gereken bir aday var.',
+        candidates: energy
+          ? []
+          : [
+              {
+                ...match,
+                companyName: buyer.name,
+                listingId: need.id,
+                quantity: need.quantity,
+                unit: need.unit,
+                origin: 'DEMO',
+              },
+            ],
+      });
+    }
     throw Error('Demoda kullanılamıyor');
   };
 }
