@@ -2,7 +2,8 @@ import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nest
 import { visibleCompanies, type Actor } from '../auth/actor.js';
 import { audit } from '../common/audit.js';
 import { DbService } from '../db.service.js';
-import { locationOf, readCandidates } from './location.js';
+import { opportunities, type OpportunityQuery } from './opportunities.js';
+import { locationOf, readCandidates, mappedPoint } from './location.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 const materialRef = { select: { id: true, name: true, category: true } } as const;
@@ -12,6 +13,10 @@ export class DirectoryService {
   private readonly candidates: ReturnType<typeof readCandidates>;
   constructor(private readonly db: DbService) {
     try { this.candidates = readCandidates(); } catch (e) { new Logger('directory').warn(`Adres adayları okunamadı: ${(e as Error).message}`); this.candidates = new Map(); }
+  }
+
+  opportunities(actor: Actor, q: OpportunityQuery) {
+    return opportunities(this.db, actor, q);
   }
 
   async zones(actor: Actor) {
@@ -36,7 +41,7 @@ export class DirectoryService {
         where, orderBy: [{ name: 'asc' }, { id: 'asc' }], skip: (q.page - 1) * q.pageSize, take: q.pageSize,
         select: {
           id: true, name: true, sector: true, activityType: true, origin: true, status: true, zoneId: true,
-          facilities: { select: { id: true, lat: true } },
+          facilities: { select: { lat: true, lon:true, footprint:true, geoSource:true } },
           _count: { select: { given: true, received: true } },
         },
       }),
@@ -44,7 +49,7 @@ export class DirectoryService {
     return {
       total, page: q.page, pageSize: q.pageSize,
       items: items.map(({ facilities, _count, ...c }) => ({
-        ...c, hasLocation: facilities.some((f) => f.lat !== null), relationCount: _count.given + _count.received,
+        ...c, hasLocation: facilities.some(mappedPoint), relationCount: _count.given + _count.received,
       })),
     };
   }
@@ -110,7 +115,7 @@ export class DirectoryService {
     const zone = await this.db.industrialZone.findUnique({ where: { id: zoneId } });
     if (!zone) throw new NotFoundException('Bölge bulunamadı');
     const visible = visibleCompanies(actor);
-    const [facilities, companies, matches] = await Promise.all([
+    const [rows, companies, matches] = await Promise.all([
       this.db.facility.findMany({
         where: { footprint: { not: { equals: null } as never }, company: { AND: [visible, { zoneId }] } },
         include: { company: { select: { id: true, name: true, sector: true, origin: true } } }, take: 2000,
@@ -125,6 +130,7 @@ export class DirectoryService {
         include: { supply: { select: { companyId: true, material: { select: { name: true } } } }, need: { select: { companyId: true } } }, take: 500,
       }),
     ]);
+    const facilities = rows.filter(f => f.company.origin === 'DEMO' || mappedPoint(f));
     const at = new Map(facilities.map((f) => [f.companyId, [f.lon!, f.lat!]]));
     return {
       zone: { id: zone.id, name: zone.name, demoScene: zone.demoScene },

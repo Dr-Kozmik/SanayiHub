@@ -1,9 +1,10 @@
 import { Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
-import { ApiBody, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiTags, ApiQuery } from '@nestjs/swagger';
 import { z } from 'zod';
 import { CurrentActor, type Actor } from '../auth/actor.js';
 import { apiSchema, pageShape, quantity, text, uuid, ZBody, ZQuery } from '../common/http.js';
 import { UNIT_NAMES } from '../common/units.js';
+import { opportunityQuery, type OpportunityQuery } from './opportunities.js';
 import { DirectoryService } from './directory.service.js';
 
 const listSchema = z.strictObject({
@@ -26,6 +27,13 @@ const flowSchema = z.strictObject({
 @Controller()
 export class DirectoryController {
   constructor(private readonly directory: DirectoryService) {}
+  @Get('symbiosis/opportunities')
+  @ApiQuery({ name: 'zoneId', format: 'uuid' })
+  @ApiQuery({ name: 'companyId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'materialId', required: false, format: 'uuid' })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'pageSize', required: false, type: Number })
+  opportunities(@CurrentActor() a: Actor, @ZQuery(opportunityQuery) q: OpportunityQuery) { return this.directory.opportunities(a, q); }
   @Get('zones') zones(@CurrentActor() a: Actor) { return this.directory.zones(a); }
   @Get('zones/:id/map') map(@CurrentActor() a: Actor, @Param('id', ParseUUIDPipe) id: string) { return this.directory.map(a, id); }
   @Get('zones/:id/sectors') sectors(@CurrentActor() a: Actor, @Param('id', ParseUUIDPipe) id: string) { return this.directory.sectors(a, id); }
