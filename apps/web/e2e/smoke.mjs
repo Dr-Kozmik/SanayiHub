@@ -85,7 +85,7 @@ try {
     await seller.getByRole('button', { name: 'Adayları karşılaştır' }).click(); await seller.getByRole('dialog').waitFor(); await shot(seller, '04-karsilastirma');
     await seller.getByRole('button', { name: 'Kapat' }).click();
   });
-  await step('SİM bağlamı, geçmiş ve tek mesajlık izin', async () => {
+  await step('SİM bağlamı, geçmiş ve varsayılan kapalı Gemini izni', async () => {
     const consent=seller.getByRole('checkbox',{name:/Gemini/});
     assert.equal(await consent.isChecked(),false);
     const follow = seller.waitForResponse(res=>res.url().endsWith('/assistant/query') && res.request().method()==='POST');

@@ -191,7 +191,7 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
               {result.operations && <ButtonLink href="/app/operasyonlar">Operasyonlara git</ButtonLink>}
             </div>
             {result.companies && <><ul className="divide-y divide-line">{result.companies.slice(0, 12).map((c) => <li key={c.id}><Link href={`/app/firmalar/${c.id}`} className="block py-2.5 text-sm hover:text-primary"><span className="font-medium">{c.name}</span><span className="block text-muted">{c.sector}</span></Link></li>)}</ul>{(result.total ?? 0) > 12 && <Link href={`/app/firmalar${result.sector ? `?sektor=${encodeURIComponent(result.sector)}` : ''}`} className="mt-2 inline-block text-sm font-semibold text-primary">Tümünü göster ({result.total})</Link>}</>}
-            {result.intent === 'unsupported' && <ul className="space-y-2">{result.suggestions.map((s) => <li key={s}><Button variant="secondary" className="w-full !justify-start text-left" onClick={() => ask(s)}>{s}</Button></li>)}</ul>}
+            {(result.intent === 'unsupported' || result.intent === 'chat') && <ul className="space-y-2">{result.suggestions.map((s) => <li key={s}><Button variant="secondary" className="w-full !justify-start text-left" onClick={() => ask(s)}>{s}</Button></li>)}</ul>}
           </>}
       </aside>
       {historyOpen && <History active={thread?.id} zoneId={zoneId} close={()=>setHistoryOpen(false)} resume={restart}/>}

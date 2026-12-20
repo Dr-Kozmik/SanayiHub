@@ -27,7 +27,7 @@ export class AssistantService {
         ? 'unsupported'
         : cards.some((c) => c.type === 'draft')
           ? 'draft'
-          : result.summary === missing || (!cards.length && intent !== 'overview')
+          : result.summary === missing || (!cards.length && intent !== 'overview' && intent !== 'chat')
             ? 'missing_data'
             : 'ok';
     const actions = cards.flatMap((c) => (c.action ? [c.action] : []));

@@ -35,12 +35,25 @@ export function findMaterials<T extends { id: string; name: string }>(text: stri
   const words = fold(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !STOP.has(w) && !/^\d+$/.test(w));
   if (!words.length) return [];
   const hit = (token: string) => words.some((w) => w === token || (token.length >= 4 && w.startsWith(token)) || (w.length >= 5 && token.startsWith(w)));
-  return materials
+  const found = materials
     .map((m) => ({ m, tokens: fold(m.name).split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && t !== 've' && t !== 'demo' && !STOP.has(t)) }))
     .map(({ m, tokens }) => ({ m, hits: tokens.filter(hit).length, size: tokens.length, first: tokens[0] !== undefined && hit(tokens[0]) }))
     .filter((x) => x.hits > 0 && (x.first || x.hits === x.size))
-    .sort((a, b) => b.hits - a.hits || a.size - b.size || a.m.name.localeCompare(b.m.name, 'tr'))
-    .map((x) => x.m);
+    .sort((a, b) => b.hits - a.hits || a.size - b.size || a.m.name.localeCompare(b.m.name, 'tr'));
+  // Çok sözcüklü ad tam yazıldıysa yalnız onu ara: "alüminyum talaş" sorusu "alüminyum levha" sonucuna kaymasın.
+  const best = found[0];
+  return (best && best.size > 1 && best.hits === best.size ? found.filter((x) => x.hits === best.hits) : found).map((x) => x.m);
+}
+
+/** Kesin eşleşme yoksa seçenek olarak sunulacak, adında aranan sözcük geçen malzemeler. */
+export function similarMaterials(text: string, names: string[]): string[] {
+  const words = fold(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
+  return names
+    .map((name) => ({ name, hits: words.filter((w) => fold(name).split(/[^a-z0-9]+/).some((t) => t.startsWith(w) || (t.length >= 4 && w.startsWith(t)))).length }))
+    .filter((x) => x.hits > 0)
+    .sort((a, b) => b.hits - a.hits || a.name.length - b.name.length || a.name.localeCompare(b.name, 'tr'))
+    .slice(0, 4)
+    .map((x) => x.name);
 }
 
 export function detectIntent(text: string, hasMaterial: boolean): Intent {

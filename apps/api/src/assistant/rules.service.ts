@@ -5,7 +5,7 @@ import { DbService } from '../db.service.js';
 import { EnergyService } from '../energy/energy.service.js';
 import { facilitySelection, MatchingService, type Candidate, type ListingFull } from '../matching/matching.service.js';
 import type { SupplySide } from '../matching/engine.js';
-import { detectIntent, findMaterials, fold, type Intent } from './intent.js';
+import { detectIntent, findMaterials, similarMaterials, fold, type Intent } from './intent.js';
 
 const SUGGESTIONS = [
   '500 kg alüminyum için uygun alıcıları göster',
@@ -35,6 +35,10 @@ export class RulesService {
     private readonly matching: MatchingService,
     private readonly energy: EnergyService,
   ) {}
+
+  async similarMaterials(text: string) {
+    return similarMaterials(text, (await this.db.material.findMany({ select: { name: true } })).map((m) => m.name));
+  }
 
   /** Salt okunur. Yanıttaki bütün kimlikler aktörün görebildiği kayıtlardan gelir; taslaklar kullanıcı onayı olmadan yazılmaz. */
   async query(actor: Actor, input: { zoneId: string; text: string }, direction?: NonNullable<Intent['direction']>) {
