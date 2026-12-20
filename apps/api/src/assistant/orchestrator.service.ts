@@ -91,7 +91,7 @@ export class OrchestratorService {
       query: text,
     });
     if (unsafe(text)) return generic('unsupported', [], 'Yalnızca yetkili platform verileriyle yardımcı olabilirim.');
-    if (/simbiyoz/.test(t) && /harita|potansiyel|firsat|iliski|baglanti|aginda/.test(t)) {
+    if ((/simbiyoz/.test(t) && /harita|potansiyel|firsat|iliski|baglanti|aginda/.test(t)) || (/firma|sirket|tesis/.test(t) && /iliski|baglanti/.test(t) && !/konum|nerede/.test(t))) {
       const graph = await this.tools.directory.opportunities(actor, {zoneId,page:1,pageSize:12});
       const cards: Card[] = graph.items.map(r => ({
         type: 'match', companyId: r.giver.id, title: r.giver.name,

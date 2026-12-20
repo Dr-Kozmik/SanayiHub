@@ -1,5 +1,6 @@
 'use client';
 import { Source } from './assistant';
+import { Icon } from './icons';
 import Link from 'next/link';
 import { distance, num } from '@/lib/format';
 import type { Candidate, Component, Relation } from '@/lib/types';
@@ -11,7 +12,17 @@ export const Score = ({ score, components }: { score: number; components: Compon
     <p className="mt-1 text-xs text-muted">Kural tabanlı sıralama puanıdır, olasılık değildir.</p>
   </details>
 );
-export function CandidateCard({ c, active, onSelect }: { c: Candidate; active: boolean; onSelect: () => void }) {
+export function CandidateCard({ c, active, onSelect, wide = false }: { c: Candidate; active: boolean; onSelect: () => void; wide?: boolean }) {
+  if (wide) return <li className={`rounded-xl border p-4 ${active ? 'border-primary bg-blue-50/40' : 'border-line bg-white'}`}>
+    <div className="flex items-start gap-3">
+      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-blue-50 text-primary"><Icon name="network" size={24}/></span>
+      <div className="min-w-0 flex-1"><button type="button" onClick={onSelect} className="block text-left font-bold hover:text-primary">{c.companyName}</button><p className="mt-1 text-sm text-muted">{c.materialName} · {num(c.quantity)} {c.unit}</p><div className="mt-2 flex flex-wrap gap-1"><MatchBadge status={c.status}/><OriginBadge origin={c.origin}/></div></div>
+      {c.status !== 'REJECTED' && <span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-sm font-bold text-primary" title="Kural tabanlı uyum puanı">{c.score}/100</span>}
+    </div>
+    <p className="mt-3 flex items-center gap-1 text-sm text-muted"><Icon name="pin" size={15}/>{distance(c.distanceM)}</p>
+    <div className="mt-2"><Checks checks={c.checks} onlyIssues/></div>
+    {c.status !== 'REJECTED' && <div className="mt-3"><Score score={c.score} components={c.components}/><div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={onSelect} className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-primary">Haritada göster</button><Link href={`/app/pazar/${c.listingId}`} className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">İlanı aç</Link></div></div>}
+  </li>;
   return (
     <li className={`rounded-xl border p-3 ${active ? 'border-primary bg-blue-50/40' : 'border-line'}`}>
       <button type="button" onClick={onSelect} className="block min-h-8 text-left font-semibold hover:text-primary">{c.companyName}</button>

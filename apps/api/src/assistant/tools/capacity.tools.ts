@@ -14,7 +14,7 @@ async function capacity(s: Scope, id?: string, mine = false) {
         {
           ...fact(
             c.title,
-            c.opensAt.toISOString() +
+            c.company.name + ' · ' + c.opensAt.toISOString() +
               ' – ' +
               c.closesAt.toISOString() +
               ' · Onaylı dolu aralıklar: ' +
@@ -27,6 +27,8 @@ async function capacity(s: Scope, id?: string, mine = false) {
             c.origin,
           ),
           id: c.id,
+          companyId: c.company.id,
+          action: 'FOCUS_MAP' as const,
         },
       ];
     })

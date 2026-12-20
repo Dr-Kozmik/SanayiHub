@@ -102,7 +102,7 @@ function ShellContent({ children }: { children: ReactNode }) {
       className={
         sidebarOpen
           ? 'min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]'
-          : 'min-h-dvh'
+          : 'min-h-dvh lg:grid lg:grid-cols-[72px_minmax(0,1fr)]'
       }
     >
       {mobileOpen && (
@@ -207,17 +207,19 @@ function ShellContent({ children }: { children: ReactNode }) {
       </aside>
 
       {!sidebarOpen && (
-        <button
-          type="button"
-          aria-expanded={false}
-          aria-controls="desktop-sidebar"
-          aria-label="Kenar menüsünü aç"
-          title="Menüyü aç"
-          onClick={() => setSidebarOpen(true)}
-          className="fixed left-0 top-1/2 z-30 hidden -translate-y-1/2 place-items-center rounded-r-xl border border-l-0 border-white/15 bg-ink px-2 py-3 text-white shadow-lg transition-colors hover:bg-ink/90 lg:grid"
-        >
-          <Icon name="sidebar" size={18} />
-        </button>
+        <aside className="sticky top-0 hidden h-dvh min-h-0 flex-col items-center gap-3 bg-ink px-2 py-4 text-white lg:flex" aria-label="Dar menü">
+          <Link href="/app" aria-label="SİMBİYOZ ana sayfa" title="SİMBİYOZ" className="grid size-11 place-items-center text-emerald-300"><Icon name="network" size={28}/></Link>
+          <button type="button" aria-expanded={false} aria-controls="desktop-sidebar" aria-label="Kenar menüsünü aç" title="Menüyü aç" onClick={() => setSidebarOpen(true)} className="grid size-10 place-items-center rounded-lg text-slate-200 hover:bg-white/10"><Icon name="sidebar" size={18}/></button>
+          <nav aria-label="Hızlı navigasyon" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto">
+            {[...MAIN, ...GROUPS.flatMap(g => g.items)].filter(([href]) => href !== '/app/analitik?sekme=etki' || !!me.companyId).map(([href,label,icon]) => <Link key={href} href={href} aria-label={label} title={label} aria-current={active(href) ? 'page' : undefined} className={`grid size-10 shrink-0 place-items-center rounded-lg ${active(href) ? 'bg-white text-primary' : 'text-slate-200 hover:bg-white/10'}`}><Icon name={icon} size={20}/></Link>)}
+          </nav>
+          <nav aria-label="Dar hesap menüsü" className="flex flex-col items-center gap-1 border-t border-white/15 pt-2">
+            {isManager && <Link href="/app/yonetim" aria-label="Yönetim" title="Yönetim" className="grid size-10 place-items-center rounded-lg hover:bg-white/10"><Icon name="shield"/></Link>}
+            <Link href="/app/mesajlar" aria-label="Mesajlar" title="Mesajlar" className="relative grid size-10 place-items-center rounded-lg hover:bg-white/10"><Icon name="chat"/>{unread > 0 && <span className="absolute right-1 top-1 size-2 rounded-full bg-emerald-300"/>}</Link>
+            <Link href="/app/ayarlar" aria-label="Ayarlar" title="Ayarlar" className="grid size-10 place-items-center rounded-lg hover:bg-white/10"><Icon name="gear"/></Link>
+            <button type="button" onClick={logout} aria-label="Çıkış" title="Çıkış" className="grid size-10 place-items-center rounded-lg hover:bg-white/10"><Icon name="back"/></button>
+          </nav>
+        </aside>
       )}
 
       <div

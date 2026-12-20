@@ -238,8 +238,9 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
 
   // ---- Simbiyoz yayları: mavi gövde, beyaz dış çizgi, hedefte ok
   const arcGroup = new THREE.Group(); world.add(arcGroup);
-  let shownArcs: Arc[] = []; let arcZoom = 16;
-  const clear = () => { arcGroup.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); arcGroup.clear(); };
+  let shownArcs: Arc[] = []; let arcZoom = 16; let arcStarted = 0;
+  let pulses: {mesh: THREE.Mesh; curve: THREE.CubicBezierCurve3; offset: number}[] = [];
+  const clear = () => { arcGroup.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); arcGroup.clear(); pulses = []; };
   let map: MapLibreMap | null = null; let renderer: THREE.WebGLRenderer | null = null; let shadow = { x: Infinity, y: 0, span: 0 }; let last = { calls: 0, triangles: 0 };
   const M = 111_319.5; const lat = (scene.origin[1] * Math.PI) / 180; const unit = 1 / (2 * Math.PI * 6378137 * Math.cos(lat));
   const local = new THREE.Matrix4().makeTranslation((scene.origin[0] + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + lat / 2)) / Math.PI) / 2, 0).scale(new THREE.Vector3(unit, -unit, unit));
@@ -259,11 +260,15 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
         const size = Math.min(2.7 * px, d * 0.03); const top = toZ + 14 + d * 0.3; const head = size * 5.5;
         const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(...from, fromZ), new THREE.Vector3(from[0] + (to[0] - from[0]) * 0.22, from[1] + (to[1] - from[1]) * 0.22, top), new THREE.Vector3(from[0] + (to[0] - from[0]) * 0.78, from[1] + (to[1] - from[1]) * 0.78, top), new THREE.Vector3(...to, toZ + 1));
         const stop = 1 - head / curve.getLength(); const n = review ? 14 : 1;
-        for (const [grow, color, side] of [[1.55, '#ffffff', THREE.BackSide], [1, '#1476ef', THREE.FrontSide]] as const) {
+        for (const [grow, color, side] of [[1.55, '#ffffff', THREE.BackSide], [1, '#0f766e', THREE.FrontSide]] as const) {
           const mat = () => new THREE.MeshBasicMaterial({ color, side });
           for (let i = 0; i < n; i++) { const part = new THREE.CatmullRomCurve3(Array.from({ length: review ? 4 : 33 }, (_, k) => curve.getPointAt(((i + (k / (review ? 3 : 32)) * (review ? 0.62 : 1)) / n) * stop))); arcGroup.add(new THREE.Mesh(new THREE.TubeGeometry(part, review ? 4 : 48, size * grow, 8), mat())); }
           const cone = new THREE.Mesh(new THREE.ConeGeometry(size * 2.5 * (grow > 1 ? 1.28 : 1), head * (grow > 1 ? 1.22 : 1), 14), mat()); const tip = curve.getPointAt(1); const way = tip.clone().sub(curve.getPointAt(stop)).normalize();
           cone.position.copy(tip).addScaledVector(way, -head / 2); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), way); arcGroup.add(cone);
+        }
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const mesh = new THREE.Mesh(new THREE.SphereGeometry(size * 2.1, 10, 8), new THREE.MeshBasicMaterial({color:'#d1fae5', depthTest:true}));
+          mesh.position.copy(curve.getPointAt(0)); arcGroup.add(mesh); pulses.push({mesh,curve,offset:(pulses.length*0.19)%1});
         }
       }
   };
@@ -271,7 +276,7 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
   return {
     paint, heightOf: (id) => heights.get(id) ?? 10, stats: () => last,
     show(group, on) { if (groups[group].visible === on) return; groups[group].visible = on; shadow.x = Infinity; map?.triggerRepaint(); },
-    arcs(list) { shownArcs = list; weave(map?.getZoom() ?? arcZoom); map?.triggerRepaint(); },
+    arcs(list) { shownArcs = list; arcStarted = performance.now(); weave(map?.getZoom() ?? arcZoom); map?.triggerRepaint(); },
     dispose() { clear(); trash.forEach((x) => x.dispose()); sun.shadow.map?.dispose(); renderer?.dispose(); map = null; },
     layer: {
       id: 'city', type: 'custom', renderingMode: '3d',
@@ -286,6 +291,9 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
           shadow = { x, y, span }; sun.target.position.set(x, y, 0); sun.position.copy(toSun).multiplyScalar(5000).add(sun.target.position); Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 500, far: 9500 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.needsUpdate = true;
         }
         camera.projectionMatrix.fromArray(args.defaultProjectionData.mainMatrix as unknown as number[]).multiply(local); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        const elapsed = performance.now() - arcStarted;
+        for (const pulse of pulses) { pulse.mesh.visible = elapsed < 9000 && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (pulse.mesh.visible) pulse.mesh.position.copy(pulse.curve.getPointAt((elapsed/2100+pulse.offset)%1)); }
+        if (pulses.some(p=>p.mesh.visible)) map.triggerRepaint();
         renderer.resetState(); renderer.render(world, camera); last = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.resetState();
       },
     },

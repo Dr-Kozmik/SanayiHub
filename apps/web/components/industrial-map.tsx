@@ -54,8 +54,8 @@ const zebra = (scene: Scene) => scene.cross.flatMap(([x, y, deg, w]) => { const 
 
 const Control = ({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) => <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-10 place-items-center hover:bg-canvas"><Icon name={icon} size={18} /></button>;
 
-export function IndustrialMap({ data, mode, view, selected, own, onSelect, showLinks, children }: {
-  data: MapData; mode: Mode; view: MapView; selected: string | null; own?: string | null; onSelect: (id: string | null) => void; showLinks: boolean; children?: React.ReactNode;
+export function IndustrialMap({ data, mode, view, selected, own, onSelect, showLinks, children, framed = false }: {
+  data: MapData; mode: Mode; view: MapView; selected: string | null; own?: string | null; onSelect: (id: string | null) => void; showLinks: boolean; children?: React.ReactNode; framed?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
@@ -69,12 +69,13 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
   useEffect(() => { live.current = { onSelect, owners, mode }; }, [onSelect, owners, mode]);
   const overflow = scene && mode === 'schematic' ? data.companies.filter((c) => c.origin !== 'DEMO').length - places.size : 0;
   // Sağdaki panel haritanın üstünde durur; kamera boş kalan alana ortalanır.
-  const padding = () => { const w = box.current?.clientWidth ?? 0; return w > 1000 ? { top: 200, bottom: 70, left: 60, right: 410 } : { top: 110, bottom: 70, left: 30, right: 50 }; };
+  const padding = () => { const w = box.current?.clientWidth ?? 0; return framed ? {top: 130, bottom: 80, left: 55, right: 55} : w > 1000 ? { top: 200, bottom: 70, left: 60, right: 410 } : { top: 110, bottom: 70, left: 30, right: 50 }; };
 
   useEffect(() => {
     let disposed = false;
     let instance: MapLibreMap | undefined;
     let built: LowPolyCity | undefined;
+    let resize: ResizeObserver | undefined;
     (async () => {
       const [gl, [s, models], { createCity }] = await Promise.all([import('maplibre-gl'), loadAssets(), import('@/lib/lowpoly')]);
       if (disposed || !box.current) return;
@@ -124,6 +125,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       });
       const m = instance;
       map.current = m;
+      resize = new ResizeObserver(()=>{ if (!disposed) m.resize(); }); resize.observe(box.current);
       m.on('load', () => { if (disposed) return; const pad = padding(); m.easeTo({ center: home, offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2], duration: 0 }); m.addLayer(c.layer); city.current = c; setScene(s); });
       m.on('idle', () => { if (box.current) { const { calls, triangles } = c.stats(); box.current.dataset.draws = `${calls}/${triangles}`; } });
       const hit = (point: Parameters<MapLibreMap['queryRenderedFeatures']>[0]) => m.queryRenderedFeatures(point as never, { layers: ['pick'] }).find((f) => !f.properties.only || f.properties.only === live.current.mode)?.properties.id as string | undefined;
@@ -145,8 +147,8 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       m.on('mouseout', () => { cancelAnimationFrame(frame); tip.remove(); shown = undefined; });
       m.on('click', (e) => { const id = hit(e.point); live.current.onSelect((id && live.current.owners.get(id)?.company.id) || null); });
     })().catch((e: unknown) => { if (!disposed) { console.warn('Harita başlatılamadı', e); setFailed(true); } });
-    return () => { disposed = true; map.current = null; city.current = null; instance?.remove(); built?.dispose(); setScene(null); };
-  }, [data]);
+    return () => { disposed = true; resize?.disconnect(); map.current = null; city.current = null; instance?.remove(); built?.dispose(); setScene(null); };
+  }, [data, framed]);
 
   // Renk: yalnız ilgili binalar boyanır, çevre nötr kalır.
   useEffect(() => {
@@ -247,21 +249,21 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
   const fullscreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.parentElement?.requestFullscreen?.(); };
 
   if (failed) return (
-    <div className="relative h-full overflow-auto bg-white">{children}<div className="p-5 pt-64 xl:pl-[330px] xl:pr-[400px] xl:pt-36"><p className="mb-3 text-sm text-muted">Tarayıcınız 3D haritayı başlatamadı. Firmalar liste olarak gösteriliyor.</p>
+    <div className="relative h-full overflow-auto bg-white">{children}<div className={framed ? 'p-5 pt-56' : 'p-5 pt-64 xl:pl-[330px] xl:pr-[400px] xl:pt-36'}><p className="mb-3 text-sm text-muted">Tarayıcınız 3D haritayı başlatamadı. Firmalar liste olarak gösteriliyor.</p>
       <ul className="max-w-xl divide-y divide-line">{data.companies.filter((c) => (c.origin === 'DEMO') === (mode === 'demo')).map((c) => <li key={c.id}><button type="button" onClick={() => onSelect(c.id)} className="flex min-h-11 w-full items-center gap-3 text-left text-sm"><span className="size-3 shrink-0 rounded-full" style={{ background: ROLE_COLOR[view.roles[c.id] ?? 'nodata'] }} /><span>{c.name}<span className="block text-muted">{LOCATION_LABEL[c.location]}</span></span></button></li>)}</ul></div></div>
   );
   return (
     <div data-map-ready={scene !== null} data-map-mode={mode} data-placed={places.size} className="relative h-full overflow-hidden bg-[#bdd49b]">
       <div ref={box} data-map-box className="!absolute inset-0" />
       {!scene && <p role="status" className="absolute inset-0 grid place-items-center bg-[#e3ebe6] text-sm font-semibold text-ink">Bölge hazırlanıyor</p>}
-      <div data-map-overlay className="absolute bottom-4 left-3 flex flex-col items-start gap-2 xl:left-4">
+      <div data-map-overlay className={framed ? "absolute right-3 top-3 flex flex-col items-end gap-2" : "absolute bottom-4 left-3 flex flex-col items-start gap-2 xl:left-4"}>
         <div role="group" aria-label="Görünüm" className="flex overflow-hidden rounded-xl bg-white text-sm font-bold shadow-md">{[true, false].map((v) => <button key={String(v)} type="button" aria-pressed={is3d === v} onClick={() => tilt(v)} className={`min-h-10 px-3.5 ${is3d === v ? 'bg-ink text-white' : 'hover:bg-canvas'}`}>{v ? '3D' : '2D'}</button>)}</div>
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
           <Control icon="plus" label="Yakınlaştır" onClick={() => map.current?.zoomIn()} /><Control icon="minus" label="Uzaklaştır" onClick={() => map.current?.zoomOut()} />
           <Control icon="pin" label="Bölgeye dön" onClick={whole} /><Control icon="compass" label="Görünümü sıfırla" onClick={() => focus.current('home')} /><Control icon="expand" label="Tam ekran" onClick={fullscreen} />
         </div>
       </div>
-      <div className="pointer-events-none absolute bottom-4 left-[118px] right-3 flex flex-col items-start gap-2 xl:left-[128px] xl:right-[380px]">
+      <div className={framed ? "pointer-events-none absolute bottom-3 left-3 right-3 flex flex-col items-start gap-2" : "pointer-events-none absolute bottom-4 left-[118px] right-3 flex flex-col items-start gap-2 xl:left-[128px] xl:right-[380px]"}>
         {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#0f766e]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
         <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Harita © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. <span title="Bina yüksekliği ve sahne ayrıntıları görselleştirme amaçlıdır.">3D görselleştirme</span>{overflow > 0 && ` · ${overflow} firma listede`}</p>
       </div>
