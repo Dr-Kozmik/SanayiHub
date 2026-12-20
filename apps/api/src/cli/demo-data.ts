@@ -32,8 +32,9 @@ export const MATERIALS = [
 ];
 export const RULES = [{ from: 'al-levha', to: 'al-talas', note: 'Levha kırpıntısı ergitmede talaş yerine kullanılabilir; alaşım ve kaplama analizi gerekir' }];
 
-interface DemoListing {
+export interface DemoListing {
   key: string; company: string; material: string; kind: 'SUPPLY' | 'NEED'; title: string; grade?: string; accepted?: string[];
+  resourceType?: 'RAW_MATERIAL' | 'SURPLUS' | 'USED_EQUIPMENT';
   quantity: string; unit: string; price?: number; legal?: 'PRODUCT' | 'BY_PRODUCT' | 'WASTE' | 'UNKNOWN'; noDates?: boolean;
 }
 export const LISTINGS: DemoListing[] = [

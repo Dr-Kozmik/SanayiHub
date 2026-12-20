@@ -9,7 +9,8 @@ import { mappedPoint } from './location.js';
 
 export const opportunityQuery = z.strictObject({
   zoneId: uuid, companyId: uuid.optional(), materialId: uuid.optional(),
-  ...pageShape, pageSize: pageShape.pageSize.default(20),
+  curatedOnly: z.stringbool().optional(),
+  ...pageShape, pageSize: z.coerce.number().int().min(1).max(1000).default(20),
 });
 export type OpportunityQuery = z.output<typeof opportunityQuery>;
 const companyRef = { select: { id: true, name: true } } as const;
@@ -40,7 +41,7 @@ function inferred(g: Flow, r: Flow) {
 
 /** Curated transfers take priority. Exact material agreement only creates a review candidate. */
 export async function opportunities(db: DbService, actor: Actor, q: OpportunityQuery) {
-  const { zoneId, companyId, materialId, page, pageSize } = q;
+  const { zoneId, companyId, materialId, curatedOnly, page, pageSize } = q;
   const company = { AND: [visibleCompanies(actor), { zoneId, status: 'ACTIVE', origin: {not: 'DEMO'} }] } satisfies Prisma.CompanyWhereInput;
   if (!await db.industrialZone.findUnique({ where: { id: zoneId }, select: { id: true } }))
     throw new NotFoundException('Bölge bulunamadı');
@@ -81,6 +82,7 @@ export async function opportunities(db: DbService, actor: Actor, q: OpportunityQ
   };
   const research = curated.map(r => ({...r, materialId:r.giverMaterialId, giverMaterial:r.material, origin:'RESEARCH',
     ...checks(r.giverId,r.receiverId,r.giverForm,r.receiverForm)}));
+  if (curatedOnly) return { total: edges.length, page, pageSize, items: research };
   const known = new Set(edges.filter(e => e.giverMaterialId === e.receiverMaterialId)
     .map(e => key(e.giverId,e.receiverId,e.giverMaterialId)));
   const inputs = new Map<string, Flow[]>();

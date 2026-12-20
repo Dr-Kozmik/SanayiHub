@@ -23,7 +23,7 @@ export function PrivateFiles({purpose,targetId,readOnly=false}:Props) {
  async function remove(id:string){
    try{await api('/documents/'+id,{method:'DELETE'});files.reload();}catch(e){setError(message(e));}
  }
- return <section className="my-3 space-y-2 rounded-lg border border-line p-3 text-sm">
+ return <section className="my-4 space-y-3 rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-sm">
    <h3 className="font-semibold">{purpose==='CLAIM'?'Yetki belgeleri':purpose==='LISTING'?'Özel fotoğraf, teknik belge ve sertifikalar':'Teslimat belgeleri'}</h3>
    {(error||files.error)&&<ErrorBox error={error||files.error?.message||''}/>}
    {files.data?.map(f=><div key={f.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -31,7 +31,7 @@ export function PrivateFiles({purpose,targetId,readOnly=false}:Props) {
    {!readOnly&&<Button variant="danger" onClick={()=>remove(f.id)}>Sil</Button>}</div>)}
    {files.data?.length===0&&<p className="text-muted">Henüz belge yok.</p>}
    {!readOnly&&<label className="block text-muted">PDF, JPG veya PNG · En çok 3 MB
-     <input type="file" disabled={busy} accept=".pdf,.jpg,.jpeg,.png" className="mt-2 block w-full file:mr-2 file:rounded-lg file:bg-canvas file:px-3 file:py-2 file:text-ink" onChange={e=>{const file=e.target.files?.[0];if(file)void upload(file);e.target.value='';}}/>
+     <input type="file" disabled={busy} accept=".pdf,.jpg,.jpeg,.png" className="mt-2 block w-full min-w-0 rounded-xl bg-slate-50 p-3 file:mr-2 file:rounded-lg file:bg-blue-100 file:px-3 file:py-2 file:text-ink" onChange={e=>{const file=e.target.files?.[0];if(file)void upload(file);e.target.value='';}}/>
    </label>}
  </section>;
 }

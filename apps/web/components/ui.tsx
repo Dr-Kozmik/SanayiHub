@@ -47,8 +47,8 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.close(); }, []);
   return (
-    <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-xl bg-white p-5 text-ink backdrop:bg-slate-900/40 ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
-      <div className="mb-4 flex items-center justify-between gap-4"><h2 className="text-lg font-semibold">{title}</h2><button type="button" aria-label="Kapat" onClick={onClose} className="grid size-10 place-items-center rounded-lg hover:bg-canvas"><Icon name="close" /></button></div>{children}
+    <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-2xl bg-white p-5 text-ink shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+      <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-3"><h2 className="text-lg font-semibold">{title}</h2><button type="button" aria-label="Kapat" onClick={onClose} className="grid size-10 place-items-center rounded-lg hover:bg-canvas"><Icon name="close" /></button></div>{children}
     </dialog>
   );
 }
