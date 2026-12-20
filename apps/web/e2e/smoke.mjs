@@ -31,7 +31,7 @@ async function login(browser, who, viewport = { width: 1440, height: 900 }) {
 const shot = (page, name) => shots && page.screenshot({ path: join(shots, `${name}.png`) });
 const mapReady = (page) => page.locator('[data-map-ready="true"]').waitFor({ timeout: 30_000 });
 const noOverflow = async (page, name) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name}: yatay taşma`);
-const ask = async (page, text) => { await page.getByLabel("SİMBİYOZ'a sor").fill(text); await page.getByRole('button', { name: 'Gönder' }).click(); };
+const ask = async (page, text) => { await page.getByLabel("SİMBİO₂’ye sor").fill(text); await page.getByRole('button', { name: 'Gönder' }).click(); };
 const mapPanel = page => page.locator('[data-selected-company]');
 const placed = (page, n) => page.locator(`[data-placed="${n}"]`).waitFor({ timeout: 10_000 });
 const step = async (name, run) => { await run(); console.log(`✔ ${name}`); };

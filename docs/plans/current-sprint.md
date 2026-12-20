@@ -1,4 +1,4 @@
-# Web V1.1
+# SİMBİO₂ · Web V1.1
 
 [Çalışma listesi](V1.1-REMAINING.md) · [Doğrulama ve devralma](HANDOFF.md). Öncelik web ve ortak API. Üretime dağıtım, ücretli model çağrısı ve yeni V2 modülleri kapsam dışı.
 

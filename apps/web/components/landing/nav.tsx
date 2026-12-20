@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { LINKS } from '@/lib/landing/content';
-import { Icon } from '../icons';
+import { Logo } from '../logo';
 
-export const Brand = () => <span className="lp-brand"><Icon name="network" size={26} />SİMBİYOZ</span>;
+export const Brand = ({ light = false }: { light?: boolean }) => <span className="lp-brand"><Logo light={light} /></span>;
 export function Nav() {
   const [open, setOpen] = useState(false); const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -15,7 +15,7 @@ export function Nav() {
   return (
     <header className="lp-nav" data-open={open}>
       <div className="lp-nav-in">
-        <a href="#basla" aria-label="SİMBİYOZ, sayfa başı" onClick={() => setOpen(false)}><Brand /></a>
+        <a href="#basla" aria-label="SİMBİO₂, sayfa başı" onClick={() => setOpen(false)}><Brand /></a>
         <nav aria-label="Sayfa bölümleri" className="lp-nav-links">{LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
         <div className="lp-nav-act"><Link href="/login" className="lp-link">Giriş Yap</Link><a href="#sim" className="lp-btn lp-btn-s">Demoyu İncele</a></div>
         <button ref={toggle} type="button" className="lp-burger" aria-expanded={open} aria-controls="mobil-menu" onClick={() => setOpen(!open)}><span className="sr-only">{open ? 'Menüyü kapat' : 'Menüyü aç'}</span><i /><i /></button>

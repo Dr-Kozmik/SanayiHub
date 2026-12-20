@@ -42,17 +42,17 @@ export default function Screen() {
     listing: ['İlan', <Detail key="pane" id={safe} />],
     draft: ['İlan taslağı', <Draft key="pane" initialKind={id==='need'?'NEED':'SUPPLY'} />],
     needs: ['İhtiyaç ve talepler', <Catalog key="needs" initialKind="NEED" />],
-    purchase: ['Ortak satın alma', <Purchase />],
-    capacity: ['Makine ve kapasite', <Capacity />],
-    operations: ['Operasyonlar', <OperationsMenu />],
-    impact: ['Karbon ve etki', <Impact />],
-    heatwater: ['Isı ve su simbiyozu', <Relations heatWater />],
-    relations: ['Kaynak ilişkileri', <Relations companyId={safe} />],
+    purchase: ['Ortak satın alma', <Purchase key="pane" />],
+    capacity: ['Makine ve kapasite', <Capacity key="pane" />],
+    operations: ['Operasyonlar', <OperationsMenu key="pane" />],
+    impact: ['Karbon ve etki', <Impact key="pane" />],
+    heatwater: ['Isı ve su simbiyozu', <Relations key="pane" heatWater />],
+    relations: ['Kaynak ilişkileri', <Relations key="pane" companyId={safe} />],
     more: ['Menü', <><ModuleGrid/><B label="Profil" icon="person-outline" on={()=>go('profile')}/></>],
   };
   const [title, content] = Object.hasOwn(views, screen)
     ? views[screen]!
-    : ['SİMBİYOZ', <Text key="pane">Henüz kullanılamıyor</Text>];
+    : ['SİMBİO₂', <Text key="pane">Henüz kullanılamıyor</Text>];
   return (
     <Page
       title={title}

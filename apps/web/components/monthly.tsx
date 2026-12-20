@@ -150,7 +150,10 @@ function Overview({ g }: { g: Group }) {
                     <b>{r.period}</b> · {num(r.value, 6)} {r.unit}
                   </summary>
                   <p className="break-words py-2 text-muted">
-                    {r.method} · {r.source} · {r.createdAt.slice(0, 10)}
+                    {r.method} ·{' '}
+                    {g.origin === 'DEMO' && r.source.toLocaleLowerCase('tr') === 'simbiyoz sentetik veri seti'
+                      ? 'SİMBİO₂ sentetik veri seti'
+                      : r.source} · {r.createdAt.slice(0, 10)}
                     {r.factor &&
                       ' · ' +
                         [r.factor, r.factorSource, r.factorVersion].join(' · ')}
