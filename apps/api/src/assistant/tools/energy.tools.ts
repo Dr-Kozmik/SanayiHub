@@ -13,7 +13,7 @@ export const energyTools = [
     const src = 'energy/summary?zoneId=' + s.zoneId + '&days=' + days;
     if (aggregate)
       return r.aggregate && !r.aggregate.suppressed && 'kwh' in r.aggregate
-        ? [{...fact('Bölge toplamı', r.aggregate.kwh + ' kWh', src),metrics:[{label:'Toplam tüketim',value:r.aggregate.kwh,unit:'kWh'}]}]
+        ? [{...fact('Bölge toplamı', r.aggregate.kwh + ' kWh', src),metrics:[{label:'Toplam tüketim',value:r.aggregate.kwh??null,unit:'kWh'}]}]
         : [];
     if (r.totalKwh === null) return [];
     const origin = r.origins.join(', ');
