@@ -44,7 +44,9 @@ export function Story({ hero, chart, end }: { hero: ReactNode; chart: ReactNode;
   useEffect(() => {
     let raf = 0;
     const read = () => {
-      raf = 0; const steps = [...track.current!.querySelectorAll<HTMLElement>('[data-step]')]; const mid = innerHeight / 2; const at = steps.map((s) => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+      raf = 0; const steps = [...track.current!.querySelectorAll<HTMLElement>('[data-step]')]; const mid = innerHeight / 2; const wide = innerWidth >= 1000;
+      // Dar ekranda panel altta durur: sahne, panelin tamamı göründüğü anda ortalanır.
+      const at = steps.map((s, i) => { const r = s.getBoundingClientRect(); return wide || !i ? r.top + r.height / 2 : s.firstElementChild!.getBoundingClientRect().bottom + 52 - mid; });
       let p = 0; if (at[0]! >= mid) p = 0; else if (at.at(-1)! <= mid) p = at.length - 1; else { const i = at.findIndex((y, k) => y <= mid && at[k + 1]! > mid); p = i + (mid - at[i]!) / (at[i + 1]! - at[i]!); }
       stage.setStory(p, pair); setScene(Math.round(p));
     };

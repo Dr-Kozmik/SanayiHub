@@ -20,13 +20,21 @@ export function Graph() {
       <ol>{STEPS.map(([t, d], i) => <li key={t} data-on={i === step && !plain}><button type="button" aria-pressed={i === step && !plain} onClick={() => { touched.current = true; setPlain(false); setStep(i); }}><b>{i + 1}</b><span><strong>{t}</strong>{d}</span></button></li>)}</ol>
       <div className="lp-graph">
         <div className="lp-pair" role="group" aria-label="Görünüm"><button type="button" aria-pressed={plain} onClick={() => { touched.current = true; setPlain(true); }}>Yalnız ilan araması</button><button type="button" aria-pressed={!plain} onClick={() => { touched.current = true; setPlain(false); setStep(3); }}>Bilgi grafı</button></div>
-        <svg viewBox="0 0 720 420" role="img" aria-label="Örnek bilgi grafı: meyve posası kurutma ve analizle yem katkısına, ahşap talaşı elemeyle yonga levha girdisine bağlanır.">
-          {EDGES.map(([f, t, l]) => { const [a, b] = [at(f), at(t)]; return <line key={f + t} x1={a[1]} y1={a[2]} x2={b[1]} y2={b[2]} pathLength={1} data-on={level >= l} data-new={l === 2} />; })}
-          {[['a', 'b', 90, 30], ['c', 'd', 330, 408]].map(([f, t, y, c]) => <path key={String(f) + t} d={`M90 ${y}Q360 ${Number(c) * 1 + (y === 90 ? -60 : 60)} 630 ${y}`} pathLength={1} className="lp-deal" data-on={level >= 3} />)}
-          {NODES.map(([id, x, y, label, kind, l]) => { const w = label.length * 7.4 + 26; return <g key={id} data-on={level >= l} data-kind={kind}><rect x={x - w / 2} y={y - 17} width={w} height={34} rx={kind === 'work' ? 0 : 17} /><text x={x} y={y + 4.5} textAnchor="middle">{label}</text></g>; })}
-        </svg>
+        <Drawing level={level} /><Drawing level={level} tall />
         <p aria-live="polite">{plain ? 'Kimse ilan açmadı, arama boş döner. Dört tesis birbirinden habersiz kalır.' : step < 2 ? 'Her firma yalnız kendi girdisini ve çıktısını bilir.' : step === 2 ? 'Aradaki işlem bulununca iki uzak malzeme birbirine bağlanır.' : 'Kimsenin ilan açmadığı iki ilişki ortaya çıktı. Karar yine firmaların.'}</p>
       </div>
     </div>
+  );
+}
+
+/** Dar ekranda aynı graf eksenleri değişerek dikey çizilir; yazılar okunur kalır. */
+function Drawing({ level, tall = false }: { level: number; tall?: boolean }) {
+  const m = (x: number, y: number) => (tall ? [y, x] : [x, y]) as [number, number]; const size = tall ? 8.2 : 7.4;
+  return (
+    <svg viewBox={tall ? '0 40 420 640' : '0 0 720 420'} className={tall ? 'g-tall' : 'g-wide'} role="img" aria-label="Örnek bilgi grafı: meyve posası kurutma ve analizle yem katkısına, ahşap talaşı elemeyle yonga levha girdisine bağlanır.">
+      {EDGES.map(([f, t, l]) => { const [a, b] = [at(f), at(t)]; const [p, q] = [m(a[1], a[2]), m(b[1], b[2])]; return <line key={f + t} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} pathLength={1} data-on={level >= l} data-new={l === 2} />; })}
+      {([[90, -30], [330, tall ? 440 : 468]] as const).map(([y, c]) => <path key={y} d={`M${m(90, y)}Q${m(360, c)} ${m(630, y)}`} pathLength={1} className="lp-deal" data-on={level >= 3} />)}
+      {NODES.map(([id, nx, ny, label, kind, l]) => { const [x, y] = m(nx, ny); const w = label.length * size + 26; return <g key={id} data-on={level >= l} data-kind={kind}><rect x={x - w / 2} y={y - 17} width={w} height={34} rx={kind === 'work' ? 0 : 17} /><text x={x} y={y + 4.5} textAnchor="middle">{label}</text></g>; })}
+    </svg>
   );
 }
