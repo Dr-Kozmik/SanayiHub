@@ -22,8 +22,6 @@ const GROUPS: { title: string; items: MenuItem[] }[] = [
   ] },
   { title: 'Sürdürülebilirlik', items: [
     ['/app/analitik?sekme=enerji', 'Enerji Yönetimi', 'bolt'],
-    ['/app/analitik?sekme=etki', 'Karbon ve Etki', 'chart'],
-    ['/app/isi-su', 'Isı ve Su Simbiyozu', 'network'],
   ] },
 ];
 const MOBILE: MenuItem[] = [
@@ -66,11 +64,10 @@ function ShellContent({ children }: { children: ReactNode }) {
     if (target === '/app') return path === target && (query ? params.get('panel') === 'sim' : params.get('panel') !== 'sim');
     if (target === '/app/firmalar') return path === target || path.startsWith(target + '/');
     if (target === '/app/pazar') return (path === target || path.startsWith(target + '/')) && (query ? params.get('sekme') === 'NEED' : params.get('sekme') !== 'NEED');
-    if (target === '/app/operasyonlar' || target === '/app/analitik') {
+    if (target === '/app/operasyonlar') {
       if (path !== target && !path.startsWith(target + '/')) return false;
-      const selected = params.get('sekme') ?? (target === '/app/operasyonlar' ? (me.specialty === 'LOGISTICS' ? 'lojistik' : 'teklif') : 'enerji');
-      if (target === '/app/operasyonlar') return query ? selected === 'kapasite' : selected !== 'kapasite';
-      return new URLSearchParams(query).get('sekme') === (selected === 'aylik' || selected === 'aktar' ? 'enerji' : selected);
+      const capacity = params.get('sekme') === 'kapasite';
+      return query ? capacity : !capacity;
     }
     return path === target || path.startsWith(target + '/');
   };
@@ -173,7 +170,7 @@ function ShellContent({ children }: { children: ReactNode }) {
               <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-[11px] font-medium text-slate-400 [&::-webkit-details-marker]:hidden">
                 {group.title}<span aria-hidden>⌄</span>
               </summary>
-              {group.items.filter(([href]) => href !== '/app/analitik?sekme=etki' || !!me.companyId).map((m) => item(m))}
+              {group.items.map((m) => item(m))}
             </details>
           ))}
         </nav>
@@ -211,7 +208,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <Link href="/app" aria-label="SİMBİYOZ ana sayfa" title="SİMBİYOZ" className="grid size-11 place-items-center text-emerald-300"><Icon name="network" size={28}/></Link>
           <button type="button" aria-expanded={false} aria-controls="desktop-sidebar" aria-label="Kenar menüsünü aç" title="Menüyü aç" onClick={() => setSidebarOpen(true)} className="grid size-10 place-items-center rounded-lg text-slate-200 hover:bg-white/10"><Icon name="sidebar" size={18}/></button>
           <nav aria-label="Hızlı navigasyon" className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto">
-            {[...MAIN, ...GROUPS.flatMap(g => g.items)].filter(([href]) => href !== '/app/analitik?sekme=etki' || !!me.companyId).map(([href,label,icon]) => <Link key={href} href={href} aria-label={label} title={label} aria-current={active(href) ? 'page' : undefined} className={`grid size-10 shrink-0 place-items-center rounded-lg ${active(href) ? 'bg-white text-primary' : 'text-slate-200 hover:bg-white/10'}`}><Icon name={icon} size={20}/></Link>)}
+            {[...MAIN, ...GROUPS.flatMap(g => g.items)].map(([href,label,icon]) => <Link key={href} href={href} aria-label={label} title={label} aria-current={active(href) ? 'page' : undefined} className={`grid size-10 shrink-0 place-items-center rounded-lg ${active(href) ? 'bg-white text-primary' : 'text-slate-200 hover:bg-white/10'}`}><Icon name={icon} size={20}/></Link>)}
           </nav>
           <nav aria-label="Dar hesap menüsü" className="flex flex-col items-center gap-1 border-t border-white/15 pt-2">
             {isManager && <Link href="/app/yonetim" aria-label="Yönetim" title="Yönetim" className="grid size-10 place-items-center rounded-lg hover:bg-white/10"><Icon name="shield"/></Link>}

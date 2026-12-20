@@ -14,7 +14,7 @@ export const ButtonLink = ({ href, variant, children }: { href: string; variant?
 const TONE = { blue: 'bg-blue-50 text-blue-800', green: 'bg-emerald-50 text-emerald-800', amber: 'bg-amber-50 text-amber-900', red: 'bg-red-50 text-red-800', gray: 'bg-slate-100 text-slate-700' };
 export const Badge = ({ tone = 'gray', children }: { tone?: keyof typeof TONE; children: ReactNode }) => <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ${TONE[tone]}`}>{children}</span>;
 /** Demo ve araştırma kayıtları her yerde aynı etiketle ayrılır. */
-export const OriginBadge = ({ origin }: { origin: Origin }) => origin === 'DEMO' ? <Badge tone="blue">Örnek veri</Badge> : origin === 'RESEARCH' ? <Badge>Araştırma</Badge> : null;
+export const OriginBadge = ({ origin }: { origin: Origin }) => origin === 'DEMO' ? <span className="inline-flex items-center text-primary" role="img" title="Simülasyon kaydı" aria-label="Simülasyon kaydı"><Icon name="layers" /></span> : origin === 'RESEARCH' ? <Badge>Araştırma</Badge> : null;
 export const MatchBadge = ({ status }: { status: MatchStatus }) => status === 'ELIGIBLE' ? <Badge tone="green">Uygun</Badge> : status === 'NEEDS_REVIEW' ? <Badge tone="amber">İnceleme gerekli</Badge> : <Badge tone="red">Elendi</Badge>;
 
 export const PageHeader = ({ title, children }: { title: string; children?: ReactNode }) => <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold tracking-tight">{title}</h1>{children && <div className="flex flex-wrap gap-2">{children}</div>}</div>;

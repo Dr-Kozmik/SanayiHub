@@ -19,7 +19,7 @@ export class AssistantService {
     const result = await this.orchestrator.answer(actor, input, state.context);
     const { cards, intent } = result;
     const demo = cards.some((c) => c.origin?.includes('DEMO'));
-    const summary = (demo ? 'Örnek veri · ' : '') + result.summary;
+    const summary = (demo ? 'Simülasyon · ' : '') + result.summary;
     const sources = [...new Set(cards.map((c) => c.source))];
     const selections = cards.flatMap((c) => (c.companyId ? [{ companyId: c.companyId, listingId: c.listingId }] : []));
     const status =

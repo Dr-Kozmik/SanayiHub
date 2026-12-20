@@ -1,4 +1,5 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import { SectionTitle } from '@/components/detail-ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -55,7 +56,7 @@ function Content() {
     return (
       <>
         <PageHeader title="Operasyonlar" />
-        <Groups zoneId={zone.id} />
+        {tab === 'kapasite' ? <CapacityBoard key={zone.id} /> : <Groups zoneId={zone.id} />}
       </>
     );
   return (
@@ -78,12 +79,7 @@ function Content() {
       ) : tab === 'ortak' ? (
         <Groups zoneId={zone.id} />
       ) : (
-        <CapacityBoard
-          key={zone.id}
-          zoneId={zone.id}
-          companyId={me.companyId}
-          canEdit={me.isCompanyAdmin && me.company?.status === 'ACTIVE'}
-        />
+        <CapacityBoard key={me.userId+zone.id+me.companyId} />
       )}
     </>
   );
@@ -101,6 +97,7 @@ function Offers({ companyId }: { companyId: string }) {
                 Henüz teklif yok. Kaynak Pazarı&apos;ndaki bir ilana teklif
                 verebilirsiniz.
               </Empty>
+              <ActivityPreview section="offers" />
             </Panel>
           );
         const waiting = (o: Offer) => o.status === 'PENDING' && o.myTurn;
@@ -267,6 +264,7 @@ function Shipments({ companyId }: { companyId: string }) {
                 Sevkiyat yok. Kabul edilen bir teklifin sayfasından sevkiyat
                 planlayabilirsiniz.
               </Empty>
+              <ActivityPreview section="shipping" />
             </Panel>
           ) : (
             <ul className="space-y-3">
@@ -607,9 +605,12 @@ function Groups({ zoneId }: { zoneId: string }) {
           }
         >
           {g.items.length === 0 ? (
+            <>
             <Empty>
               Zaman aralığı ve kapasitesi uyuşan birden fazla sevkiyat yok.
             </Empty>
+            <ActivityPreview section="groups" />
+            </>
           ) : (
             <ul className="space-y-4">
               {g.items.map((r, i) => (

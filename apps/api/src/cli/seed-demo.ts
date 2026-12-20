@@ -20,15 +20,22 @@ try {
   const zone = await db.industrialZone.upsert({ where: { slug: DEMO_ZONE.slug }, create: DEMO_ZONE, update: { demoScene: DEMO_ZONE.demoScene } });
   const company = new Map<string, string>();
   const material = new Map<string, string>();
+  const brands: Record<string, string> = {
+    metal: 'Pruva Yat Metal', isleme: 'Aksen Alüminyum İşleme', cephe: 'Lina Cephe Sistemleri',
+    havacilik: 'Mikronel Hassas Parça', dokum: 'Torosel Döküm', kompozit: 'Kalyon Kompozit Tekne',
+    ambalaj: 'Paketera Ambalaj', depo: 'Rota Depolama',
+  };
   for (const c of COMPANIES) {
     const externalId = `demo-${c.key}`;
     const data = {
-      name: c.name, sector: c.sector, products: c.products, zoneId: zone.id, origin, status: 'ACTIVE' as const, activityType: 'Üretici',
-      description: 'Sentetik demo kaydı. Gerçek bir firmayı temsil etmez.',
+      name: brands[c.key] ?? c.name, sector: c.sector, products: c.products, zoneId: zone.id, origin, status: 'ACTIVE' as const, activityType: 'Üretici',
+      description: [c.sector, ...c.products].join(' · '),
     };
+    await db.company.updateMany({ where: { externalId, origin, name: c.name }, data: { name: data.name } });
+    if (showcase) await db.company.updateMany({ where: { externalId, origin, description: 'Sentetik demo kaydı. Gerçek bir firmayı temsil etmez.' }, data: { description: data.description } });
     const row = await db.company.upsert({ where: { externalId }, create: { externalId, ...data }, update: { zoneId: zone.id } });
     company.set(c.key, row.id);
-    const geo = { name: 'Demo tesis', footprint: footprint(c), ...center(c), heightM: null, geoSource: 'Sentetik örnek yerleşim (boş parsel)' };
+    const geo = { name: data.name + ' Tesisi', footprint: footprint(c), ...center(c), heightM: null, geoSource: 'Sentetik örnek yerleşim (boş parsel)' };
     await db.facility.upsert({ where: { externalId }, create: { externalId, companyId: row.id, ...geo }, update: geo });
     await db.energyReading.createMany({
       data: demoReadings(c).map((r) => ({ ...r, companyId: row.id, minutes: 60, origin, sourceNote: 'Sentetik demo serisi' })), skipDuplicates: true,
@@ -40,7 +47,9 @@ try {
   ] : MATERIALS;
   for (const m of materials) {
     const externalId = `demo-${m.key}`;
-    const row = await db.material.upsert({ where: { externalId }, create: { externalId, name: m.name, category: m.category, origin }, update: {} });
+    const name = m.name.replace(/ \(demo\)$/, '');
+    await db.material.updateMany({ where: { externalId, origin, name: m.name }, data: { name } });
+    const row = await db.material.upsert({ where: { externalId }, create: { externalId, name, category: m.category, origin }, update: {} });
     material.set(m.key, row.id);
     if (m.factor) {
       const factor = { kgCo2ePerKg: m.factor, source: 'Sentetik demo katsayısı; gerçek hesapta kullanılamaz', origin };
@@ -55,13 +64,15 @@ try {
   const fixtureListings = [...LISTINGS, ...(showcase ? showcaseListings : []), ...(catalog ? CATALOG_LISTINGS : [])];
   for (const l of fixtureListings) {
     const externalId = `demo-${l.key}`;
+    const description = [l.title, l.grade, l.accepted?.join(' / '), l.kind === 'SUPPLY' ? 'Teslim programı teklif aşamasında belirlenir.' : 'Uygun miktar ve teslim tarihini teklifinizde belirtin.'].filter(Boolean).join(' · ');
+    if (showcase) await db.listing.updateMany({ where: { externalId, origin, description: 'Sentetik demo ilanı.' }, data: { description } });
     const row = await db.listing.upsert({
       where: { externalId }, update: {},
       create: {
         externalId, companyId: company.get(l.company)!, resourceType: l.resourceType, materialId: material.get(l.material)!, kind: l.kind, title: l.title, grade: l.grade ?? null,
         acceptedGrades: l.accepted ?? [], quantity: l.quantity, unit: l.unit, unitPriceMinor: l.price ?? null, legalClass: l.legal ?? 'UNKNOWN',
         availableFrom: l.noDates ? null : new Date('2026-12-01'), availableUntil: l.noDates ? null : new Date('2027-06-30'), status: 'ACTIVE', origin,
-        description: 'Sentetik demo ilanı.',
+        description,
       },
     });
     listings.push(row.id);
@@ -73,10 +84,17 @@ try {
   }
   for (const { key, company: owner, ...c } of CAPACITIES) {
     const externalId = `demo-${key}`;
-    const data = { ...c, externalId, companyId: company.get(owner)!, origin, opensAt: new Date('2026-12-20T05:00:00Z'), closesAt: new Date('2027-06-30T15:00:00Z'), description: 'Sentetik demo kapasitesi.' };
+    const description = key === 'cnc' ? 'Hassas alüminyum ve çelik parçalar için simultane işleme. STEP dosyası ile ön değerlendirme.' : key === 'vinc' ? 'Kapalı holde ağır kalıp ve ekipman transferi. Kaldırma planını talebinize ekleyin.' : 'Zemin kat, rampalı giriş ve paletli ürünler için kapalı stok alanı.';
+    if (showcase) await db.capacity.updateMany({ where: { externalId, origin, description: 'Sentetik demo kapasitesi.' }, data: { description } });
+    const data = { ...c, externalId, companyId: company.get(owner)!, origin, opensAt: new Date('2026-12-20T05:00:00Z'), closesAt: new Date('2027-06-30T15:00:00Z'), description };
     await db.capacity.upsert({ where: { externalId }, create: data, update: {} });
   }
-  for (const { key, ...c } of CARRIERS) await db.carrier.upsert({ where: { externalId: `demo-${key}` }, create: { externalId: `demo-${key}`, origin, ...c }, update: {} });
+  for (const { key, ...c } of CARRIERS) {
+    const externalId = `demo-${key}`;
+    const name = key === 'hafif' ? 'Sahil Ekspres' : 'Doruk Hat Lojistik';
+    if (showcase) await db.carrier.updateMany({ where: { externalId, origin, name: c.name }, data: { name } });
+    await db.carrier.upsert({ where: { externalId }, create: { externalId, origin, ...c, name }, update: {} });
+  }
   for (const u of USERS) {
     const existing = await db.user.findUnique({ where: { email: u.email } });
     if (existing) {

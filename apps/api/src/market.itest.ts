@@ -10,7 +10,7 @@ before(async () => {
   t = await startTestApp();
   [seller, buyer, manager] = [await t.demo('firma'), await t.demo('alici'), await t.demo('bolge')];
   zoneId = (await seller('GET', '/auth/me')).body.companyZoneId;
-  alId = (await seller('GET', `/materials?search=${encodeURIComponent('levha (demo)')}`)).body[0].id;
+  alId = (await seller('GET', `/materials?search=${encodeURIComponent('Alüminyum levha')}`)).body[0].id;
   outsider = await t.register({ name: 'Yeni', email: `u-${randomUUID()}@example.test`, password: 'uzun-bir-parola', companyName: 'Yeni Firma', zoneId });
 });
 after(() => t.app.close());

@@ -15,13 +15,15 @@ export type Role = 'source' | 'eligible' | 'review' | 'rejected' | 'low' | 'mid'
 export interface Link { id: string; from: string; to: string; review: boolean }
 export interface MapView { roles: Record<string, Role>; links: Link[]; focus: string[]; legend: [Role, string][] }
 export const ROLE_COLOR: Record<Role, string> = { source: '#0f766e', eligible: '#52b69a', review: '#b7e3d1', rejected: '#9aa6b5', low: '#ffd071', mid: '#ff8a3c', high: '#d12c25', nodata: '#c3ccd8' };
-export const LOCATION_LABEL: Record<LocationStatus, string> = { mapped_footprint: 'Bina konumu OpenStreetMap\'te', address_point_candidate: 'Adresi var, binası doğrulanmadı', address_only: 'Adresi var, binası doğrulanmadı', unknown: 'Konumu bilinmiyor', demo: 'Örnek veri' };
+export const LOCATION_LABEL: Record<LocationStatus, string> = { mapped_footprint: 'Bina konumu OpenStreetMap\'te', address_point_candidate: 'Adresi var, binası doğrulanmadı', address_only: 'Adresi var, binası doğrulanmadı', unknown: 'Konumu bilinmiyor', demo: 'Simülasyon' };
 const MAPPED = '#d9f0e5';
+// Referans kadrajı 826 × 452 CSS piksel. Dar veya kısa panellerde bölgeyi kadrajda tut.
+const homeZoom = (box: HTMLElement) => Math.max(13.2, 13.72 + Math.log2(Math.min(box.clientWidth / 826, box.clientHeight / 452)));
 const VIEW = { pitch: 48, bearing: -62 };
 const ZERO_PAD = {top:0,bottom:0,left:0,right:0};
 const clamp = (value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
 const flat = { pitch: 0, bearing: 0 };
-const HOME: P2 = [-20, 190]; // Adopen ve Accado çevresi, sahne metresi
+const HOME: P2 = [394, -135]; // Bölge genel görünümünün merkezi, sahne metresi
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let assets: Promise<[Scene, Models]> | null = null;
@@ -56,8 +58,8 @@ const zebra = (scene: Scene) => scene.cross.flatMap(([x, y, deg, w]) => { const 
 
 const Control = ({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) => <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-10 place-items-center hover:bg-canvas"><Icon name={icon} size={18} /></button>;
 
-export function IndustrialMap({ data, mode, view, selected, own, onSelect, showLinks, children, framed = false }: {
-  data: MapData; mode: Mode; view: MapView; selected: string | null; own?: string | null; onSelect: (id: string | null) => void; showLinks: boolean; children?: React.ReactNode; framed?: boolean;
+export function IndustrialMap({ data, mode, view, selected, own, onSelect, showLinks, framed = false }: {
+  data: MapData; mode: Mode; view: MapView; selected: string | null; own?: string | null; onSelect: (id: string | null) => void; showLinks: boolean; framed?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
@@ -94,7 +96,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       const geo = (d: ReturnType<typeof collection>) => ({ type: 'geojson' as const, data: d, tolerance: 0.15 });
       const home = toLonLat(s.origin, HOME);
       instance = new gl.Map({
-        container: box.current, attributionControl: false, maxPitch: 58, minZoom: 13.2, maxZoom: 18.2, ...VIEW, center: home, zoom: box.current.clientWidth > 1000 ? 16.3 : 15.7, canvasContextAttributes: { antialias: true },
+        container: box.current, attributionControl: false, maxPitch: 58, minZoom: 13.2, maxZoom: 18.2, ...VIEW, center: home, zoom: homeZoom(box.current), canvasContextAttributes: { antialias: true },
         maxBounds: [toLonLat(s.origin, [-9000, -9000]), toLonLat(s.origin, [9000, 9000])], locale: { 'Map.Title': 'Bölge haritası' },
         style: {
           version: 8,
@@ -130,7 +132,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       map.current = m;
       let size = [box.current.clientWidth,box.current.clientHeight];
       resize = new ResizeObserver(()=>{ cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(()=>{const el=box.current;if(disposed||!el||el.clientWidth===0||el.clientHeight===0)return;const next=[el.clientWidth,el.clientHeight];if(next[0]===size[0]&&next[1]===size[1])return;size=next;m.resize();}); }); resize.observe(box.current);
-      m.on('load', () => { if (disposed) return; m.jumpTo({ center: home, padding: ZERO_PAD, zoom: box.current!.clientWidth > 1000 ? 16.1 : 15.5 }); m.addLayer(c.layer); city.current = c; setScene(s); });
+      m.on('load', () => { if (disposed) return; m.addLayer(c.layer); city.current = c; setScene(s); });
       m.on('idle', () => { if (box.current) { const { calls, triangles } = c.stats(); box.current.dataset.draws = `${calls}/${triangles}`; } });
       const hit = (point: Parameters<MapLibreMap['queryRenderedFeatures']>[0]) => m.queryRenderedFeatures(point as never, { layers: ['pick'] }).find((f) => !f.properties.only || f.properties.only === live.current.mode)?.properties.id as string | undefined;
       const tip = new gl.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: '270px' });
@@ -182,7 +184,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       m.stop();
       const base = { pitch: is3d ? clamp(m.getPitch(),0,58) : 0, bearing: m.getBearing(), duration: still() ? 0 : 700, padding: ZERO_PAD };
       const pad = padding();
-      if(to==='home') {m.easeTo({...base,...(is3d?VIEW:flat),center:toLonLat(scene.origin,HOME),zoom:framed?15.5:16.1});return;}
+      if(to==='home') {m.easeTo({...base,...(is3d?VIEW:flat),center:toLonLat(scene.origin,HOME),zoom:homeZoom(box.current)});return;}
       const one = selected ? places.get(selected) : undefined;
       if(one) {m.easeTo({...base,center:toLonLat(scene.origin,one.at),zoom:clamp(m.getZoom(),15.6,17.2)});return;}
       const group = view.focus.flatMap(id=>places.get(id)?.ring??[]);
@@ -260,7 +262,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
   const fullscreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.parentElement?.requestFullscreen?.(); };
 
   if (failed) return (
-    <div className="relative h-full overflow-auto bg-white">{children}<div className={framed ? 'p-5 pt-56' : 'p-5 pt-64 xl:pl-[330px] xl:pr-[400px] xl:pt-36'}><p className="mb-3 text-sm text-muted">Tarayıcınız 3D haritayı başlatamadı. Firmalar liste olarak gösteriliyor.</p>
+    <div className="relative h-full overflow-auto bg-white"><div className="p-5"><p className="mb-3 text-sm text-muted">Tarayıcınız 3D haritayı başlatamadı. Firmalar liste olarak gösteriliyor.</p>
       <ul className="max-w-xl divide-y divide-line">{data.companies.filter((c) => (c.origin === 'DEMO') === (mode === 'demo')).map((c) => <li key={c.id}><button type="button" onClick={() => onSelect(c.id)} className="flex min-h-11 w-full items-center gap-3 text-left text-sm"><span className="size-3 shrink-0 rounded-full" style={{ background: ROLE_COLOR[view.roles[c.id] ?? 'nodata'] }} /><span>{c.name}<span className="block text-muted">{LOCATION_LABEL[c.location]}</span></span></button></li>)}</ul></div></div>
   );
   return (
@@ -278,7 +280,6 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
         {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#0f766e]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
         <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Harita © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. <span title="Bina yüksekliği ve sahne ayrıntıları görselleştirme amaçlıdır.">3D görselleştirme</span>{overflow > 0 && ` · ${overflow} firma listede`}</p>
       </div>
-      {children}
     </div>
   );
 }
