@@ -32,6 +32,7 @@ export default function Screen() {
         {me.company && (
           <B label={me.company.name} on={() => go('company', me.company!.id)} />
         )}
+        <B label="Tüm modüller" icon="grid-outline" on={() => go('more')} />
         <B label="Çıkış yap" on={logout} />
       </>,
     ],
@@ -56,7 +57,7 @@ export default function Screen() {
     <Page
       title={title}
       demo={demo}
-      tabs={['profile', 'offers', 'network', 'directory', 'more'].includes(screen)}
+      tabs={['profile', 'offers', 'network'].includes(screen)}
     >
       {content}
     </Page>

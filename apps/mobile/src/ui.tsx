@@ -24,14 +24,12 @@ export const primary = '#0F766E',
   ice = '#D9F0E5',
   canvas = '#F3F6F2',
   line = '#DCE5DD';
-// Existing screens share the same primary token.
 export const blue = primary;
 export const S = StyleSheet.create({
   fill: { flex: 1, backgroundColor: canvas },
   page: {
     padding: 18,
-    paddingBottom: 26,
-    gap: 16,
+    gap: 14,
     maxWidth: 650,
     width: '100%',
     alignSelf: 'center',
@@ -50,9 +48,8 @@ export const S = StyleSheet.create({
   },
   field: {
     borderWidth: 1,
-    backgroundColor: 'white',
     borderColor: line,
-    borderRadius: 14,
+    borderRadius: 22,
     paddingHorizontal: 15,
     minHeight: 48,
     color: ink,
@@ -183,7 +180,7 @@ export function Page({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={[S.row, { paddingHorizontal: 12, backgroundColor: 'white', minHeight: 58, borderBottomWidth: 1, borderColor: line }]}>
+        <View style={[S.row, { paddingHorizontal: 12 }]}>
           {title ? (
             <B compact icon="chevron-back" label="Geri" on={back} />
           ) : (
@@ -213,19 +210,19 @@ export function Page({
           <View
             style={[
               S.row,
-              { borderTopWidth: 1, borderColor: line, backgroundColor: 'white', paddingTop: 8, gap: 0 },
+              { borderTopWidth: 1, borderColor: ice, paddingTop: 6, gap: 0 },
             ]}
           >
             {(
               [
                 ['', 'Ana Sayfa', 'home'],
-                ['directory', 'Firmalar', 'business-outline'],
-                ['chat', 'SİM', 'sparkles'],
+                ['network', 'Keşfet', 'search'],
+                ['voice', 'Ses', 'mic'],
                 ['offers', 'Mesajlar', 'chatbox-ellipses-outline'],
-                ['more', 'Menü', 'grid-outline'],
+                ['profile', 'Profil', 'person-outline'],
               ] as const
             ).map(([path, label, icon]) =>
-              path === 'chat' ? (
+              path === 'voice' ? (
                 <B
                   key={path}
                   compact
