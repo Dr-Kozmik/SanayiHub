@@ -1,6 +1,6 @@
 # SİMBİYOZ V1.1 devralma notu
 
-20 Aralık 2026 · `feat/sanayihub-v1.1` · Taban `f51f891` · Son uygulama commit’i `4d275d7`. Belge commit’i dahil en güncel SHA için `git log -1 --oneline`. Bu çalışma main'e birleştirilmedi ve canlıya çıkarılmadı. [W01–W20](V1.1-REMAINING.md) ve [API / kurulum](../architecture/v1.1.md) güncel başvuru noktalarıdır.
+20 Aralık 2026 · `feat/sanayihub-v1.1` · Taban `f51f891` · Son özellik commit’i `4d275d7`, belge kontrol noktası `84a86b0`. Son W17 değişikliği adres paketleme ve yalıtılmış CI provası. Belge commit’i dahil en güncel SHA için `git log -1 --oneline`. Bu çalışma main'e birleştirilmedi ve canlıya çıkarılmadı. [W01–W20](V1.1-REMAINING.md) ve [API / kurulum](../architecture/v1.1.md) güncel başvuru noktalarıdır.
 
 ## Birleşen çalışmalar
 
@@ -18,7 +18,7 @@
 - Araştırma dry-run ve iki tekrarlı aktarımda 0 hatalı satır, 454 firma, 408 malzeme, 2.142 akış ve 634 benzersiz aktarım kimliği. 194 ilişkide malzemeler, 317 ilişkide kanıt durumları farklı. 634 alıcı malzemesi ve aracı tesis alanı mevcut. Dört kaynaklı bina ve 15 olası mükerrer firma var. Antalya OSB ile ASBAŞ ayrı. Yerel CSV değişikliği ve `apps/mobile/package-lock.json` bu çalışmanın dışında tutuldu.
 - `pnpm prisma:validate`, `pnpm prisma:generate`, `pnpm prisma:deploy` ve migration status başarılı. Web, API ve mobil lint/typecheck geçti. API 28, web 7, mobil 9 birim testi geçti. `pnpm test:integration` ilk birleşimde 26/27, düzeltme sonrası 27/27, yeni kapsamla 31/31. API ve Next.js production build başarılı.
 - Chrome 1440×900 ve 390×844, gerçek WebGL ile 2D/3D ve WebGL’siz liste dahil 19 senaryo geçti. Kayıt, çıkış ve yeniden giriş, SİM devam/izin, çift taraflı kanıt, teklif, teslim, kapasite, sıfır tüketim ve yönetim test edildi. İlk kayıt testi iki e-posta alanını ayırt edemedi. Seçici giriş formuna daraltılarak tüm koşu tekrarlandı.
-- Mobil gerçek HTTP sözleşme testi geçti. Emülatör veya cihaz açılmadı. Safari, Firefox, fiziksel telefon, mikrofon, canlı model ve harici e-posta test edilmedi. `node --test deploy/check.test.mjs` 3/3, Compose CLI konfigürasyonu dahil. Docker daemon kapalı olduğu için imaj/servis, VPS, TLS, gerçek geri yükleme ve yeniden başlatma doğrulanmadı.
+- Mobil gerçek HTTP sözleşme testi geçti. Emülatör veya cihaz açılmadı. Safari, Firefox, fiziksel telefon, mikrofon, canlı model ve harici e-posta test edilmedi. `node --test deploy/check.test.mjs` 3/3, Compose CLI konfigürasyonu dahil. Yerelde Docker daemon kapalı. Dört adres kaydının alan süzme ve geri okuma testi geçti. İmaj ve servis provası için GitHub Actions containers sonucunu kontrol edin. VPS, TLS, gerçek geri yükleme ve yeniden başlatma denenmedi.
 - CI geçmişi [9372487](https://github.com/Dr-Kozmik/SanayiHub/actions/runs/50581623211) ve [4d275d7](https://github.com/Dr-Kozmik/SanayiHub/actions/runs/50582265191). 4d275d7 için check ve browser başarılı. GitHub tarayıcı işi kendi geçici DB’sinde 454 araştırma firmasını ve 634 adayı yükledi. Araştırma kontrolleri atlanmadı.
 
 ## Sonraki kesin görev

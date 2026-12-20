@@ -75,3 +75,36 @@ jobs:
           curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/health/ready
           curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/giris -o /dev/null
           CHROMIUM_PATH=$(command -v google-chrome) pnpm --filter @sanayihub/web test:ui
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release images and isolated database on the runner
+        env:
+          PUBLIC_ORIGIN: https://sanayihub.example.org
+          RELEASE_SHA: ${{ github.sha }}
+          COMPOSE_FILE: deploy/compose.production.yml
+          COMPOSE_PROJECT_NAME: sanayihub-ci
+        run: |
+          set -eu
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export POSTGRES_PASSWORD APP_DB_PASSWORD
+          docker compose --profile maintenance build
+          docker compose up --wait postgres
+          docker compose --profile maintenance run --rm migrate
+          # Only this disposable runner has the newly-created NOLOGIN user.
+          printf "ALTER ROLE sanayihub_api LOGIN PASSWORD '%s';\n" "$APP_DB_PASSWORD" |
+            docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sanayihub_owner -d sanayihub
+          docker compose --profile maintenance run --rm migrate
+          docker compose up --wait --wait-timeout 120 api web
+          curl -fsS http://127.0.0.1:14000/health/live
+          curl -fsS http://127.0.0.1:14000/health/ready
+          curl -fsS http://127.0.0.1:13000/giris -o /dev/null
+          curl -fsS http://127.0.0.1:14000/api/v1/auth/options | jq -e '.demoUsers == []'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:14000/api/v1/auth/me)" = 401
+          docker compose exec -T api node --input-type=module -e "import { readCandidates } from './apps/api/dist/directory/location.js'; if (!readCandidates().size) process.exit(1)"

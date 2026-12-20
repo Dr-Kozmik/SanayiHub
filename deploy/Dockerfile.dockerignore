@@ -6,6 +6,7 @@
 !prisma.config.ts
 !prisma/**
 !deploy/*.mjs
+!data/normalized/aosb_konum_adaylari.json
 !apps/api/package.json
 !apps/api/tsconfig.json
 !apps/api/src/**

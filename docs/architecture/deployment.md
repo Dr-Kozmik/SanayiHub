@@ -12,6 +12,12 @@ Server 2 production kurulumu 2026-12-20 tarihinde yapıldı: https://sanayi.kora
 
 [Compose şablonu](../../deploy/compose.production.yml) ayrı `sanayihub-v11` projesi, dahili DB ağı ve yeni `pgdata` volume kullanır. Eski sunucudaki Compose dosyasını doğrudan değiştirmeyin. Mevcut veriyi yeni volume'a kendiliğinden taşımaz. Canlı host ve DNS, portlar, kullanıcı, volume, disk/RAM, yedek zamanlayıcısı ve Traefik ağını önce yetki dahilinde doğrulayın. ETIC ve diğer hizmetlerin portlarını kullanmayın. Paralel provada örneğin API 14100 ve web 13100 seçin.
 
+### Yalıtılmış CI provası
+
+`containers` işi GitHub'ın geçici Linux makinesinde üretim imajlarını oluşturur. Geçici kimliklerle boş PostgreSQL ortamında migration iki kez çalışır. Sadece bu makinede yeni açılan API rolüne giriş izni verilir. Web, liveness, readiness, demo kapısı, kimlik denetimi ve harita adresleri kontrol edilir. İmajlar kayıt deposuna gönderilmez ve bu iş Server 2 erişimi kullanmaz.
+
+API imajında adres adayları için yalnız `deploy/addresses.mjs` tarafından seçilen kimlik, durum, adres, kaynak ve kanıt alanları bulunur. Koordinatlar ve ham CSV dosyaları çalışma katmanına kopyalanmaz.
+
 ### Yayın öncesi
 
 1. Test edilmiş temiz SHA'yı ayrı release dizinine alın. Node 24 ve pnpm 10.30.3 ile CI adımlarını ve izole PostgreSQL testlerini tamamlayın. Git'e secret, araştırma yedeği veya canlı veri eklemeyin.

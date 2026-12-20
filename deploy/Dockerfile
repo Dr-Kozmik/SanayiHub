@@ -21,7 +21,14 @@ COPY deploy/migrate.mjs deploy/
 USER node
 CMD ["node","deploy/migrate.mjs"]
 
+# Only the address fields allowed by DirectoryService enter the runtime image.
+FROM api-build AS addresses
+COPY data/normalized/aosb_konum_adaylari.json /tmp/locations.json
+COPY deploy/addresses.mjs deploy/
+RUN node deploy/addresses.mjs /tmp/locations.json /app/data/normalized/aosb_konum_adaylari.json
+
 FROM api-build AS api
+COPY --from=addresses /app/data/normalized/aosb_konum_adaylari.json data/normalized/
 USER node
 ENV NODE_ENV=production
 COPY deploy/api.mjs deploy/
