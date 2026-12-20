@@ -46,8 +46,16 @@ export function fixture(): Client {
     messages,
   };
   let read = false;
-  const rows = [supply, need];
-  const firms = [company, buyer].map((f) => ({
+  const second = { id: 'c', name: 'Örnek Metal' };
+  const other = {
+    ...need,
+    id: 'n2',
+    company: second,
+    quantity: '150',
+    acceptedGrades: ['6061'],
+  };
+  const rows = [supply, need, other];
+  const firms = [company, buyer, second].map((f) => ({
     ...f,
     status: 'DEMO',
     origin: 'DEMO',
@@ -63,7 +71,12 @@ export function fixture(): Client {
         companyZoneId: zone.id,
       });
     const [route, query] = path.split('?');
-    const q = new URLSearchParams(query);
+    const q = new Map(
+      (query ? query.split('&') : []).map((pair) => {
+        const [key, value] = pair.split('=');
+        return [key!, decodeURIComponent(value ?? '')];
+      }),
+    );
     const contains = (v: string) =>
       v
         .toLocaleLowerCase('tr')
@@ -123,17 +136,41 @@ export function fixture(): Client {
         },
       ],
     };
+    const examples = [
+      match,
+      {
+        ...match,
+        id: 'two',
+        need: other,
+        status: 'ELIGIBLE',
+        score: 84,
+        checks: [
+          {
+            label: 'Kalite',
+            status: 'pass',
+            detail: 'Örnek alıcı 6061 kabul ediyor.',
+          },
+        ],
+      },
+    ];
     if (route === '/matches')
       return schema.parse(
-        !q.has('listingId') || ['s', 'n'].includes(q.get('listingId')!)
-          ? [match]
-          : [],
+        examples.filter(
+          (r) =>
+            !q.has('listingId') ||
+            [supply.id, r.need.id].includes(q.get('listingId')!),
+        ),
       );
     if (route === '/zones/zone/map')
       return schema.parse({
         facilities: {
           features: firms.map((f, i) => ({
-            properties: { companyId: f.id, name: f.name, lat: i, lon: i },
+            properties: {
+              companyId: f.id,
+              name: f.name,
+              lat: [1, 0, 2][i],
+              lon: i,
+            },
           })),
         },
       });
@@ -147,19 +184,17 @@ export function fixture(): Client {
         intent: energy ? 'energy_analysis' : 'resource_match',
         summary: energy
           ? 'Örnek sayaç özetini açabilirsin.'
-          : 'Sabit demo senaryosu · Alüminyum levha için kalite kontrolü gereken bir aday var.',
+          : 'Sabit demo senaryosu · Alüminyum levha için iki örnek alıcı var. Birinin kalitesi kontrol edilmeli.',
         candidates: energy
           ? []
-          : [
-              {
-                ...match,
-                companyName: buyer.name,
-                listingId: need.id,
-                quantity: need.quantity,
-                unit: need.unit,
-                origin: 'DEMO',
-              },
-            ],
+          : examples.map((r) => ({
+              ...r,
+              companyName: r.need.company.name,
+              listingId: r.need.id,
+              quantity: r.need.quantity,
+              unit: r.need.unit,
+              origin: 'DEMO',
+            })),
       });
     }
     if (route === '/offers') return schema.parse([offer]);

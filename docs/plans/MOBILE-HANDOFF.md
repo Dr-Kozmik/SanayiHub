@@ -17,3 +17,10 @@ M2 pushed. Web ref 464a7dc, unchanged API. POST /assistant/query, GET /matches a
 
 ## M4 • Add offer threads, notifications, energy and logistics tracking
 M3 pushed. Source-mapped /offers and detail/messages, /notifications and read, /energy/summary, /shipments, /impact. Offers read-only except messages. No commitments or shipment mutations. Typecheck, lint, four tests passed. Next runtime verification.
+
+## M5 • Verify mobile bundles and transport boundaries, record device blockers
+Pushed M0 c98a53b, M1 6604aeb, M2 380dd25, M3 2f3f5bd, M4 037f9ba. M5 is this commit on feat/sanayihub-mobile. Final API review ec20ab7. Swagger localhost:4000/api/docs-json still offline. EXPO_PUBLIC_API_URL includes /api/v1. No real API flow verified. Backend coordination request above is still open. After approval wire token persistence with expiry in SecureStore, then test sign-in, read, draft creation, revocation and tenant isolation on a test server. No provider calls made.
+
+Frozen filtered pnpm install, npm run typecheck, npm run lint, npm test (7/7), Expo iOS/Android Hermes exports and git diff --check passed. Mock HTTP tests cover Bearer-only calls, expiry callback, 403/404/429, bad payload and offline. Demo includes two comparison candidates. Speech transcript stays out of route params. See apps/mobile/README.md for manual smoke steps.
+
+M5 partial. No Android device attached. iPhone 17 Pro simulator has Expo Go 56, project SDK 54. iPhone 17e simulator booted without Expo Go, insufficient disk headroom for another client/build. Both shut down. No app screen, screenshot, mic, location plot or layout verified on device. Test narrow and wide screens, keyboard, back and denied mic on compatible builds. Map is local relative coordinates, no basemap. No APK/IPA or deployment.

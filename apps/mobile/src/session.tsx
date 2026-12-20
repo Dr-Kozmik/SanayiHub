@@ -10,6 +10,7 @@ import { B, S, Orb } from './ui';
 const base = apiBase(process.env.EXPO_PUBLIC_API_URL, __DEV__);
 const key = 'sanayihub.session';
 type Session = {
+  transcript: React.RefObject<string>;
   api: Client;
   demo: boolean;
   me: Actor;
@@ -64,7 +65,7 @@ export function Gate({ children }: React.PropsWithChildren) {
       const zones = await api('/zones', ref.array());
       const zone = zones.find((v) => v.id === me.companyZoneId) ?? zones[0];
       if (!zone) throw Error('Erişilebilir bölge yok');
-      set({ api, demo, me, zone, zones });
+      set({ api, demo, me, zone, zones, transcript: { current: '' } });
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -120,7 +121,8 @@ export function Gate({ children }: React.PropsWithChildren) {
             undefined,
             session.zones.map((zone) => ({
               text: zone.name,
-              onPress: () => set({ ...session, zone }),
+              onPress: () =>
+                set({ ...session, zone, transcript: { current: '' } }),
             })),
           ),
       }}

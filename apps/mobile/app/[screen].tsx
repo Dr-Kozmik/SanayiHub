@@ -14,14 +14,8 @@ export default function Screen() {
   }>();
   const { demo, me, logout } = useSession();
   const safe = /^[a-zA-Z0-9-]+$/.test(id) ? id : '';
-  const { initial } = useLocalSearchParams<{ initial?: string }>();
-  if (screen === 'voice') return <Voice />;
-  if (screen === 'chat')
-    return (
-      <Chat
-        initial={typeof initial === 'string' ? initial.slice(0, 500) : ''}
-      />
-    );
+  if (screen === 'voice') return <Voice fromChat={id === 'chat'} />;
+  if (screen === 'chat') return <Chat />;
   const views: Record<string, [string, React.ReactNode]> = {
     offers: ['Mesajlar', <Offers key="offers" />],
     thread: ['Teklif', <Thread id={safe} key="thread" />],

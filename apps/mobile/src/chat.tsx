@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Text,
@@ -28,13 +29,21 @@ const answer = z.object({
     .optional(),
 });
 type Turn = { text: string; reply?: z.infer<typeof answer>; error?: string };
-export function Chat({ initial }: { initial: string }) {
-  const { api, zone, demo } = useSession();
-  const [input, edit] = useState(initial),
+export function Chat() {
+  const { api, zone, demo, transcript } = useSession();
+  const [input, edit] = useState(''),
     [turns, set] = useState<Turn[]>([]),
     [busy, wait] = useState(false);
   const current = useRef<AbortController | null>(null),
     scroll = useRef<ScrollView>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (transcript.current) {
+        edit(transcript.current);
+        transcript.current = '';
+      }
+    }, [transcript]),
+  );
   useEffect(() => () => current.current?.abort(), []);
   async function send(text: string) {
     if (!text || current.current) return;
@@ -99,7 +108,13 @@ export function Chat({ initial }: { initial: string }) {
           ) : input.trim() ? (
             <B primary compact icon="send" label="Gönder" on={submit} />
           ) : (
-            <B primary compact icon="mic" label="Ses" on={() => go('voice')} />
+            <B
+              primary
+              compact
+              icon="mic"
+              label="Ses"
+              on={() => go('voice', 'chat')}
+            />
           )}
         </View>
       }

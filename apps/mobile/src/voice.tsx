@@ -1,3 +1,4 @@
+import { useSession } from './session';
 import { requireOptionalNativeModule } from 'expo';
 import { useCallback, useState, useRef } from 'react';
 import {
@@ -16,7 +17,8 @@ import { back, B, S } from './ui';
 type Speech =
   typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule;
 const speech = requireOptionalNativeModule<Speech>('ExpoSpeechRecognition');
-export function Voice() {
+export function Voice({ fromChat }: { fromChat: boolean }) {
+  const { transcript } = useSession();
   const [text, edit] = useState(''),
     [live, listen] = useState(false),
     [error, fail] = useState(''),
@@ -156,12 +158,15 @@ export function Voice() {
               primary
               disabled={live || starting}
               label={text ? 'Metni incele' : 'Yazarak devam'}
-              on={() =>
-                router.replace({
-                  pathname: '/[screen]',
-                  params: { screen: 'chat', initial: text },
-                })
-              }
+              on={() => {
+                transcript.current = text;
+                if (fromChat && router.canGoBack()) router.back();
+                else
+                  router.replace({
+                    pathname: '/[screen]',
+                    params: { screen: 'chat' },
+                  });
+              }}
             />
           </View>
         </ScrollView>
