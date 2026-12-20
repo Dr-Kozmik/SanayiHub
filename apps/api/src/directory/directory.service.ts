@@ -1,14 +1,18 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { visibleCompanies, type Actor } from '../auth/actor.js';
 import { audit } from '../common/audit.js';
 import { DbService } from '../db.service.js';
+import { locationOf, readCandidates } from './location.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 const materialRef = { select: { id: true, name: true, category: true } } as const;
 
 @Injectable()
 export class DirectoryService {
-  constructor(private readonly db: DbService) {}
+  private readonly candidates: ReturnType<typeof readCandidates>;
+  constructor(private readonly db: DbService) {
+    try { this.candidates = readCandidates(); } catch (e) { new Logger('directory').warn(`Adres adayları okunamadı: ${(e as Error).message}`); this.candidates = new Map(); }
+  }
 
   async zones(actor: Actor) {
     const zones = await this.db.industrialZone.findMany({ orderBy: { name: 'asc' } });
@@ -101,17 +105,17 @@ export class DirectoryService {
     return { ok: true };
   }
 
-  /** Harita: yalnız koordinatı bulunan tesisler çizilir; eksikler sayı olarak bildirilir. */
+  /** Harita: yalnız kaynaklı tabanı olan tesisler geometriyle döner; `companies` bütün görünür firmaları konum durumuyla listeler. */
   async map(actor: Actor, zoneId: string) {
     const zone = await this.db.industrialZone.findUnique({ where: { id: zoneId } });
     if (!zone) throw new NotFoundException('Bölge bulunamadı');
     const visible = visibleCompanies(actor);
-    const [facilities, total, matches] = await Promise.all([
+    const [facilities, companies, matches] = await Promise.all([
       this.db.facility.findMany({
         where: { footprint: { not: { equals: null } as never }, company: { AND: [visible, { zoneId }] } },
         include: { company: { select: { id: true, name: true, sector: true, origin: true } } }, take: 2000,
       }),
-      this.db.company.count({ where: { AND: [visible, { zoneId }] } }),
+      this.db.company.findMany({ where: { AND: [visible, { zoneId }] }, select: { id: true, externalId: true, name: true, sector: true, origin: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 5000 }),
       this.db.match.findMany({
         where: {
           status: { not: 'REJECTED' },
@@ -124,7 +128,14 @@ export class DirectoryService {
     const at = new Map(facilities.map((f) => [f.companyId, [f.lon!, f.lat!]]));
     return {
       zone: { id: zone.id, name: zone.name, demoScene: zone.demoScene },
-      missingLocation: total - at.size,
+      missingLocation: companies.filter((c) => !at.has(c.id)).length,
+      companies: companies.map(({ externalId, ...c }) => {
+        const found = (c.origin === 'RESEARCH' && externalId ? this.candidates.get(externalId) : undefined) ?? [];
+        return {
+          ...c, recordId: externalId, location: locationOf({ origin: c.origin, hasFootprint: at.has(c.id) }, found),
+          addresses: found.map((x) => ({ address: x.officialAddress, source: x.officialSource, note: x.evidence })),
+        };
+      }),
       facilities: {
         type: 'FeatureCollection',
         features: facilities.map((f) => ({
