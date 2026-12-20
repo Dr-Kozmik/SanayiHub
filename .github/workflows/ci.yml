@@ -27,4 +27,86 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:integration
+      - run: node --import tsx e2e/contract.mjs
+        working-directory: apps/mobile
+      - run: node --test deploy/check.test.mjs
       - run: pnpm build
+
+  browser:
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_DB: sanayihub
+          POSTGRES_USER: sanayihub
+          POSTGRES_PASSWORD: sanayihub_dev_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U sanayihub" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter sanayihub --filter @sanayihub/api --filter @sanayihub/web
+      - run: cp .env.example .env
+      - run: pnpm prisma:generate
+      - run: pnpm --filter @sanayihub/api build
+      - run: pnpm --filter @sanayihub/web build
+      - name: Test the production web build on isolated fixtures
+        env:
+          DEMO_LOGIN_ENABLED: 'true'
+          GEMINI_ENABLED: 'false'
+          API_HOST: 127.0.0.1
+        run: |
+          set -eu
+          DATABASE_URL=$(node --env-file=.env -p 'process.env.DATABASE_URL + "_test"')
+          export DATABASE_URL
+          pnpm exec node apps/api/dist/cli/test-db.js
+          node apps/api/dist/cli/import-research.js --apply
+          node apps/api/dist/main.js &
+          api=$!
+          node apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 &
+          web=$!
+          trap 'kill "$api" "$web" 2>/dev/null || true' EXIT
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/health/ready
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/login -o /dev/null
+          export CHROMIUM_PATH=$(command -v google-chrome)
+          pnpm --filter @sanayihub/web test:landing
+          pnpm --filter @sanayihub/web test:ui
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release images and isolated database on the runner
+        env:
+          PUBLIC_ORIGIN: https://sanayihub.example.org
+          RELEASE_SHA: ${{ github.sha }}
+          COMPOSE_FILE: deploy/compose.production.yml
+          COMPOSE_PROJECT_NAME: sanayihub-ci
+        run: |
+          set -eu
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          APP_DB_PASSWORD=$(openssl rand -hex 32)
+          export POSTGRES_PASSWORD APP_DB_PASSWORD
+          docker compose --profile maintenance build
+          docker compose up --wait postgres
+          docker compose --profile maintenance run --rm migrate
+          # Only this disposable runner has the newly-created NOLOGIN user.
+          printf "ALTER ROLE sanayihub_api LOGIN PASSWORD '%s';\n" "$APP_DB_PASSWORD" |
+            docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sanayihub_owner -d sanayihub
+          docker compose --profile maintenance run --rm migrate
+          docker compose up --wait --wait-timeout 120 api web
+          curl -fsS http://127.0.0.1:14000/health/live
+          curl -fsS http://127.0.0.1:14000/health/ready
+          curl -fsS http://127.0.0.1:13000/login -o /dev/null
+          curl -fsS http://127.0.0.1:14000/api/v1/auth/options | jq -e '.demoUsers == []'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:14000/api/v1/auth/me)" = 401
+          docker compose exec -T api node --input-type=module -e "import { readCandidates } from './apps/api/dist/directory/location.js'; if (!readCandidates().size) process.exit(1)"

@@ -1,3 +1,4 @@
+import { mappedPoint } from '../directory/location.js';
 import type { ShipmentInput } from './logistics.controller.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { managesZone, requireCompany, requireCompanyAdmin, type Actor } from '../auth/actor.js';
@@ -23,8 +24,8 @@ export class LogisticsService {
 
   private party = (id: string): Prisma.OfferWhereInput => ({ OR: [{ sellerId: id }, { buyerId: id }] });
   private async places(ids: string[]) {
-    const rows = await this.db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, zoneId: true, origin: true, facilities: { where: { lat: { not: null }, lon: { not: null }, geoSource: { not: null } }, take: 1 } } });
-    return new Map(rows.map((c) => [c.id, { id: c.id, name: c.name, zoneId: c.zoneId, origin: c.origin, point: c.facilities[0] && (c.origin === 'DEMO' || !/temsili|sentetik|örnek/i.test(c.facilities[0].geoSource!)) ? ({ lat: c.facilities[0].lat!, lon: c.facilities[0].lon! } satisfies Point) : null }]));
+    const rows = await this.db.company.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, zoneId: true, origin: true, facilities: { select:{ lat:true, lon:true, geoSource:true, footprint:true }, take: 2 } } });
+    return new Map(rows.map((c) => [c.id, { id: c.id, name: c.name, zoneId: c.zoneId, origin: c.origin, point: c.facilities.length===1 && c.facilities[0] && c.facilities[0].lat!==null && c.facilities[0].lon!==null && (c.origin === 'DEMO' || (mappedPoint(c.facilities[0]) && !/temsili|sentetik|örnek/i.test(c.facilities[0].geoSource!))) ? ({ lat: c.facilities[0].lat!, lon: c.facilities[0].lon! } satisfies Point) : null }]));
   }
 
   async list(actor: Actor) {
@@ -83,7 +84,7 @@ export class LogisticsService {
   }
 
   async advance(actor: Actor, id: string, input: { action: 'confirm' | 'pickup' | 'deliver' | 'cancel'; carrierId?: string; proof?: string }) {
-    const companyId = requireCompanyAdmin(actor);
+    const companyId = actor.specialty === 'LOGISTICS' ? requireCompany(actor) : requireCompanyAdmin(actor);
     const shipment = await this.own(actor, id);
     const { offer } = shipment.agreement;
     const move = async (from: ShipmentFull['status'][], data: Prisma.ShipmentUncheckedUpdateManyInput, then?: (tx: Prisma.TransactionClient) => Promise<unknown>) => {
@@ -120,7 +121,7 @@ export class LogisticsService {
       if (offer.buyerId !== companyId) throw new ConflictException('Teslimatı alıcı firma onaylar');
       return move(['PICKED_UP'], { status: 'DELIVERED', deliveredAt: new Date(), deliveryProof: proof() }, async (tx) => {
         await tx.agreement.update({ where: { id: shipment.agreementId }, data: { status: 'COMPLETED' } });
-        const factor = await tx.impactFactor.findFirst({ where: { materialId: offer.listing.materialId }, orderBy: { version: 'desc' } });
+        const factor = await tx.impactFactor.findFirst({ where: { materialId: offer.listing.materialId, origin:offer.listing.origin==='DEMO'?'DEMO':{not:'DEMO'} }, orderBy: { version: 'desc' } });
         await tx.impactEstimate.create({
           data: {
             agreementId: shipment.agreementId, massKg: shipment.loadKg, avoidedKgCo2e: factor ? shipment.loadKg.mul(factor.kgCo2ePerKg) : null,
@@ -167,13 +168,19 @@ export class LogisticsService {
   async impact(actor: Actor) {
     const rows = await this.db.impactEstimate.findMany({
       where: { agreement: { offer: this.party(requireCompany(actor)) } }, orderBy: { createdAt: 'desc' }, take: 100,
-      include: { agreement: { select: { offer: { select: { id: true, listing: { select: { title: true, origin: true } } } } } } },
+      include: { agreement: { select: { offer: { select: { id: true, quantity:true, unitPriceMinor:true, currency:true, tradeType:true, listing: { select: { title: true, origin: true } } } } } } },
     });
     const withFactor = rows.filter((r) => r.avoidedKgCo2e !== null);
     return {
       deliveredKg: rows.reduce((s, r) => s + Number(r.massKg), 0),
       avoidedKgCo2e: withFactor.length ? withFactor.reduce((s, r) => s + Number(r.avoidedKgCo2e), 0) : null,
-      withoutFactor: rows.length - withFactor.length, items: rows,
+      withoutFactor: rows.length - withFactor.length, items: rows.map(row=>{
+        const o=row.agreement.offer;
+        const amount=o.quantity.mul(o.unitPriceMinor).toDecimalPlaces(0);
+        const economic=(actor.isCompanyAdmin || actor.specialty==='PROCUREMENT') && o.tradeType!=='BARTER' && amount.lte(Number.MAX_SAFE_INTEGER)
+          ? {valueMinor:amount.toNumber(),currency:o.currency} : null;
+        return {...row,agreement:{offer:{id:o.id,listing:o.listing}},economic};
+      }),
     };
   }
 }

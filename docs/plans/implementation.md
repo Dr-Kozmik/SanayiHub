@@ -1,6 +1,6 @@
 # Implementation plan — Claude Sonnet / GPT continuation
 
-Product: README.md. Architecture: AGENTS.md + docs/architecture/overview.md. Design: docs/design/README.md. Actual current state: P0 foundation only. This plan scopes authorized implementation; do work, not a second general plan. Prioritize end-to-end runnable web demo before extra modules. Use existing pnpm lock, Next.js, NestJS, PostgreSQL/Prisma, Docker; no stack rewrite.
+Product: README.md. Architecture: AGENTS.md + docs/architecture/overview.md. Design: docs/design/README.md. Current V1.1 scope and evidence are tracked in [V1.1-REMAINING](V1.1-REMAINING.md) and [HANDOFF](HANDOFF.md). This plan scopes authorized implementation; do work, not a second general plan. Prioritize end-to-end runnable web demo before extra modules. Use existing pnpm lock, Next.js, NestJS, PostgreSQL/Prisma, Docker; no stack rewrite.
 
 ## Checkpoints (update checkbox + HANDOFF after verification)
 - [x] A — Install and baseline: inspect git/status/log and new research. pnpm frozen, DB env/Compose (if available); verify existing build. No secrets. Create/resume feature branch; setup one demo command/seed, docs. **Tamam.**

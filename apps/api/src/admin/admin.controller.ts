@@ -1,3 +1,4 @@
+import { mappedPoint } from '../directory/location.js';
 import { Controller, Get, NotFoundException, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -21,21 +22,36 @@ export class AdminController {
   async overview(@CurrentActor() actor: Actor, @ZQuery(zoneSchema) { zoneId }: z.output<typeof zoneSchema>) {
     requireZoneManager(actor, zoneId);
     const inZone = { company: { zoneId } };
-    const [companies, pending, listings, matches, agreements, evidence, withLocation, logs, usage] = await Promise.all([
+    const [companies, pending, listings, matches, agreements, evidence, research, logs, usage, listingCount, relations, missingTransferSource, flowDates, missingFlowSource] = await Promise.all([
       this.db.company.groupBy({ by: ['origin', 'status'], where: { zoneId }, _count: true }),
       this.db.company.findMany({ where: { zoneId, status: { not: 'ACTIVE' } }, select: { id: true, name: true, sector: true, status: true, origin: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.db.listing.findMany({ where: { ...inZone, status: 'ACTIVE' }, select: { id: true, title: true, kind: true, origin: true, legalClass: true, company: { select: { name: true } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.db.match.groupBy({ by: ['status'], where: { supply: inZone }, _count: true }),
       this.db.agreement.groupBy({ by: ['status'], where: { offer: { listing: inZone } }, _count: true }),
       this.db.resourceFlow.groupBy({ by: ['origin', 'evidence'], where: inZone, _count: true }),
-      this.db.company.count({ where: { zoneId, facilities: { some: { lat: { not: null } } } } }),
+      this.db.company.findMany({where:{zoneId,origin:'RESEARCH'},orderBy:{name:'asc'},select:{
+        id:true,name:true,duplicateNote:true,sourceUrl:true,
+        facilities:{select:{lat:true,lon:true,geoSource:true,footprint:true}}
+      }}),
       this.db.auditLog.findMany({ where: { zoneId }, orderBy: { createdAt: 'desc' }, take: 30, select: { id: true, action: true, entityId: true, createdAt: true } }),
-      this.db.aiUsage.findFirst({ where: { scope: 'global' }, orderBy: { day: 'desc' } }),
+      actor.isPlatformAdmin ? this.db.aiUsage.findFirst({ where: { scope: 'global' }, orderBy: { day: 'desc' } }) : null,
+      this.db.listing.count({ where: { ...inZone, status: 'ACTIVE' } }),
+      this.db.researchRelation.count({where:{giver:{zoneId},receiver:{zoneId}}}),
+      this.db.researchRelation.count({where:{giver:{zoneId},receiver:{zoneId},OR:[{giverSourceUrl:null},{receiverSourceUrl:null}]}}),
+      this.db.resourceFlow.aggregate({where:{...inZone,origin:'RESEARCH'},_min:{accessedAt:true},_max:{accessedAt:true},_count:{_all:true,accessedAt:true}}),
+      this.db.resourceFlow.count({where:{...inZone,origin:'RESEARCH',sourceUrl:null}}),
     ]);
     const count = (rows: { _count: number }[]) => rows.map(({ _count, ...r }) => ({ ...r, count: _count }));
     return {
-      companies: count(companies), pending, listings, matches: count(matches), agreements: count(agreements), evidence: count(evidence), withLocation, logs,
-      ai: { enabled: process.env.GEMINI_ENABLED === 'true' && !!process.env.GEMINI_API_KEY, lastDay: usage?.day ?? null, attempts: usage?.attempts ?? 0 },
+      withLocation:research.filter(c=>c.facilities.some(mappedPoint)).length,
+      research:{
+        total:research.length,withoutSource:research.filter(c=>!c.sourceUrl).length,
+        duplicates:research.flatMap(c=>c.duplicateNote?[{id:c.id,name:c.name,note:c.duplicateNote}]:[]),
+        relations,missingTransferSource,missingFlowSource,undated:flowDates._count._all-flowDates._count.accessedAt,
+        earliest:flowDates._min.accessedAt,latest:flowDates._max.accessedAt,
+      },
+      companies: count(companies), pending, listings, listingCount, matches: count(matches), agreements: count(agreements), evidence: count(evidence), logs,
+      ai: { enabled: process.env.GEMINI_ENABLED === 'true' && !!process.env.GEMINI_API_KEY, lastDay: usage?.day ?? null, attempts: actor.isPlatformAdmin ? usage?.attempts ?? 0 : null },
     };
   }
 

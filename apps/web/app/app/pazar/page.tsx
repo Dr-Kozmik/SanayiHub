@@ -6,10 +6,11 @@ import { Score } from '@/components/candidates';
 import { useSession } from '@/components/session';
 import { Async, Badge, Button, ButtonLink, Checks, Empty, ErrorBox, inputClass, MatchBadge, OriginBadge, PageHeader, Panel, Tabs } from '@/components/ui';
 import { api, message, useApi } from '@/lib/api';
+import { TRADE, RESOURCE } from '@/lib/commerce';
 import { distance, money, num } from '@/lib/format';
 import type { Listing, Match, Page } from '@/lib/types';
 
-type Tab = 'SUPPLY' | 'NEED' | 'eslesme' | 'benim';
+type Tab = 'SUPPLY' | 'NEED' | 'eslesme' | 'benim' | 'favori';
 export default function Market() { return <Suspense><Content /></Suspense>; }
 function Content() {
   const { me, zone } = useSession();
@@ -17,23 +18,36 @@ function Content() {
   const [tab, setTab] = useState<Tab>(start === 'eslesme' ? 'eslesme' : 'SUPPLY');
   return <>
     <PageHeader title="Kaynak Pazarı">{me.companyId && <ButtonLink href="/app/pazar/yeni">İlan ekle</ButtonLink>}</PageHeader>
-    <Tabs value={tab} onChange={setTab} items={[['SUPPLY', 'Sunulan kaynaklar'], ['NEED', 'Talepler'], ...(me.companyId ? [['eslesme', 'Eşleşmelerim'], ['benim', 'İlanlarım']] as [Tab, string][] : [])]} />
-    {tab === 'eslesme' ? <Matches companyId={me.companyId!} /> : <Listings key={tab + zone.id} query={tab === 'benim' ? 'mine=true' : `kind=${tab}&zoneId=${zone.id}`} mine={tab === 'benim'} />}
+    <Tabs value={tab} onChange={setTab} items={[['SUPPLY', 'Sunulan kaynaklar'], ['NEED', 'Talepler'], ['favori', 'Favoriler'],  ...(me.companyId ? [['eslesme', 'Eşleşmelerim'], ['benim', 'İlanlarım']] as [Tab, string][] : [])]} />
+    {tab === 'eslesme' ? <Matches companyId={me.companyId!} /> : <Listings key={tab + zone.id} query={tab === 'benim' ? 'mine=true' : tab === 'favori' ? 'saved=true' : `kind=${tab}&zoneId=${zone.id}`} mine={tab === 'benim'} />}
   </>;
 }
 const STATUS = { DRAFT: 'Taslak', ACTIVE: 'Yayında', CLOSED: 'Kapalı' };
 function Listings({ query, mine }: { query: string; mine: boolean }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const list = useApi<Page<Listing>>(`/listings?${query}&page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}`);
-  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setPage(1); setSearch(String(new FormData(e.currentTarget).get('q')).trim()); };
+  const list = useApi<Page<Listing>>(`/listings?${query}&page=${page}&${search}`);
+  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setPage(1); const params = new URLSearchParams();
+    new FormData(e.currentTarget).forEach((value, key) => {
+      const v = String(value).trim();
+      if (v) params.set(key, key === 'maxTry' ? String(Number(v) * 100) : v);
+    });
+    setSearch(params.toString()); };
   return <>
-    <form onSubmit={submit} className="mb-4 flex max-w-xl gap-2"><input name="q" aria-label="İlan ara" placeholder="Malzeme veya başlık" maxLength={100} className={inputClass} /><Button type="submit" variant="secondary">Ara</Button></form>
+    <form onSubmit={submit} className="mb-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-5"><input name="search" aria-label="İlan ara" placeholder="Malzeme veya başlık" maxLength={100} className={inputClass} />
+      <select className={inputClass} name="resourceType" aria-label="Kaynak türü"><option value="">Tüm kaynaklar</option>{Object.entries(RESOURCE).map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select>
+      <select className={inputClass} name="tradeType" aria-label="İşlem"><option value="">Tüm işlemler</option>{Object.entries(TRADE).map(([k, v]) => <option value={k} key={k}>{v}</option>)}</select>
+      <input className={inputClass} name="sector" aria-label="Sektör" placeholder="Sektör" maxLength={100} />
+      <input className={inputClass} name="grade" aria-label="Kalite" placeholder="Kalite" maxLength={60} />
+      <select className={inputClass} name="origin" aria-label="Veri kaynağı"><option value="">Tüm kaynaklar ve demo</option><option value="USER">Firma beyanı</option><option value="RESEARCH">Araştırma</option><option value="DEMO">Demo</option></select>
+      <input className={inputClass} name="maxTry" type="number" min="1" max="20000000" placeholder="En çok ₺ / birim" aria-label="En yüksek birim fiyatı (TL)" />
+      <input className={inputClass} name="available" type="date" aria-label="Uygunluk tarihi" />
+      <Button type="submit">Ara</Button><Button variant="secondary" type="reset" onClick={() => { setSearch(''); setPage(1); }}>Temizle</Button></form>
     <Async state={list}>{(p) => p.items.length === 0 ? <Panel><Empty>{search ? 'Aramanıza uyan ilan yok.' : 'Bu bölümde ilan yok.'}</Empty></Panel> : <>
       <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">{p.items.map((l) => <li key={l.id}><Link href={`/app/pazar/${l.id}`} className="flex h-full flex-col rounded-xl border border-line bg-white p-4 hover:border-primary">
         <span className="font-semibold">{l.title}</span><span className="text-sm text-muted">{l.company.name}</span>
-        <span className="mt-3 text-lg font-bold">{num(Number(l.quantity) - Number(l.reservedQuantity))} {l.unit}</span><span className="text-sm">{l.material.name}{l.grade && `, ${l.grade}`}</span>
-        <span className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span className="mr-auto font-medium">{l.unitPriceMinor !== null ? `${money(l.unitPriceMinor, l.currency)} / ${l.unit}` : 'Fiyat belirtilmedi'}</span>{mine && <Badge tone={l.status === 'ACTIVE' ? 'green' : 'gray'}>{STATUS[l.status]}</Badge>}<OriginBadge origin={l.origin} /></span></Link></li>)}</ul>
+        <span className="mt-3 text-lg font-bold">{num(Number(l.quantity) - Number(l.reservedQuantity))} {l.unit}</span><span className="text-sm">{l.resourceType && RESOURCE[l.resourceType] + ' · '}{l.material.name}{l.grade && `, ${l.grade}`}</span>
+        <span className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span className="mr-auto font-medium">{l.tradeType !== 'SALE' ? TRADE[l.tradeType] : l.unitPriceMinor !== null ? `${money(l.unitPriceMinor, l.currency)} / ${l.unit}` : 'Fiyat belirtilmedi'}</span>{mine && <Badge tone={l.status === 'ACTIVE' ? 'green' : 'gray'}>{STATUS[l.status]}</Badge>}<OriginBadge origin={l.origin} /></span></Link></li>)}</ul>
       {p.total > p.pageSize && <div className="mt-4 flex justify-between"><Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Önceki</Button><Button variant="secondary" disabled={page * p.pageSize >= p.total} onClick={() => setPage(page + 1)}>Sonraki</Button></div>}</>}</Async></>;
 }
 function Matches({ companyId }: { companyId: string }) {

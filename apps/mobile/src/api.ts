@@ -46,6 +46,16 @@ export function http(
       }).catch(() => {
         throw Error('Bağlantı kurulamadı. Ağınızı kontrol edin');
       });
+      if (response.status === 401 && path === '/auth/mobile/login') {
+        const body = await response.json().catch(() => null);
+        if (body?.code === 'MFA_REQUIRED')
+          throw Error(
+            'Parolanızı ve e-postanıza gönderilen kodu girin. Kurtarma kodu da kullanabilirsiniz.',
+          );
+        throw Error(
+          'Giriş bilgilerinizi ve varsa doğrulama kodunu kontrol edin.',
+        );
+      }
       if (response.status === 401) onExpired();
       if (!response.ok)
         throw Error(errors[response.status] ?? 'Sunucu yanıt vermedi');

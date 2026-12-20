@@ -21,7 +21,7 @@ export class AuthGuard implements CanActivate {
     if (!actor.isCompanyAdmin && actor.specialty) {
       if ((resource==='shipments' && actor.specialty!=='LOGISTICS') ||
           (resource==='energy' && actor.specialty!=='ENERGY') ||
-          ((resource==='offers' || (resource==='listings' && request.method!=='GET')) && actor.specialty!=='PROCUREMENT'))
+          ((resource==='offers' || resource==='threads' || (resource==='listings' && request.method!=='GET')) && actor.specialty!=='PROCUREMENT'))
         throw new ForbiddenException('Görev kapsamınız dışında.');
     }
     request.actor = actor;

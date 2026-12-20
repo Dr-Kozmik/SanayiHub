@@ -1,17 +1,25 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Monthly } from '@/components/monthly';
 import { EnergyChart } from '@/components/energy-chart';
 import { useSession } from '@/components/session';
 import { Async, Badge, Button, Empty, ErrorBox, Field, inputClass, OriginBadge, PageHeader, Panel, Tabs } from '@/components/ui';
 import { api, message, useApi } from '@/lib/api';
-import { date, dateTime, num } from '@/lib/format';
+import { date, dateTime, money, num, toMinor } from '@/lib/format';
 import type { Energy, Origin } from '@/lib/types';
 
 export default function Analytics() {
   const { me, zone } = useSession();
-  const [tab, setTab] = useState<'enerji' | 'etki' | 'aktar'>('enerji');
-  return <><PageHeader title="Analitik" /><Tabs value={tab} onChange={setTab} items={[['enerji', 'Enerji'], ...(me.companyId ? [['etki', 'Karbon ve kaynak etkisi'], ['aktar', 'Sayaç verisi aktar']] as ['etki' | 'aktar', string][] : [])]} />{tab === 'enerji' ? <EnergyView zoneId={zone.id} /> : tab === 'etki' ? <Impact /> : <Import canImport={me.isCompanyAdmin} />}</>;
+  type Tab='enerji'|'etki'|'aktar'|'aylik';
+  const [tab,setTab]=useState<Tab>('enerji');
+  const canReport=!!me.companyId && (me.isCompanyAdmin || me.specialty==='ENERGY');
+  const items:[Tab,string][]=[['enerji','Enerji']];
+  if(me.companyId)items.push(['etki','Karbon ve kaynak etkisi']);
+  if(canReport)items.push(['aylik','Aylık göstergeler'],['aktar','Sayaç verisi aktar']);
+  return <><PageHeader title="Analitik" /><Tabs value={tab} onChange={setTab} items={items}/>
+    {tab==='enerji'?<EnergyView zoneId={zone.id}/>:tab==='etki'?<Impact/>:tab==='aylik'&&canReport?
+      <Monthly key={me.companyId} admin={me.isCompanyAdmin} demo={me.company?.origin==='DEMO'}/>:<Import canImport={canReport}/>}</>;
 }
 const pct = (v: number | null) => (v === null ? 'Karşılaştırılamıyor' : `${v > 0 ? '+' : v < 0 ? '-' : ''}%${num(Math.abs(v), 1)}`);
 function EnergyView({ zoneId }: { zoneId: string }) {
@@ -24,12 +32,26 @@ function EnergyView({ zoneId }: { zoneId: string }) {
       <Panel title="Tesis bazında"><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="text-muted"><tr className="border-b border-line [&>th]:py-2 [&>th]:pr-4 [&>th]:font-medium"><th>Firma</th><th>Tüketim</th><th>Tepe yük</th><th>Mesai dışı payı</th><th>Önceki döneme göre</th><th>Ölçüm kapsamı</th></tr></thead><tbody className="divide-y divide-line tabular-nums">{e.perCompany.map((c) => <tr key={c.companyId} className="[&>td]:py-2.5 [&>td]:pr-4"><td><Link className="font-medium text-primary hover:underline" href={`/app/firmalar/${c.companyId}`}>{c.name}</Link></td><td>{num(c.kwh / 1000, 2)} MWh</td><td>{num(c.peakKw, 0)} kW<span className="block text-xs text-muted">{dateTime(c.peakAt)}</span></td><td>{c.offHoursShare === null ? '–' : `%${num(c.offHoursShare * 100, 0)}`}</td><td>{pct(c.changePct)}</td><td>%{num(c.coverage * 100, 0)}</td></tr>)}</tbody></table></div></Panel></>}
       {e.aggregate && <Panel title="Firmaların özel ölçümleri"><p className="text-sm text-muted">{e.aggregate.suppressed ? `Gizlilik için en az ${e.aggregate.minimum} firma veri paylaşmadan toplam gösterilmez.` : `${e.aggregate.companies} firmanın toplamı ${num(e.aggregate.kwh! / 1000, 2)} MWh.`}</p></Panel>}</div>}</Async></>;
 }
-interface ImpactData { deliveredKg: number; avoidedKgCo2e: number | null; withoutFactor: number; items: { agreementId: string; massKg: string; avoidedKgCo2e: string | null; factorSource: string | null; factorVersion: string | null; formula: string; agreement: { offer: { id: string; listing: { title: string; origin: Origin } } } }[] }
+interface ImpactData { deliveredKg: number; avoidedKgCo2e: number | null; withoutFactor: number; items: { economic?: {valueMinor:number; currency:string}|null; agreementId: string; massKg: string; avoidedKgCo2e: string | null; factorSource: string | null; factorVersion: string | null; formula: string; agreement: { offer: { id: string; listing: { title: string; origin: Origin } } } }[] }
+function Scenario({valueMinor,currency}:{valueMinor:number;currency:string}){
+  const [baseline,setBaseline]=useState('');
+  const [extra,setExtra]=useState('');
+  const reference=toMinor(baseline),costs=toMinor(extra);
+  return <details className="mt-2">
+    <summary className="cursor-pointer font-medium text-primary">Alıcı maliyet senaryosu · {money(valueMinor,currency)} anlaşma tutarı</summary>
+    <p className="my-2 text-muted">Aynı miktar için alternatif toplam maliyetten anlaşma tutarı ile ek giderler çıkarılır. Sonuç yalnızca bu ekrandaki varsayımlara dayanır. Tahsilat yapılmaz.</p>
+    <div className="grid gap-2 sm:grid-cols-2">
+      <Field label={'Alternatif toplam ('+currency+')'}><input className={inputClass} inputMode="decimal" value={baseline} onChange={e=>setBaseline(e.target.value)}/></Field>
+      <Field label={'Taşıma ve işleme ('+currency+')'}><input className={inputClass} inputMode="decimal" value={extra} onChange={e=>setExtra(e.target.value)}/></Field>
+    </div>
+    <p role="status" className="mt-2 font-semibold">{reference===null||costs===null?'İki tutarı da girin.':'Tahmini fark '+money(reference-valueMinor-costs,currency)}</p>
+  </details>;
+}
 function Impact() {
   const impact = useApi<ImpactData>('/impact');
   return <Async state={impact}>{(d) => d.items.length === 0 ? <Panel><Empty>Teslim edilmiş işlem yok. Etki yalnız teslimatı onaylanan gerçek miktardan hesaplanır.</Empty></Panel> : <div className="space-y-4">
     <div className="grid gap-4 sm:grid-cols-2"><Panel title="Yeniden kullanılan kütle"><p className="text-2xl font-bold">{num(d.deliveredKg)} kg</p></Panel><Panel title="Tahmini önlenen emisyon" action={<Badge tone="amber">Tahmin</Badge>}><p className="text-2xl font-bold">{d.avoidedKgCo2e === null ? 'Hesaplanamıyor' : `${num(d.avoidedKgCo2e, 1)} kg CO₂e`}</p>{d.withoutFactor > 0 && <p className="text-sm text-muted">{d.withoutFactor} işlem için katsayı yok.</p>}</Panel></div>
-    <Panel title="Hesap dökümü"><ul className="divide-y divide-line text-sm">{d.items.map((i) => <li key={i.agreementId} className="py-3"><div className="flex flex-wrap justify-between gap-2"><Link href={`/app/operasyonlar/teklif/${i.agreement.offer.id}`} className="font-medium hover:text-primary">{i.agreement.offer.listing.title}</Link><span>{num(i.massKg)} kg, {i.avoidedKgCo2e === null ? 'katsayı yok' : `${num(i.avoidedKgCo2e, 1)} kg CO₂e`}</span></div><p className="text-muted">{i.formula}{i.factorSource && `. ${i.factorSource} (${i.factorVersion})`}</p></li>)}</ul></Panel></div>}</Async>;
+    <Panel title="Hesap dökümü"><ul className="divide-y divide-line text-sm">{d.items.map((i) => <li key={i.agreementId} className="py-3"><div className="flex flex-wrap justify-between gap-2"><Link href={`/app/operasyonlar/teklif/${i.agreement.offer.id}`} className="font-medium hover:text-primary">{i.agreement.offer.listing.title}</Link><OriginBadge origin={i.agreement.offer.listing.origin}/><span>{num(i.massKg)} kg, {i.avoidedKgCo2e === null ? 'katsayı yok' : `${num(i.avoidedKgCo2e, 1)} kg CO₂e`}</span></div><p className="text-muted">{i.formula}{i.factorSource && `. ${i.factorSource} (${i.factorVersion})`}</p>{i.economic&&<Scenario {...i.economic}/>}</li>)}</ul></Panel></div>}</Async>;
 }
 interface Report { valid: number; duplicates: number; new: number; errorCount: number; errors: string[]; totalKwh: number; written: number }
 function Import({ canImport }: { canImport: boolean }) {

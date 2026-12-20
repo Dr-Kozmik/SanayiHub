@@ -56,7 +56,7 @@ class StageController {
   /** Kare süresi uzarsa çözünürlük düşer; en düşükte bile akmıyorsa görsel sürüme geçilir. */
   private adapt(time: number) {
     if (this.before) { this.slow += Math.min(400, time - this.before); this.frames++; } this.before = time; if (this.frames < 40) return; const mean = this.slow / this.frames; this.slow = 0; this.frames = 0; if (this.canvas) this.canvas.dataset.ms = mean.toFixed(1);
-    if (mean > 26 && this.dpr > 0.7) { this.dpr = Math.max(0.7, this.dpr * 0.75); this.box = { w: 0, h: 0 }; this.fit(); } else if (mean > 160) this.fail();
+    if (mean > 26 && this.dpr > 0.7) { this.dpr = Math.max(0.7, this.dpr * 0.75); this.box = { w: 0, h: 0 }; this.fit(); } else if (mean > 160 && !new URLSearchParams(location.search).has('3d')) this.fail(); // ?3d: yavaş cihazda da sahneyi açık tutar
   }
   setStory(progress: number, pair: Pair) { if (Math.abs(progress - this.progress) < 0.0005 && pair === this.pair) return; this.progress = progress; this.pair = pair; if (this.active === 'story') { this.scene?.story(progress, pair); this.wake(); } }
   setDemo(key: DemoKey | null) { this.demoKey = key; if (this.active === 'demo') { this.scene?.demo(key); this.wake(); } }

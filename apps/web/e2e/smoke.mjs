@@ -1,5 +1,6 @@
 /** Gerçek tarayıcı duman testi. Önkoşul: demo tohumlu bir TEST veritabanına bağlı API (4000) ve web (3000). Yazma yapar. */
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -37,6 +38,25 @@ const step = async (name, run) => { await run(); console.log(`✔ ${name}`); };
 
 const browser = await launch(webgl);
 try {
+  await step('firma kaydı, oturumu kapatma ve parola ile giriş', async()=>{
+    const p=await browser.newPage({viewport:{width:1440,height:900}});
+    const email=randomUUID()+'@example.test', password=randomUUID();
+    await p.goto(base+'/login');
+    await p.getByRole('button',{name:/Kaydolun/}).click();
+    await p.locator('input[name=name]').fill('Test Kullanıcısı');
+    await p.locator('input[name=companyName]').fill('Test '+randomUUID());
+    await p.locator('select[name=zoneId]').selectOption({label:'Antalya Organize Sanayi Bölgesi'});
+    const enter=async name=>{
+      await p.locator('form').filter({has:p.locator('h1')}).locator('input[name=email]').fill(email);
+      await p.locator('form').filter({has:p.locator('h1')}).locator('input[name=password]').fill(password);
+      await p.getByRole('button',{name,exact:true}).click();
+      await p.getByRole('button',{name:'Çıkış',exact:true}).click();
+      await p.waitForURL(/login/);
+    };
+    await enter('Kaydol');
+    await enter('Giriş yap');
+    await p.close();
+  });
   const seller = await login(browser, 'Demo Firma Yetkilisi');
   await step('3D ve 2D harita gerçek WebGL ile çizilir', async () => {
     await mapReady(seller); await seller.waitForTimeout(1200); await shot(seller, '01-3d');
@@ -65,6 +85,32 @@ try {
     await seller.getByRole('button', { name: 'Adayları karşılaştır' }).click(); await seller.getByRole('dialog').waitFor(); await shot(seller, '04-karsilastirma');
     await seller.getByRole('button', { name: 'Kapat' }).click();
   });
+  await step('SİM bağlamı, geçmiş ve tek mesajlık izin', async () => {
+    const consent=seller.getByRole('checkbox',{name:/Gemini/});
+    assert.equal(await consent.isChecked(),false);
+    const follow = seller.waitForResponse(res=>res.url().endsWith('/assistant/query') && res.request().method()==='POST');
+    await ask(seller,'ikinciyi göster');
+    const response=await follow;
+    const data=await response.json();
+    assert.equal(data.revision,2);
+    assert.equal(data.providerState,'local');
+    assert.equal(data.conversationId,response.request().postDataJSON().conversationId);
+    await seller.getByRole('button',{name:'Sohbeti görüntüle'}).click();
+    await seller.getByRole('dialog').getByText('ikinciyi göster').waitFor();
+    await seller.getByRole('button',{name:'Bu konuşmaya devam et'}).click();
+    await seller.getByRole('button',{name:'Yeni sohbet'}).click();
+    await seller.getByRole('button',{name:'Geçmiş'}).click();
+    await seller.getByRole('dialog').getByRole('button',{name:/500 kg alüminyum/}).first().click();
+    await seller.getByRole('button',{name:'Bu konuşmaya devam et'}).click();
+    await consent.check();
+    const query=seller.waitForResponse(res=>res.url().endsWith('/assistant/query') && res.request().method()==='POST');
+    await ask(seller,'Metal sektöründeki firmaları göster');
+    const result=await query;
+    assert.equal(result.request().postDataJSON().allowExternalAI,true);
+    assert.equal((await result.json()).revision,3);
+    assert.equal(await consent.isChecked(),false);
+    await seller.getByRole('button',{name:'Yeni sohbet'}).click();
+  });
   await step('enerji sorgusu, grafik, veri yok lejantı ve sıfırlama', async () => {
     await ask(seller, 'Bölgedeki enerji tüketimini analiz et');
     await seller.getByRole('heading', { name: 'Enerji analizi' }).waitFor(); await seller.getByRole('img', { name: /Günlük elektrik/ }).waitFor();
@@ -80,6 +126,7 @@ try {
   await step('ilan formu → teklif → kabul', async () => {
     await seller.goto(`${base}/app/pazar/yeni`);
     await seller.getByLabel('Malzeme ara').fill('levha (demo)'); await seller.getByRole('button', { name: /levha \(demo\)/ }).click();
+    await seller.locator('select[name=resourceType]').selectOption('RAW_MATERIAL');
     await seller.getByLabel('Başlık').fill(title); await seller.getByLabel('Miktar').fill('100'); await seller.getByLabel('Kalite / sınıf').fill('6061-T6'); await seller.getByLabel('Yasal sınıf').selectOption('BY_PRODUCT'); await seller.getByLabel('Birim fiyat').fill('95,50');
     await seller.getByRole('button', { name: 'Yayınla' }).click(); await seller.waitForURL(/\/pazar\/[0-9a-f-]{36}$/);
     await buyer.goto(seller.url()); await shot(buyer, '06-ilan');
@@ -88,7 +135,7 @@ try {
     await seller.goto(offerUrl); await seller.getByRole('button', { name: 'Kabul et' }).click(); await seller.getByText('Kabul edildi').waitFor(); await shot(seller, '07-teklif');
   });
   await step('sevkiyat → taşıyıcı → alım → teslim → etki', async () => {
-    await seller.getByRole('button', { name: 'Sevkiyat planla' }).click(); await seller.getByLabel('Tarih').fill('2027-01-05'); await seller.getByRole('button', { name: 'Planla', exact: true }).click();
+    await seller.getByRole('button', { name: 'Sevkiyat planla' }).click(); await seller.getByLabel('Tarih').fill(new Date(Date.now()+7*86400000).toISOString().slice(0,10)); await seller.getByRole('button', { name: 'Planla', exact: true }).click();
     await seller.getByRole('link', { name: 'Sevkiyatı aç' }).click();
     const card = (p) => p.locator('li', { hasText: title }).first();
     await card(seller).getByRole('button', { name: 'Taşıyıcı seç' }).click(); await seller.getByRole('dialog').getByRole('button', { name: 'Seç' }).first().click();
@@ -98,7 +145,7 @@ try {
   });
   await step('ortak kapasite: talep → onay', async () => {
     const note = `UI iş ${Date.now()}`;
-    const hour = new Date(Date.UTC(2027, 1, 1) + (Date.now() % 2000) * 3_600_000).toISOString().slice(0, 14) + '00';
+    const hour = new Date(Date.now() + (168 + Date.now() % 2000) * 3_600_000).toISOString().slice(0, 14) + '00';
     const tab = async (p) => { await p.goto(`${base}/app/operasyonlar`); await p.getByRole('tab', { name: 'Ortak kapasite' }).click(); };
     await tab(seller); await seller.locator('li', { hasText: '5 eksen CNC' }).first().getByRole('button', { name: 'Saat ayır' }).click();
     await seller.getByLabel('Başlangıç').fill(hour); await seller.getByLabel('Süre (saat)').fill('1'); await seller.getByRole('textbox', { name: 'Not' }).fill(note); await seller.getByRole('button', { name: 'Talep gönder' }).click();
@@ -107,6 +154,19 @@ try {
   });
   await step('bütün sayfalar taşmadan açılır', async () => {
     for (const path of ['firmalar', 'pazar', 'pazar?sekme=eslesme', 'operasyonlar', 'analitik', 'mesajlar', 'ayarlar']) { await seller.goto(`${base}/app/${path}`); await seller.getByRole('heading', { level: 1 }).waitFor(); await seller.waitForLoadState('networkidle'); await noOverflow(seller, path); assert.equal(await seller.getByRole('alert').filter({ hasText: /\S/ }).count(), 0, path); await shot(seller, `s-${path.replace(/\W/g, '-')}`); }
+  });
+  await step('aylık demoda sıfır korunur ve rapor görünür',async()=>{
+    await seller.goto(base+'/app/analitik');
+    await seller.getByRole('tab',{name:'Aylık göstergeler'}).click();
+    await seller.getByText('Aylık kayıt ekle').click();
+    await seller.locator('input[name=period]').fill('2025-04');
+    await seller.locator('input[name=value]').fill('0');
+    await seller.locator('input[name=source]').fill('Tarayıcı testi');
+    await seller.locator('input[name=method]').fill('Örnek aylık toplam');
+    await seller.getByRole('button',{name:'Aylık toplamı kaydet'}).click();
+    await seller.getByText('Aylık kayıt eklendi.').waitFor();
+    await seller.getByText('2025-04 · 0 kWh').waitFor();
+    await seller.getByRole('button',{name:'JSON indir'}).waitFor();
   });
   await step('gerçek bölge: kaynak ve temsili notu görünür, konumsuz firmaya işaret konmaz', async () => {
     await seller.goto(`${base}/app`); await mapReady(seller);
@@ -133,8 +193,19 @@ try {
     await seller.waitForTimeout(800); assert.ok(await seller.locator('.map-label [data-role="source"]').count()); assert.ok(await seller.locator('.map-label [data-role="eligible"]').count());
     const panel = await seller.locator('aside[aria-live]').textContent(); assert.ok(!/kuş uçuşu/.test(panel), 'temsili modda mesafe gösterilmez'); await shot(seller, '12-baglanti');
   });
+  await step('simbiyoz adayları ve çift taraflı kaynaklar', async()=>{
+    if (!(await seller.getByRole('heading',{name:/olası bağlantılar/}).count())) return;
+    await seller.getByRole('button',{name:'Simbiyoz ağı',exact:true}).click();
+    await seller.getByRole('link',{name:'Tüm adayları incele'}).click();
+    await seller.getByText('Araştırma adayı',{exact:true}).first().waitFor();
+    await seller.getByText(/Verici ·/).first().waitFor();
+    await seller.getByText(/Alıcı ·/).first().waitFor();
+    await seller.getByRole('button',{name:'Sonraki'}).click();
+    await seller.getByText(/aday · 2 /).waitFor();
+    await noOverflow(seller,'simbiyoz');
+  });
   const manager = await login(browser, 'Demo Bölge Yöneticisi');
-  await step('bölge yönetimi', async () => { await manager.goto(`${base}/app/yonetim`); await manager.getByRole('heading', { name: 'Veri güveni' }).waitFor(); await shot(manager, '09-yonetim'); });
+  await step('bölge yönetimi', async () => { await manager.goto(`${base}/app/yonetim`); await manager.getByRole('heading', { name: 'Veri güveni' }).waitFor(); await manager.getByRole('heading',{name:'Araştırma kapsamı'}).waitFor(); await shot(manager, '09-yonetim'); });
   const mobile = await login(browser, 'Demo Firma Yetkilisi', { width: 390, height: 844 });
   await step('390×844 düzeni', async () => {
     await mapReady(mobile); await noOverflow(mobile, 'ana sayfa'); await shot(mobile, 'm-ana');

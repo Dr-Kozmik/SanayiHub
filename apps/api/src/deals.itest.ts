@@ -104,7 +104,10 @@ test('enerji içe aktarma: dry-run yazmaz, tekrar çoğaltmaz, başkası göreme
 });
 test('yönetim yalnız bölge yöneticisine açık; onay görünürlüğü değiştirir', async () => {
   assert.equal((await seller('GET', `/admin/overview?zoneId=${zoneId}`)).status, 403);
-  assert.equal((await manager('GET', `/admin/overview?zoneId=${zoneId}`)).status, 200);
+  const overview=await manager('GET', `/admin/overview?zoneId=${zoneId}`);
+  assert.equal(overview.status,200);
+  assert.equal(overview.body.ai.attempts,null);
+  assert.ok(overview.body.withLocation<=overview.body.research.total);
   const { companyId } = (await outsider('GET', '/auth/me')).body;
   assert.equal((await outsider('PATCH', `/admin/companies/${companyId}`, { status: 'ACTIVE' })).status, 403);
   assert.equal((await manager('PATCH', `/admin/companies/${companyId}`, { status: 'HIDDEN' })).status, 200);

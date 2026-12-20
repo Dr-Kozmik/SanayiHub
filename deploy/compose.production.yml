@@ -1,0 +1,90 @@
+name: sanayihub-v11
+x-runtime: &runtime
+  restart: unless-stopped
+  init: true
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "4"
+x-app: &app
+  <<: *runtime
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  postgres:
+    <<: *runtime
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: sanayihub_owner
+      POSTGRES_DB: sanayihub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set owner password outside repository}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    networks: [database]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, sanayihub_owner, -d, sanayihub]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: migrate
+    image: sanayihub-migrate:${RELEASE_SHA:?Use a tested commit}
+    profiles: [maintenance]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set owner password outside repository}
+    networks: [database]
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    image: sanayihub-api:${RELEASE_SHA:?Use a tested commit}
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgresql://sanayihub_api:${APP_DB_PASSWORD:?Set API password outside repository}@postgres:5432/sanayihub
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?Set exact HTTPS origin}
+      DEMO_LOGIN_ENABLED: "false"
+      GEMINI_ENABLED: "false"
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["127.0.0.1:${API_HOST_PORT:-14000}:4000"]
+    networks: [database, edge]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health/ready').then(r=>r.json()).then(x=>process.exit(x.status==='ready'?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+  web:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set exact HTTPS origin}
+    image: sanayihub-web:${RELEASE_SHA:?Use a tested commit}
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["127.0.0.1:${WEB_HOST_PORT:-13000}:3000"]
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login',{redirect:'manual'}).then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+networks:
+  database:
+    internal: true
+  edge:
+volumes:
+  pgdata:

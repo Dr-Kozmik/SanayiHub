@@ -134,6 +134,7 @@ model Session {
 
 /// Firma üyeliğinde companyId, bölge yöneticiliğinde zoneId doludur (CHECK ile zorlanır).
 model Membership {
+  accessScope String? @db.Uuid
   specialty Specialty?
   id        String          @id @default(uuid()) @db.Uuid
   userId    String          @db.Uuid
@@ -149,6 +150,7 @@ model Membership {
 }
 
 model Company {
+  metrics MonthlyMetric[]
   claims          OwnershipClaim[]
   tickets         AccountTicket[]
   documents       PrivateDocument[]
@@ -607,6 +609,7 @@ model CapacityReservation {
 }
 
 model AiConversation {
+  accessScope String? @db.Uuid
   id        String         @id @default(uuid()) @db.Uuid
   userId    String         @db.Uuid
   user      User           @relation(fields: [userId], references: [id])
@@ -773,4 +776,45 @@ model MessageRead {
 
   @@id([userId, messageId])
   @@index([messageId])
+}
+
+enum MetricOrigin {
+  METER
+  DECLARED
+  ESTIMATE
+  DEMO
+}
+
+enum MetricKind {
+  ELECTRICITY
+  GAS
+  WATER
+  RENEWABLE
+  PRODUCTION
+  WASTE
+  SCOPE1
+  SCOPE2
+  SCOPE3
+}
+
+/// One whole-company total for a completed calendar month per metric and evidence class.
+model MonthlyMetric {
+  id           String       @id @default(uuid()) @db.Uuid
+  companyId    String       @db.Uuid
+  company      Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  period       String       @db.Char(7)
+  kind         MetricKind
+  value        Decimal      @db.Decimal(18, 6)
+  unit         String
+  origin       MetricOrigin
+  source       String
+  method       String
+  factor       String?
+  factorSource String?
+  factorVersion String?
+  benchmark    Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  @@unique([companyId, period, kind, origin])
+  @@index([kind, period, origin, benchmark])
 }

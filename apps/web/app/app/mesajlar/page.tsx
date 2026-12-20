@@ -1,12 +1,267 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useSession } from '@/components/session';
-import { Async, Button, Empty, PageHeader, Panel } from '@/components/ui';
-import { api, useApi } from '@/lib/api';
+import {
+  Async,
+  Badge,
+  Button,
+  Empty,
+  ErrorBox,
+  inputClass,
+  PageHeader,
+  Panel,
+} from '@/components/ui';
+import { api, message, useApi } from '@/lib/api';
 import { dateTime } from '@/lib/format';
+import type { Page, Ref } from '@/lib/types';
+
+type Thread = {
+  id: string;
+  listing: { title: string; id: string };
+  counterparty: Ref;
+  latest: { body: string } | null;
+  unread: number;
+  updatedAt: string;
+};
+type Preferences = {
+  notifyMatches: boolean;
+  notifyLogistics: boolean;
+  notifyMessages: boolean;
+};
+const options = {
+  notifyMatches: 'Yeni eşleşmeler',
+  notifyLogistics: 'Lojistik',
+  notifyMessages: 'Gelen mesajlar',
+} as const;
+type Notifications = {
+  unread: number;
+  preferences?: Preferences;
+  items: {
+    id: string;
+    text: string;
+    link: string | null;
+    readAt: string | null;
+    createdAt: string;
+  }[];
+};
+function Threads() {
+  const [q, setQ] = useState({ page: 1, search: '' });
+  const rows = useApi<Page<Thread>>(
+    '/threads?pageSize=12&page=' +
+      q.page +
+      (q.search ? '&search=' + encodeURIComponent(q.search) : ''),
+  );
+  return (
+    <Panel title="Teklif görüşmeleri">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setQ({
+            page: 1,
+            search: String(new FormData(e.currentTarget).get('search')).trim(),
+          });
+        }}
+        className="mb-4 flex gap-2"
+      >
+        <input
+          type="search"
+          name="search"
+          aria-label="Görüşmelerde ara"
+          placeholder="Firma, ilan veya mesaj"
+          maxLength={100}
+          className={inputClass}
+        />
+        <Button type="submit">Ara</Button>
+        <Button variant="secondary" onClick={rows.reload}>
+          Yenile
+        </Button>
+      </form>
+      <Async state={rows}>
+        {(p) =>
+          p.total ? (
+            <>
+              <ul className="divide-y divide-line">
+                {p.items.map((t) => (
+                  <li key={t.id} className="py-3 text-sm">
+                    <Link
+                      className="block hover:text-primary"
+                      href={'/app/operasyonlar/teklif/' + t.id}
+                    >
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        <b>{t.counterparty.name}</b>
+                        {t.unread > 0 && <Badge>{t.unread} okunmadı</Badge>}
+                        <span className="text-xs text-muted">
+                          {dateTime(t.updatedAt)}
+                        </span>
+                      </span>
+                      <span className="mt-1 block line-clamp-2 break-all">
+                        {t.latest?.body ?? 'Henüz mesaj yok'}
+                      </span>
+                    </Link>
+                    <Link
+                      className="mt-1 block break-words text-xs text-primary hover:underline"
+                      href={'/app/pazar/' + t.listing.id}
+                    >
+                      İlan · {t.listing.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {p.total > p.pageSize && (
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="secondary"
+                    disabled={q.page === 1}
+                    onClick={() => setQ({ ...q, page: q.page - 1 })}
+                  >
+                    Önceki
+                  </Button>
+                  {q.page} / {Math.ceil(p.total / p.pageSize)}
+                  <Button
+                    variant="secondary"
+                    disabled={q.page * p.pageSize >= p.total}
+                    onClick={() => setQ({ ...q, page: q.page + 1 })}
+                  >
+                    Sonraki
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <Empty>
+              {q.search
+                ? 'Eşleşen görüşme yok.'
+                : 'Teklifleriniz burada listelenecek.'}
+            </Empty>
+          )
+        }
+      </Async>
+    </Panel>
+  );
+}
 export default function Messages() {
   const { me } = useSession();
-  const list = useApi<{ unread: number; items: { id: string; text: string; link: string | null; readAt: string | null; createdAt: string }[] }>('/notifications');
-  return <><PageHeader title="Mesajlar">{me.companyId && !!list.data?.unread && <Button variant="secondary" onClick={async () => { await api('/notifications/read', { method: 'POST' }); list.reload(); }}>Tümünü okundu say</Button>}</PageHeader>
-    <Panel><Async state={list}>{(d) => d.items.length === 0 ? <Empty>Bildirim veya mesaj yok.</Empty> : <ul className="divide-y divide-line">{d.items.map((n) => <li key={n.id}><Link href={n.link ? `/app${n.link}` : '#'} className={`flex flex-wrap justify-between gap-x-4 py-3 text-sm hover:text-primary ${n.readAt ? '' : 'font-semibold'}`}><span>{!n.readAt && <span className="mr-2 inline-block size-2 rounded-full bg-primary" aria-label="Okunmadı" />}{n.text}</span><span className="font-normal text-muted">{dateTime(n.createdAt)}</span></Link></li>)}</ul>}</Async></Panel></>;
+  const list = useApi<Notifications>('/notifications');
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function change(preferences?: Preferences) {
+    setBusy(true);
+    setError('');
+    setSaved('');
+    try {
+      await api('/notifications/' + (preferences ? 'preferences' : 'read'), {
+        method: 'POST',
+        body: preferences,
+      });
+      list.reload();
+      setSaved(
+        preferences ? 'Firma tercihleri kaydedildi.' : 'Bildirimler okundu.',
+      );
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <PageHeader title="Mesajlar" />
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {me.companyId && <Threads key={me.companyId} />}
+        <Panel title="Bildirimler">
+          {error && <ErrorBox error={error} />}
+          <p role="status" className="text-sm text-muted">
+            {saved}
+          </p>
+          <Async state={list}>
+            {(d) => (
+              <>
+                {d.preferences && me.isCompanyAdmin && (
+                  <details className="mb-3 text-sm">
+                    <summary className="cursor-pointer py-2 font-semibold text-primary">
+                      Firma bildirim tercihleri
+                    </summary>
+                    <form
+                      className="space-y-2"
+                      key={JSON.stringify(d.preferences)}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const f = new FormData(e.currentTarget);
+                        void change({
+                          notifyMessages: f.has('notifyMessages'),
+                          notifyMatches: f.has('notifyMatches'),
+                          notifyLogistics: f.has('notifyLogistics'),
+                        });
+                      }}
+                    >
+                      {(Object.keys(options) as (keyof Preferences)[]).map(
+                        (k) => (
+                          <label key={k} className="flex gap-2 py-1">
+                            <input
+                              type="checkbox"
+                              name={k}
+                              defaultChecked={d.preferences?.[k]}
+                            />
+                            {options[k]}
+                          </label>
+                        ),
+                      )}
+                      <Button type="submit" disabled={busy}>
+                        Tercihleri kaydet
+                      </Button>
+                    </form>
+                  </details>
+                )}
+                {d.unread > 0 && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => change()}
+                  >
+                    Tümünü okundu say ({d.unread})
+                  </Button>
+                )}
+                {d.items.length === 0 ? (
+                  <Empty>Bildirim yok.</Empty>
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {d.items.map((n) => (
+                      <li key={n.id} className="py-3 text-sm">
+                        <Link
+                          href={
+                            n.link &&
+                            /^\/(pazar|operasyonlar|ayarlar|firmalar)(\/|\?|$)/.test(n.link)
+                              ? `/app${n.link}`
+                              : '#'
+                          }
+                          className={
+                            n.readAt
+                              ? 'hover:text-primary'
+                              : 'font-bold hover:text-primary'
+                          }
+                        >
+                          {!n.readAt && (
+                            <span
+                              aria-label="Okunmadı"
+                              className="mr-2 inline-block size-2 rounded-full bg-primary"
+                            />
+                          )}
+                          {n.text}
+                        </Link>
+                        <p className="mt-1 text-xs text-muted">
+                          {dateTime(n.createdAt)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </Async>
+        </Panel>
+      </div>
+    </>
+  );
 }

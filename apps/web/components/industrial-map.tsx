@@ -262,7 +262,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
         </div>
       </div>
       <div className="pointer-events-none absolute bottom-4 left-3 right-20 flex flex-col items-start gap-2 xl:left-4 xl:right-[460px]">
-        {mode === 'schematic' && <p data-map-overlay role="note" className="rounded-xl bg-amber-300 px-3.5 py-2 text-sm font-bold text-amber-950 shadow-md">Temsili yerleşim: firma konumları doğrulanmamıştır, boş parsellerdeki binalar uydurmadır{overflow > 0 && `. ${overflow} firma yalnız listede`}</p>}
+        {mode === 'schematic' && <p data-map-overlay role="note" className="rounded-xl bg-amber-300 px-3.5 py-2 text-sm font-bold text-amber-950 shadow-md">Temsili yerleşim: firma konumları doğrulanmamıştır. Boş parsellerde örnek binalar gösterilir.{overflow > 0 && `. ${overflow} firma yalnız listede`}</p>}
         {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#1476ef]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
         <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Yerleşim © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. Bina yüksekliği, çatı, peyzaj ve araçlar temsilidir.</p>
       </div>

@@ -1,5 +1,6 @@
+import {energyCompany} from './monthly.js';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
-import { managesZone, requireCompanyAdmin, visibleCompanies, type Actor } from '../auth/actor.js';
+import { managesZone, visibleCompanies, type Actor } from '../auth/actor.js';
 import { parseCsv } from '../cli/csv.js';
 import { audit } from '../common/audit.js';
 import { DbService } from '../db.service.js';
@@ -18,8 +19,9 @@ export class EnergyService {
    */
   async summary(actor: Actor, zoneId: string, days: number, ownOnly = false) {
     const companies = await this.db.company.findMany({ where: { AND: [visibleCompanies(actor), { zoneId }] }, select: { id: true, name: true, origin: true } });
-    const named = new Map(companies.filter((c) => (!ownOnly && c.origin === 'DEMO') || c.id === actor.companyId).map((c) => [c.id, c]));
-    const where = { companyId: { in: [...named.keys()] }, OR: [{ origin: 'DEMO' as const }, { companyId: actor.companyId ?? '00000000-0000-0000-0000-000000000000' }] };
+    const own = actor.isCompanyAdmin || actor.specialty === 'ENERGY' ? actor.companyId : null;
+    const named = new Map(companies.filter((c) => (!ownOnly && c.origin === 'DEMO') || c.id === own).map((c) => [c.id, c]));
+    const where = { companyId: { in: [...named.keys()] }, OR: [{ origin: 'DEMO' as const }, { companyId: own ?? '00000000-0000-0000-0000-000000000000' }] };
     const last = await this.db.energyReading.findFirst({ where, orderBy: { startAt: 'desc' }, select: { startAt: true, minutes: true } });
     const base = { days, unit: 'kWh', companyCount: companies.length };
     const aggregate = !ownOnly && managesZone(actor, zoneId) ? await this.privateAggregate(companies.filter((c) => c.origin !== 'DEMO').map((c) => c.id), days) : null;
@@ -45,9 +47,10 @@ export class EnergyService {
   }
 
   async import(actor: Actor, input: { csv: string; minutes: number; source: string; dryRun: boolean }) {
-    const companyId = requireCompanyAdmin(actor);
+    const companyId = energyCompany(actor);
     let rows:ReturnType<typeof parseCsv>;
     try { rows=parseCsv(input.csv); } catch { throw new BadRequestException('Geçersiz CSV yapısı'); }
+    if(rows.some(r=>Object.keys(r).sort().join(',')!=='kwh,zaman')) throw new BadRequestException('CSV başlıkları zaman,kwh olmalı');
     const { readings, errors } = parseReadings(rows, input.minutes);
     if (!readings.length && !errors.length) throw new BadRequestException('CSV boş. Beklenen başlık: zaman,kwh');
     const existing = await this.db.energyReading.findMany({ where: { companyId, startAt: { in: readings.map((r) => r.startAt) } }, select: { startAt: true } });

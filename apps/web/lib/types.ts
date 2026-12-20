@@ -2,6 +2,7 @@ export type Origin = 'DEMO' | 'RESEARCH' | 'USER';
 export type MatchStatus = 'ELIGIBLE' | 'NEEDS_REVIEW' | 'REJECTED';
 export interface Ref { id: string; name: string }
 export interface Me {
+  specialty?: 'ENERGY' | 'PROCUREMENT' | 'LOGISTICS' | null;
   userId: string; name: string; email: string; isPlatformAdmin: boolean; companyId: string | null; isCompanyAdmin: boolean; managedZoneIds: string[];
   company: { id: string; name: string; status: 'PENDING' | 'ACTIVE' | 'HIDDEN'; zoneId: string; origin: Origin } | null;
 }
@@ -48,6 +49,8 @@ export interface AssistantResult {
   energy?: Energy; companies?: (Ref & { sector: string | null; origin: Origin })[]; total?: number; sector?: string | null; operations?: { turn: number; open: number; shipments: number };
 }
 export interface Listing {
+  tradeType: 'SALE' | 'BARTER' | 'FREE'; resourceType: 'RAW_MATERIAL' | 'SURPLUS' | 'USED_EQUIPMENT' | null;
+  barterTerms: string | null; lot: string | null; certificate: string | null; saved?: boolean;
   id: string; companyId: string; kind: 'SUPPLY' | 'NEED'; title: string; description: string | null; form: string | null; grade: string | null; acceptedGrades: string[];
   quantity: string; reservedQuantity: string; unit: string; unitPriceMinor: number | null; currency: string; availableFrom: string | null; availableUntil: string | null;
   legalClass: 'PRODUCT' | 'BY_PRODUCT' | 'WASTE' | 'UNKNOWN'; status: 'DRAFT' | 'ACTIVE' | 'CLOSED'; origin: Origin; createdAt: string;
@@ -59,13 +62,16 @@ export interface Match {
 }
 export interface MatchSide { id: string; title: string; quantity: string; reservedQuantity: string; unit: string; companyId: string; company: Ref; material: Ref; origin: Origin }
 export interface Offer {
+  tradeType: Listing['tradeType']; barterTerms: string | null;
   id: string; sellerId: string; buyerId: string; seller: Ref; buyer: Ref; quantity: string; unit: string; unitPriceMinor: number; currency: string; version: number; myTurn: boolean; canDecide?: boolean;
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN'; updatedAt: string; listing: { id: string; title: string; kind: string; legalClass: Listing['legalClass']; origin: Origin; material: Ref };
   agreement: { id: string; status: string; shipment: { id: string; status: string } | null } | null;
-  revisions?: { id: string; version: number; byCompanyId: string; quantity: string; unitPriceMinor: number; createdAt: string }[];
+  revisions?: { barterTerms: string | null; id: string; version: number; byCompanyId: string; quantity: string; unitPriceMinor: number; createdAt: string }[];
   messages?: { id: string; companyId: string; body: string; createdAt: string }[];
 }
 export interface Shipment {
+  vehicleMode: 'OWN' | 'CONTRACTED' | 'SHARED'; vehicleLabel: string | null; capacityKg: number | null;
+  volumeM3: string | null; forklift: boolean | null; cargoClass: string | null; requirements: string | null; permitNote: string | null; quoteValidUntil: string | null;
   id: string; status: 'PLANNED' | 'CONFIRMED' | 'PICKED_UP' | 'DELIVERED' | 'CANCELLED'; loadKg: string; windowStart: string; windowEnd: string; distanceM: number | null; quoteMinor: number | null; currency: string;
   pickupProof: string | null; deliveryProof: string | null; carrier: { name: string; vehicle: string } | null; from: Ref; to: Ref; agreement: { offer: { id: string; sellerId: string; buyerId: string; listing: { title: string; origin: Origin } } };
 }

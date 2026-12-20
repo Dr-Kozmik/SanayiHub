@@ -12,7 +12,7 @@ const problems = [], external = new Set();
 async function visit(browser, width, height, extra = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, locale: 'tr-TR', ...extra })).newPage();
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${width}: ${m.text()}`); }); page.on('pageerror', (e) => problems.push(`${width}: ${e.message}`)); page.on('request', (r) => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.hostname !== 'localhost') external.add(u.hostname); });
-  await page.goto(`${base}/`); return page;
+  await page.goto(`${base}/?3d`); return page;
 }
 const stage = (page, state) => page.locator(`.lp-view[data-slot="story"][data-stage="${state}"]`).waitFor({ timeout: 60_000 });
 const scene = async (page, i) => { await page.evaluate((i) => { const s = document.querySelectorAll('[data-step]')[i], r = s.getBoundingClientRect(); const mid = innerWidth < 1000 ? s.firstElementChild.getBoundingClientRect().bottom + 52 - innerHeight / 2 : r.top + r.height / 2; scrollTo({ top: i ? scrollY + mid - innerHeight / 2 : 0, behavior: 'instant' }); }, i); await page.waitForTimeout(gpu ? 1800 : 900); };

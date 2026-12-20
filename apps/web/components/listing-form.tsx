@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError, message, useApi } from '@/lib/api';
+import { TRADE, RESOURCE } from '@/lib/commerce';
 import { LEGAL, toMinor } from '@/lib/format';
 import type { Listing, Ref } from '@/lib/types';
 import { Button, ErrorBox, Field, inputClass } from './ui';
@@ -19,6 +20,7 @@ export interface Preset { kind?: 'SUPPLY' | 'NEED'; material?: Ref; title?: stri
 export function ListingForm({ listing, preset = {}, canPublish, onSaved }: { listing?: Listing; preset?: Preset; canPublish: boolean; onSaved?: () => void }) {
   const router = useRouter();
   const [kind, setKind] = useState(listing?.kind ?? preset.kind ?? 'SUPPLY');
+  const [tradeType, setTrade] = useState(listing?.tradeType ?? 'SALE');
   const [material, setMaterial] = useState<Ref | null>(listing?.material ?? preset.material ?? null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -29,11 +31,12 @@ export function ListingForm({ listing, preset = {}, canPublish, onSaved }: { lis
     const publish = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'publish';
     const get = (k: string) => String(f.get(k) ?? '').trim() || null;
     const price = get('price');
-    const unitPriceMinor = price === null ? null : toMinor(price);
+    const unitPriceMinor = tradeType !== 'SALE' ? 0 : price === null ? null : toMinor(price);
     if (!material) return setError(new Error('Malzeme seçin'));
     if (price !== null && unitPriceMinor === null) return setError(new Error('Fiyatı 95,50 biçiminde girin'));
     const body = {
-      materialId: material.id, title: get('title'), description: get('description'), form: get('form'), quantity: get('quantity'), unit: get('unit'), unitPriceMinor, currency: get('currency'),
+      tradeType, resourceType: get('resourceType') || undefined, lot: get('lot'), certificate: get('certificate'), barterTerms: get('barterTerms'),
+      materialId: material.id, title: get('title'), description: get('description'), form: get('form'), quantity: get('quantity'), unit: get('unit'), unitPriceMinor, currency: get('currency') || listing?.currency || 'TRY',
       availableFrom: get('availableFrom'), availableUntil: get('availableUntil'),
       ...(kind === 'SUPPLY' ? { grade: get('grade'), legalClass: get('legalClass') } : { acceptedGrades: (get('acceptedGrades') ?? '').split(',').map((x) => x.trim()).filter(Boolean) }),
     };
@@ -48,13 +51,20 @@ export function ListingForm({ listing, preset = {}, canPublish, onSaved }: { lis
       {error !== null && <ErrorBox error={message(error)} />}
       {!listing && <fieldset className="flex gap-2"><legend className="mb-1 text-sm font-medium">İlan türü</legend>{([['SUPPLY', 'Kaynak sunuyorum'], ['NEED', 'Kaynak arıyorum']] as const).map(([k, label]) => <label key={k} className={`flex min-h-11 flex-1 items-center gap-2 rounded-lg border px-3 text-sm ${kind === k ? 'border-primary bg-blue-50' : 'border-line'}`}><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} className="accent-primary" />{label}</label>)}</fieldset>}
       <div className="text-sm"><span className="mb-1 block font-medium">Malzeme</span><MaterialPicker value={material} onChange={setMaterial} /></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Kaynak türü"><select name="resourceType" required defaultValue={listing?.resourceType ?? ''} className={inputClass}><option value="">Seçin</option>{Object.entries(RESOURCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+        <Field label="İşlem"><select value={tradeType} onChange={(e) => setTrade(e.target.value as Listing['tradeType'])} className={inputClass}>{Object.entries(TRADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+        <Field label="Lot numarası"><input name="lot" defaultValue={listing?.lot ?? ''} maxLength={100} className={inputClass} /></Field>
+        <Field label="Sertifika beyanı"><input name="certificate" defaultValue={listing?.certificate ?? ''} maxLength={200} className={inputClass} /></Field>
+      </div>
+      {tradeType === 'BARTER' && <Field label="Takas karşılığı"><input name="barterTerms" required defaultValue={listing?.barterTerms ?? ''} maxLength={500} className={inputClass} /></Field>}
       <Field label="Başlık" error={fields.title}><input name="title" required maxLength={160} defaultValue={listing?.title ?? preset.title} className={inputClass} /></Field>
       <div className="grid grid-cols-2 gap-3"><Field label="Miktar" error={fields.quantity}><input name="quantity" required inputMode="decimal" defaultValue={listing?.quantity ?? preset.quantity} className={inputClass} /></Field><Field label="Birim"><select name="unit" defaultValue={listing?.unit ?? preset.unit ?? 'kg'} className={inputClass}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></Field></div>
       {kind === 'SUPPLY' ? <div className="grid gap-3 sm:grid-cols-2"><Field label="Kalite / sınıf" hint="Boşsa eşleşmeler inceleme bekler"><input name="grade" maxLength={60} defaultValue={listing?.grade ?? ''} className={inputClass} /></Field>
         <Field label="Yasal sınıf" hint="Belirsiz ve atık malzeme sevk edilemez"><select name="legalClass" defaultValue={listing?.legalClass ?? 'UNKNOWN'} className={inputClass}>{Object.entries(LEGAL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field></div>
         : <Field label="Kabul edilen kaliteler" hint="Virgülle ayırın"><input name="acceptedGrades" defaultValue={listing?.acceptedGrades.join(', ')} className={inputClass} /></Field>}
       <div className="grid grid-cols-2 gap-3"><Field label="Başlangıç"><input name="availableFrom" type="date" defaultValue={listing?.availableFrom?.slice(0, 10)} className={inputClass} /></Field><Field label="Bitiş" error={fields.availableUntil}><input name="availableUntil" type="date" defaultValue={listing?.availableUntil?.slice(0, 10)} className={inputClass} /></Field></div>
-      <div className="grid grid-cols-2 gap-3"><Field label="Birim fiyat" hint="İsteğe bağlı"><input name="price" inputMode="decimal" defaultValue={listing?.unitPriceMinor != null ? (listing.unitPriceMinor / 100).toFixed(2).replace('.', ',') : ''} className={inputClass} /></Field><Field label="Para birimi"><select name="currency" defaultValue={listing?.currency ?? 'TRY'} className={inputClass}><option>TRY</option><option>USD</option><option>EUR</option></select></Field></div>
+      {tradeType === 'SALE' && <div className="grid grid-cols-2 gap-3"><Field label="Birim fiyat" hint="İsteğe bağlı"><input name="price" inputMode="decimal" defaultValue={listing?.unitPriceMinor != null ? (listing.unitPriceMinor / 100).toFixed(2).replace('.', ',') : ''} className={inputClass} /></Field><Field label="Para birimi"><select name="currency" defaultValue={listing?.currency ?? 'TRY'} className={inputClass}><option>TRY</option><option>USD</option><option>EUR</option></select></Field></div>}
       <Field label="Fiziksel biçim"><input name="form" maxLength={100} defaultValue={listing?.form ?? ''} className={inputClass} /></Field>
       <Field label="Açıklama"><textarea name="description" maxLength={2000} rows={3} defaultValue={listing?.description ?? ''} className={`${inputClass} py-2`} /></Field>
       {!listing && !canPublish && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Firmanız onaylanana kadar ilanı taslak olarak kaydedebilirsiniz.</p>}

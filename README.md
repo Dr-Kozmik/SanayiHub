@@ -10,7 +10,9 @@
 
 </div>
 
-> **Proje durumu:** P0 — Teknik temel kuruldu. Aşağıdaki ürün modülleri geliştirme hedefleridir; henüz çalışan ürün özellikleri olarak sunulmamalıdır. İlk pilot **Antalya Serbest Bölgesi (ASBAŞ)** olarak belirlenmiştir. Antalya Organize Sanayi Bölgesi ayrı bir bölgedir. Pilot iş birliği henüz doğrulanmış bir kurumsal anlaşma değildir.
+> **Web V1.1 geliştirme dalı** · Aktif pilot Antalya Organize Sanayi Bölgesi (AOSB). ASBAŞ ayrı bir bölgedir. 454 araştırma firması ve 634 kaynak aktarımı adayı bulunuyor. Dört firmanın bina geometrisi kaynakla eşleşiyor. Diğer yerleşimler yalnız temsili görünümde gösterilir.
+>
+> [Kurulum ve API sözleşmeleri](docs/architecture/v1.1.md) · [Doğrulanan kapsam ve açık işler](docs/plans/HANDOFF.md) · [Server 2 hazırlığı](docs/architecture/deployment.md)
 
 ## Proje vizyonu
 
@@ -77,7 +79,7 @@ Her firma kendi verisinin sahibi ve paylaşım görünürlüğünün kontrolünd
 | İş birliği | Akıllı eşleşmeler, eşleşme detay/gerekçe, teklifler, görüşmeler, anlaşmalar |
 | AI | Ana panelde hızlı asistan, ayrı konuşma ekranı, sonuç kartları, işlem önizlemesi |
 | Operasyon | Lojistik istekleri, sevkiyat detay, rota ve teslim durumu, bildirimler |
-| Analitik | Sürdürülebilirlik, ekonomik etki, veri güveni, V2 enerji ve kapasite |
+| Analitik | Sürdürülebilirlik, ekonomik etki, veri güveni, aylık göstergeler ve kapasite |
 | Yönetim | Şirket/üye/doğrulama, bölge paneli, veri inceleme, AI kullanım/kota ayarları |
 
 Navigasyon, görsel kimlik, kesin route isimleri ve web/mobil layout bir sonraki tasarım aşamasında kesinleşecektir.
@@ -192,7 +194,7 @@ ETIC yaklaşımını temel alan **modüler monolit, web-first ve API-first** mim
 flowchart TB
   subgraph Clients["İstemci uygulamaları"]
     WEB["Next.js Web"]
-    MOBILE["React Native / Expo — V2"]
+    MOBILE["React Native / Expo SDK 58"]
   end
   WEB --> API["NestJS REST API /api/v1"]
   MOBILE -.-> API
@@ -219,7 +221,7 @@ flowchart TB
 | Katman | Teknoloji |
 | --- | --- |
 | Web | Next.js App Router, React, Tailwind CSS |
-| Mobil | React Native + Expo Router (V2, henüz kurulu değil) |
+| Mobil | React Native + Expo Router, SDK 58, ortak REST API ve SecureStore |
 | API | NestJS, TypeScript, REST, Swagger/OpenAPI |
 | Veri | PostgreSQL 17, Prisma ORM, pgvector uyumlu image |
 | AI | Google Gemini, sunucu taraflı sağlayıcı adaptörü (plan) |
@@ -232,7 +234,7 @@ flowchart TB
 identity / organizations / zones / company-profiles
 research-import / material-catalog / listings / symbiosis
 assistant / offers / logistics / impact / notifications / admin
-energy / shared-capacity  (V2)
+energy / shared-capacity
 ```
 
 Her modül kendi controller, application service, DTO ve veri erişiminin sorumluluğunu açıkça belirler. PostgreSQL ilişkileriyle bilgi grafı başlanır; ayrı bir Neo4j servisi gerekip gerekmediği ölçümle belirlenir. Redis, mesaj kuyruğu, arama motoru veya mikroservisler ihtiyaç doğmadan eklenmez.
@@ -244,7 +246,7 @@ SanayiHub/
 ├── apps/
 │   ├── web/            # Next.js
 │   ├── api/            # NestJS
-│   └── mobile/         # Expo — V2 planı
+│   └── mobile/         # Expo SDK 58
 ├── packages/           # Ortak sözleşmeler / istemciler
 ├── prisma/             # Şema ve migration
 ├── data/               # Araştırma, işlenmiş ve demo veriler
@@ -270,7 +272,7 @@ SanayiHub/
 | P2 | Kaynak pazaryeri, talep, bilgi grafı, Kaan'ın eşleştirme motoru | Web V1 çalışıyor |
 | P3 | Teklif, görüşme, lojistik ve etki hesaplama | Web V1 çalışıyor |
 | P4 | Dashboard, harita/ağ, genel AI asistanı, web tasarımı, güvenlik ve demo | Web V1 çalışıyor; güvenlik eksikleri HANDOFF'ta |
-| P5 | Expo mobil ve sesli asistana geçiş | Planlandı |
+| P5 | Expo mobil ve sesli asistan | Ortak API bağlı, fiziksel cihaz doğrulaması açık |
 | P6 | Enerji analizi ve kapasite paylaşımı (çalışıyor); ortak satın alma, ısı/su simbiyozu | Kısmen |
 
 Güncel durum ve sonraki adım: [HANDOFF](docs/plans/HANDOFF.md).
@@ -290,12 +292,14 @@ pnpm install --frozen-lockfile
 # Demo girişini açmak için .env içinde DEMO_LOGIN_ENABLED=true yapın (yalnız yerel/sunum)
 pnpm setup:demo                  # PostgreSQL + migration + sentetik demo verisi (yinelenebilir)
 pnpm import:research             # araştırma CSV kontrolü; veritabanına yazmaz
-pnpm import:research --apply     # 454 Antalya OSB firmasını ayrı bölgeye aktarır
+pnpm import:research --apply     # Antalya OSB kayıtlarını RESEARCH kökeniyle aktarır
 
 pnpm dev
 ```
 
-Tarayıcıda `http://localhost:3000` adresini açın (oturum çerezi için `127.0.0.1` değil `localhost`). Demo verisi tamamen sentetiktir; 3D bölge gerçek ASBAŞ yerleşimi değildir.
+Tarayıcıda `http://localhost:3000` adresini açın. Oturum çerezi için web ve API aynı ana bilgisayar adını kullanmalıdır. Örnek mod sentetik kayıtları içerir. Gerçek mod kaynaklı binaları, temsili mod araştırma firmalarının yaklaşık yerleşimini gösterir.
+
+SİM geçmişini ana ekrandan açın. “Bölgedeki potansiyel simbiyoz ilişkilerini haritada göster” komutuyla adayları, Firma Ağı → Simbiyoz ağı bölümünde iki tarafın kanıtlarını inceleyin. Model kapalıyken yerel araçlar çalışır. Ticari kayıt için ilgili formda açık kullanıcı işlemi gerekir.
 
 Mevcut sunucuda kurulum yaparken veritabanı, web ve API portlarının diğer projelerle çakışmadığını kontrol edin. Üretimde örnek parolaları değiştirin, API ve veritabanı erişimini kısıtlayın.
 
@@ -345,7 +349,7 @@ pnpm prisma:validate
 
 Tarayıcı duman testi (`pnpm --filter @sanayihub/web test:ui`) kayıt oluşturur; API'yi adı `_test` ile biten bir veritabanına bağlayarak çalıştırın.
 
-Son doğrulama sonuçları HANDOFF dosyasındadır. VPS kurulumu henüz doğrulanmadı.
+V1.1 yerel doğrulama sonuçları HANDOFF dosyasındadır. Bu sürüm VPS üzerinde denenmedi.
 
 ## Geliştirici ve AI ajan çalışma düzeni
 
