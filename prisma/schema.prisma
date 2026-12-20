@@ -102,20 +102,25 @@ model IndustrialZone {
 }
 
 model User {
+  verifiedAt      DateTime?
+  mfaEnabled      Boolean           @default(false)
+  claims          OwnershipClaim[]
+  documents       PrivateDocument[]
   aiConversations AiConversation[]
-  id              String           @id @default(uuid()) @db.Uuid
-  email           String           @unique
+  id              String            @id @default(uuid()) @db.Uuid
+  email           String            @unique
   passwordHash    String
   name            String
-  isPlatformAdmin Boolean          @default(false)
-  isDemo          Boolean          @default(false)
-  createdAt       DateTime         @default(now())
+  isPlatformAdmin Boolean           @default(false)
+  isDemo          Boolean           @default(false)
+  createdAt       DateTime          @default(now())
   sessions        Session[]
   memberships     Membership[]
   feedback        MatchFeedback[]
 }
 
 model Session {
+  id        String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tokenHash String   @id
   userId    String   @db.Uuid
   expiresAt DateTime
@@ -127,6 +132,7 @@ model Session {
 
 /// Firma üyeliğinde companyId, bölge yöneticiliğinde zoneId doludur (CHECK ile zorlanır).
 model Membership {
+  specialty Specialty?
   id        String          @id @default(uuid()) @db.Uuid
   userId    String          @db.Uuid
   role      Role
@@ -141,6 +147,9 @@ model Membership {
 }
 
 model Company {
+  claims          OwnershipClaim[]
+  tickets         AccountTicket[]
+  documents       PrivateDocument[]
   aiConversations AiConversation[]
   id              String                @id @default(uuid()) @db.Uuid
   externalId      String?               @unique
@@ -614,4 +623,88 @@ model KnowledgeChunk {
   embeddingDimensions Int?
 
   @@index([source, version])
+}
+
+enum Specialty {
+  PROCUREMENT
+  LOGISTICS
+  ENERGY
+}
+
+enum ClaimState {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+model OwnershipClaim {
+  id         String     @id @default(uuid()) @db.Uuid
+  companyId  String     @db.Uuid
+  company    Company    @relation(fields: [companyId], references: [id])
+  userId     String     @db.Uuid
+  applicant  User       @relation(fields: [userId], references: [id])
+  reason     String
+  state      ClaimState @default(PENDING)
+  reviewedBy String?    @db.Uuid
+  decision   String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([companyId, state])
+}
+
+enum AccountAction {
+  VERIFY
+  RESET
+  INVITE
+  MFA
+  RECOVERY
+}
+
+model AccountTicket {
+  id        String        @id @default(uuid()) @db.Uuid
+  tokenHash String        @unique
+  action    AccountAction
+  email     String
+  companyId String?       @db.Uuid
+  company   Company?      @relation(fields: [companyId], references: [id])
+  access    String?
+  createdAt DateTime      @default(now())
+  expiresAt DateTime
+
+  @@index([email, action])
+  @@index([expiresAt])
+}
+
+model AuthLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+enum DocumentPurpose {
+  LISTING
+  SHIPMENT
+  CLAIM
+}
+
+model PrivateDocument {
+  id        String          @id @default(uuid()) @db.Uuid
+  companyId String          @db.Uuid
+  company   Company         @relation(fields: [companyId], references: [id])
+  ownerId   String          @db.Uuid
+  owner     User            @relation(fields: [ownerId], references: [id])
+  targetId  String          @db.Uuid
+  purpose   DocumentPurpose
+  filename  String
+  mime      String
+  size      Int
+  checksum  String
+  content   Bytes
+  createdAt DateTime        @default(now())
+
+  @@index([purpose, targetId])
 }

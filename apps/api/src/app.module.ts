@@ -1,3 +1,6 @@
+import { DocumentsController } from './auth/documents.controller.js';
+import { TeamController } from './auth/team.controller.js';
+import { AccountController } from './auth/account.controller.js';
 import { RetrievalService } from './assistant/rag/retrieval.service.js';
 import { ToolRegistry } from './assistant/tool-registry.js';
 import { OrchestratorService } from './assistant/orchestrator.service.js';
@@ -31,6 +34,9 @@ import { MatchingService } from './matching/matching.service.js';
   controllers: [
     HealthController,
     AuthController,
+    DocumentsController,
+    TeamController,
+    AccountController,
     DirectoryController,
     MarketController,
     DealsController,
