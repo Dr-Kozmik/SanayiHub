@@ -18,6 +18,7 @@ const errors: Record<number, string> = {
   401: 'Oturum geçersiz. Yeniden giriş yapın',
   403: 'Bu işlem için yetkiniz yok',
   404: 'Kayıt bulunamadı',
+  409: 'Kayıt değişti veya işlem çakıştı. Güncel bilgiyi kontrol edin',
   429: 'Çok fazla istek. Bir süre bekleyin',
 };
 export function http(
@@ -33,6 +34,7 @@ export function http(
       path === '/assistant/query' ? 35000 : 15000,
     );
     signal?.addEventListener('abort', cancel);
+    if (signal?.aborted) cancel();
     try {
       const response = await fetch(base + path, {
         method: body ? 'POST' : 'GET',

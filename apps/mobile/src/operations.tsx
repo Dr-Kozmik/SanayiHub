@@ -1,4 +1,5 @@
 import { Text, View, TextInput, Alert } from 'react-native';
+import { DailyChart } from './modules';
 import { useState } from 'react';
 import { z } from 'zod';
 import { Load } from './load';
@@ -190,12 +191,8 @@ export function Energy() {
             <Text style={S.hero}>
               {r.totalKwh === null ? 'Ölçüm yok' : r.totalKwh + ' kWh'}
             </Text>
-            {r.daily.map((d) => (
-              <View style={[S.row, S.card]} key={d.date}>
-                <Text style={{ flex: 1 }}>{d.date}</Text>
-                <Text>{d.kwh === null ? 'Ölçüm yok' : d.kwh + ' kWh'}</Text>
-              </View>
-            ))}
+            <DailyChart days={r.daily}/>
+            {r.daily.map(d => <Text key={d.date} style={S.sub}>{d.date} · {d.kwh === null ? 'Ölçüm yok' : d.kwh+' kWh'}</Text>)}
           </>
         )}
       </Load>

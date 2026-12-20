@@ -1,3 +1,4 @@
+import { ModuleGrid, Capacity, Purchase, Impact, OperationsMenu, Relations } from '../src/modules';
 import { Offers, Thread, Alerts, Energy, Logistics } from '../src/operations';
 import { Voice } from '../src/voice';
 import { Chat } from '../src/chat';
@@ -20,9 +21,9 @@ export default function Screen() {
     offers: ['Mesajlar', <Offers key="offers" />],
     thread: ['Teklif', <Thread id={safe} key="thread" />],
     alerts: ['Bildirimler', <Alerts key="alerts" />],
-    energy: ['Enerji', <Energy key="energy" />],
+    energy: ['Enerji yönetimi', <Energy key="energy" />],
     logistics: ['Lojistik', <Logistics key="logistics" />],
-    location: ['Firma konumu', <Location id={safe} key="location" />],
+    location: [safe ? 'Firma konumu' : 'Bölge haritası', <Location id={safe} key="location" />],
     network: ['İş birliği ağı', <Network key="net" id={safe} />],
     profile: [
       'Profil',
@@ -34,11 +35,19 @@ export default function Screen() {
         <B label="Çıkış yap" on={logout} />
       </>,
     ],
-    directory: ['Firma ağı', <Catalog key="pane" directory />],
+    directory: ['Firmalar', <Catalog key="pane" directory />],
     market: ['Kaynak pazarı', <Catalog key="pane" />],
     company: ['Firma profili', <Company key="pane" id={safe} />],
     listing: ['İlan', <Detail key="pane" id={safe} />],
-    draft: ['İlan taslağı', <Draft key="pane" />],
+    draft: ['İlan taslağı', <Draft key="pane" initialKind={id==='need'?'NEED':'SUPPLY'} />],
+    needs: ['İhtiyaç ve talepler', <Catalog key="needs" initialKind="NEED" />],
+    purchase: ['Ortak satın alma', <Purchase />],
+    capacity: ['Makine ve kapasite', <Capacity />],
+    operations: ['Operasyonlar', <OperationsMenu />],
+    impact: ['Karbon ve etki', <Impact />],
+    heatwater: ['Isı ve su simbiyozu', <Relations heatWater />],
+    relations: ['Kaynak ilişkileri', <Relations companyId={safe} />],
+    more: ['Menü', <><ModuleGrid/><B label="Profil" icon="person-outline" on={()=>go('profile')}/></>],
   };
   const [title, content] = Object.hasOwn(views, screen)
     ? views[screen]!
@@ -47,7 +56,7 @@ export default function Screen() {
     <Page
       title={title}
       demo={demo}
-      tabs={['profile', 'offers', 'network'].includes(screen)}
+      tabs={['profile', 'offers', 'network', 'directory', 'more'].includes(screen)}
     >
       {content}
     </Page>

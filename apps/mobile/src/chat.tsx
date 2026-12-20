@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 import { z } from 'zod';
 import { Evidence } from './network';
-import { B, S, go, Page, ice } from './ui';
+import { B, S, go, Page, ice, primary } from './ui';
 import { useSession } from './session';
+import { prompts, DailyChart } from './modules';
 import { answer, simCard, type Seed } from './assistant';
 function ResultCard({
   item,
@@ -21,40 +22,24 @@ function ResultCard({
   seed?: Seed | null;
 }) {
   const { setDraft } = useSession();
-  const max = Math.max(1, ...(item.daily ?? []).map((d) => d.kwh ?? 0));
   const [expanded, expand] = useState(false);
   return (
     <View style={S.card}>
       <Text style={S.h}>{item.title}</Text>
       {item.origin && <Text style={S.sub}>{item.origin}</Text>}
       <Text>{item.detail}</Text>
-      {item.daily?.map((d) => (
-        <View style={S.row} key={d.date}>
-          <Text style={S.sub}>{d.date}</Text>
-          <View style={{ flex: 1, backgroundColor: ice, borderRadius: 6 }}>
-            <View
-              style={{
-                height: 9,
-                backgroundColor: '#1556E8',
-                borderRadius: 6,
-                width: (((d.kwh ?? 0) / max) * 100 + '%') as `${number}%`,
-              }}
-            />
-          </View>
-          <Text style={S.sub}>
-            {d.kwh === null ? 'Ölçüm yok' : d.kwh + ' kWh'}
-          </Text>
-        </View>
-      ))}
+      {item.metrics?.map(m => <View key={m.label} style={[S.card,{backgroundColor:ice}]}><Text style={S.sub}>{m.label}</Text><Text style={S.h}>{m.value === null ? 'Veri yok' : m.value.toLocaleString('tr-TR')+' '+m.unit}</Text></View>)}
+      {item.daily?.length ? <DailyChart days={item.daily}/> : null}
       <Text selectable style={S.sub}>
         Kaynak · {item.source}
       </Text>
       {item.companyId && item.action === 'OPEN_COMPANY' && (
-        <B label="Firmayı aç" on={() => go('company', item.companyId)} />
+        <B label="Firmayı aç" on={() => go('company', item.companyId!)} />
       )}
-      {item.companyId && item.action === 'FOCUS_MAP' && (
-        <B label="Haritada göster" on={() => go('location', item.companyId)} />
+      {item.action === 'FOCUS_MAP' && (
+        <B label="Haritada göster" on={() => go('location', item.companyId ?? '')} />
       )}
+      {item.action === 'SHOW_MATCHES' && <B label="Eşleşmeleri incele" on={() => go('network', item.listingId ?? '')}/>}
       {item.action === 'SHOW_SHIPMENTS' && (
         <B label="Sevkiyatlar" on={() => go('logistics')} />
       )}
@@ -62,7 +47,7 @@ function ResultCard({
         <B label="Enerji görünümü" on={() => go('energy')} />
       )}
       {item.listingId && item.action === 'OPEN_LISTING' && (
-        <B label="İlanı aç" on={() => go('listing', item.listingId)} />
+        <B label="İlanı aç" on={() => go('listing', item.listingId!)} />
       )}
       {item.action === 'PREPARE_DRAFT' &&
         (item.listingId ? (
@@ -111,6 +96,7 @@ export function Chat() {
   );
   useEffect(() => () => current.current?.abort(), []);
   const conversation = useRef<string | undefined>(undefined);
+  const revision = useRef<number | undefined>(undefined);
   async function send(text: string, allowExternalAI = false) {
     if (!text || current.current) return;
     const c = new AbortController();
@@ -126,12 +112,14 @@ export function Chat() {
           zoneId: zone.id,
           text,
           conversationId: conversation.current,
+          expectedRevision: revision.current,
           allowExternalAI,
         },
         c.signal,
       );
       if (!c.signal.aborted) {
         conversation.current = reply.conversationId;
+        revision.current = reply.revision;
         set([...turns, { text, reply }]);
       }
     } catch (e) {
@@ -146,6 +134,7 @@ export function Chat() {
   }
   function submit() {
     const text = input.trim();
+    if (!text || busy) return;
     if (demo) void send(text);
     else
       Alert.alert(
@@ -160,7 +149,7 @@ export function Chat() {
   }
   return (
     <Page
-      title="SİMBİYOZ AI"
+      title="SİM Asistan"
       demo={demo}
       footer={
         <View style={[S.row, { padding: 10 }]}>
@@ -198,17 +187,11 @@ export function Chat() {
       }
       scrollRef={scroll}
     >
+      {!!turns.length && <B label="Yeni sohbet" icon="add-circle-outline" disabled={busy} on={()=>{conversation.current=undefined;revision.current=undefined;set([]);edit('');}}/>}
       {!turns.length && (
         <>
           <Text style={S.h}>Nasıl yardımcı olabilirim?</Text>
-          <B
-            label="250 kg alüminyum için alıcı bul"
-            on={() => edit('250 kg alüminyum için alıcı bul')}
-          />
-          <B
-            label="Enerji tüketimini incele"
-            on={() => edit('Enerji tüketimini incele')}
-          />
+          {prompts.map(p => <B key={p.text} icon={p.icon} label={p.text} on={() => edit(p.text)}/>)}
         </>
       )}
       {turns.map(({ text, reply: r, error }, i) => (
@@ -225,7 +208,7 @@ export function Chat() {
             <>
               <Text style={{ fontSize: 16, lineHeight: 24 }}>{r.summary}</Text>
               <Text style={S.sub}>
-                {r.provider} · {zone.name}
+                {r.providerState ?? r.provider} · {zone.name}
               </Text>
               {r.missingFields?.length ? (
                 <Text>Eksik alanlar · {r.missingFields.join(', ')}</Text>
@@ -243,13 +226,17 @@ export function Chat() {
                   <Text>
                     {item.quantity} {item.unit} · {item.origin}
                   </Text>
+                  <View style={{height:8,backgroundColor:ice,borderRadius:8}}><View style={{height:8,backgroundColor:primary,borderRadius:8,width: (Math.max(0,Math.min(100,item.score))+'%') as `${number}%`}}/></View>
                   <Evidence item={item} />
+                  {item.companyId && <B icon="location-outline" label="Haritada göster" on={() => go('location', item.companyId)}/>}
                   <B
                     label="Kaynak ilan"
                     on={() => go('listing', item.listingId)}
                   />
                 </View>
               ))}
+              {r.suggestions?.slice(0,4).map(q => <B key={q} label={q} on={() => edit(q)}/>)}
+              {r.intent === 'symbiosis' && <B label="Kaynak ilişkilerini incele" on={()=>go('relations')}/>}
               {r.intent === 'resource_match' &&
               !r.cards?.some((c) => c.type === 'draft') ? (
                 <>
@@ -270,9 +257,7 @@ export function Chat() {
                 </>
               ) : r.intent === 'energy_analysis' ? (
                 <B label="Enerjiyi aç" on={() => go('energy')} />
-              ) : (
-                <B label="Firma ağı" on={() => go('directory')} />
-              )}
+              ) : null}
             </>
           )}
         </View>

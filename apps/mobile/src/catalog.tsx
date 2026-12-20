@@ -9,11 +9,11 @@ import { draft, firm, listing, units } from './models';
 const materials = ref.array(),
   companies = z.object({ items: firm.array(), total: z.number() }),
   listings = z.object({ items: listing.array(), total: z.number() });
-export function Catalog({ directory = false }) {
+export function Catalog({ directory = false, initialKind = '' }: { directory?: boolean; initialKind?: string }) {
   const { zone } = useSession();
   const [input, edit] = useState(''),
     [search, find] = useState(''),
-    [kind, filter] = useState(''),
+    [kind, filter] = useState(initialKind),
     [page, move] = useState(1);
   const query =
     '?zoneId=' +
@@ -86,7 +86,7 @@ export function Catalog({ directory = false }) {
             primary
             label="İlan taslağı oluştur"
             icon="add"
-            on={() => go('draft')}
+            on={() => go('draft',kind === 'NEED' ? 'need' : '')}
           />
           <View style={S.row}>
             {['', 'SUPPLY', 'NEED', 'mine'].map((k, i) => (
@@ -141,6 +141,8 @@ export function Company({ id }: { id: string }) {
           <Text style={S.hero}>{f.name}</Text>
           <Text>{f.sector ?? 'Sektör belirtilmedi'}</Text>
           <Text>{f.activityType ?? 'Faaliyet bilinmiyor'}</Text>
+          <B label="Konumu göster" icon="location-outline" on={() => go('location', id)} />
+          <B label="Kaynak ilişkilerini incele" icon="git-network-outline" on={() => go('relations', id)} />
           <Text style={S.sub}>
             {f.status} · Kaynak {f.origin}
           </Text>
@@ -173,7 +175,7 @@ export function Detail({ id }: { id: string }) {
     </Load>
   );
 }
-export function Draft() {
+export function Draft({ initialKind = 'SUPPLY' }: { initialKind?: 'SUPPLY' | 'NEED' }) {
   const { api, demo, draftSeed, setDraft } = useSession();
   const [seed] = useState(draftSeed);
   useEffect(() => {
@@ -183,7 +185,7 @@ export function Draft() {
     [quantity, amount] = useState<string>(seed?.quantity ?? ''),
     [materialId, pick] = useState<string>(seed?.materialId ?? ''),
     [unit, select] = useState<string>(seed?.unit ?? 'kg'),
-    [kind, change] = useState<string>(seed?.kind ?? 'SUPPLY'),
+    [kind, change] = useState<string>(seed?.kind ?? initialKind),
     [busy, wait] = useState(false),
     [search, find] = useState(''),
     [saved, save] = useState('');

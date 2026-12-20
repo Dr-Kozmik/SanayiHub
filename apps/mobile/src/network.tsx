@@ -76,8 +76,9 @@ export function Location({ id }: { id: string }) {
           .map((f) => f.properties)
           .filter((p) => p.lat !== null && p.lon !== null);
         const selected = points.find((p) => p.companyId === id);
-        if (!selected)
+        if (id && !selected)
           return <Text>Bu firma için konum verisi bulunmuyor.</Text>;
+        if (!points.length) return <Text>Bölge için doğrulanmış tesis konumu bulunmuyor.</Text>;
         const lat = points.map((p) => p.lat!),
           lon = points.map((p) => p.lon!);
         const pos = (v: number, vs: number[]) =>
@@ -86,7 +87,7 @@ export function Location({ id }: { id: string }) {
             : (v - Math.min(...vs)) / (Math.max(...vs) - Math.min(...vs));
         return (
           <>
-            <Text style={S.h}>{selected.name}</Text>
+            <Text style={S.h}>{selected?.name ?? zone.name}</Text>
             <Text style={S.sub}>Bölge tesisleri · ölçeksiz · kuzey ↑</Text>
             <Svg
               viewBox="0 0 300 240"
@@ -94,20 +95,18 @@ export function Location({ id }: { id: string }) {
               height={240}
               style={{ backgroundColor: ice }}
             >
-              {[...points, selected].map((p, i) => (
+              {points.map((p, i) => (
                 <Circle
                   key={i}
                   cx={15 + 270 * pos(p.lon!, lon)}
                   cy={225 - 210 * pos(p.lat!, lat)}
                   r={p.companyId === id ? 8 : 2}
-                  fill={p.companyId === id ? blue : '#9AACC6'}
+                  fill={p.companyId === id ? blue : '#A9C5B5'}
+                  onPress={() => go('company',p.companyId)}
                 />
               ))}
             </Svg>
-            <Text>
-              {selected.lat}, {selected.lon}
-            </Text>
-            <B label="Firma profili" on={() => go('company', id)} />
+            {selected ? <><Text>{selected.lat}, {selected.lon}</Text><B label="Firma profili" on={() => go('company', id)} /></> : <><Text style={S.sub}>{points.length} konumlu tesis · Konumu olmayan firmalar haritaya yerleştirilmez.</Text><B label="Tüm firmalar" on={() => go('directory')} /></>}
           </>
         );
       }}

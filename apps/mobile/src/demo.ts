@@ -14,6 +14,8 @@ export const supply = {
   unit: 'kg',
   grade: '6061',
   origin: 'DEMO',
+  tradeType: 'SALE',
+  reservedQuantity: '0',
   status: 'ACTIVE',
 };
 export const need = {
@@ -189,6 +191,7 @@ export function fixture(): Client {
           ? []
           : examples.map((r) => ({
               ...r,
+              companyId: r.need.company.id,
               companyName: r.need.company.name,
               listingId: r.need.id,
               quantity: r.need.quantity,
@@ -196,6 +199,13 @@ export function fixture(): Client {
               origin: 'DEMO',
             })),
       });
+    }
+    if (route === '/capacity') return schema.parse([
+      {id:'demo-cnc',title:'CNC işleme tezgahı',kind:'CNC',description:'Yerel demo kapasitesi',company:buyer,origin:'DEMO',hourlyPriceMinor:65000,opensAt:new Date().toISOString(),closesAt:new Date(Date.now()+7*86400000).toISOString(),isOwn:false,reservations:[]}
+    ]);
+    if (route === '/symbiosis/opportunities') {
+      const items = q.get('materialId') && q.get('materialId') !== material.id ? [] : [{id:'demo-relation',giver:company,receiver:buyer,material,status:'NEEDS_REVIEW',origin:'DEMO',rationale:'Örnek alüminyum akışı',toVerify:'Kalite ve miktar kontrolü',sourceUrl:null}].filter(r=>!q.get('companyId')||[r.giver.id,r.receiver.id].includes(q.get('companyId')!));
+      return schema.parse({items,total:items.length});
     }
     if (route === '/offers') return schema.parse([offer]);
     if (route === '/offers/offer') return schema.parse(offer);

@@ -18,15 +18,20 @@ import Svg, {
   Ellipse,
 } from 'react-native-svg';
 import { router } from 'expo-router';
-export const blue = '#1556E8',
-  ink = '#0F1930',
-  muted = '#596579',
-  ice = '#EDF4FF';
+export const primary = '#0F766E',
+  ink = '#173B32',
+  muted = '#52665E',
+  ice = '#D9F0E5',
+  canvas = '#F3F6F2',
+  line = '#DCE5DD';
+// Existing screens share the same primary token.
+export const blue = primary;
 export const S = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: 'white' },
+  fill: { flex: 1, backgroundColor: canvas },
   page: {
     padding: 18,
-    gap: 14,
+    paddingBottom: 26,
+    gap: 16,
     maxWidth: 650,
     width: '100%',
     alignSelf: 'center',
@@ -37,15 +42,17 @@ export const S = StyleSheet.create({
   sub: { fontSize: 14, lineHeight: 21, color: muted },
   card: {
     borderRadius: 18,
-    borderColor: '#DFE7F4',
+    backgroundColor: 'white',
+    borderColor: line,
     borderWidth: 1,
     padding: 15,
     gap: 10,
   },
   field: {
     borderWidth: 1,
-    borderColor: '#ABC6F7',
-    borderRadius: 22,
+    backgroundColor: 'white',
+    borderColor: line,
+    borderRadius: 14,
     paddingHorizontal: 15,
     minHeight: 48,
     color: ink,
@@ -124,8 +131,8 @@ export function Orb() {
     >
       <Defs>
         <RadialGradient id="glow" cx=".55" cy=".45" r=".55">
-          <Stop stopColor="#1556E8" />
-          <Stop offset=".58" stopColor="#68C7FF" />
+          <Stop stopColor={primary} />
+          <Stop offset=".58" stopColor="#83C8AC" />
           <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
         </RadialGradient>
       </Defs>
@@ -176,7 +183,7 @@ export function Page({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={[S.row, { paddingHorizontal: 12 }]}>
+        <View style={[S.row, { paddingHorizontal: 12, backgroundColor: 'white', minHeight: 58, borderBottomWidth: 1, borderColor: line }]}>
           {title ? (
             <B compact icon="chevron-back" label="Geri" on={back} />
           ) : (
@@ -206,19 +213,19 @@ export function Page({
           <View
             style={[
               S.row,
-              { borderTopWidth: 1, borderColor: ice, paddingTop: 6, gap: 0 },
+              { borderTopWidth: 1, borderColor: line, backgroundColor: 'white', paddingTop: 8, gap: 0 },
             ]}
           >
             {(
               [
                 ['', 'Ana Sayfa', 'home'],
-                ['network', 'Keşfet', 'search'],
-                ['voice', 'Ses', 'mic'],
+                ['directory', 'Firmalar', 'business-outline'],
+                ['chat', 'SİM', 'sparkles'],
                 ['offers', 'Mesajlar', 'chatbox-ellipses-outline'],
-                ['profile', 'Profil', 'person-outline'],
+                ['more', 'Menü', 'grid-outline'],
               ] as const
             ).map(([path, label, icon]) =>
-              path === 'voice' ? (
+              path === 'chat' ? (
                 <B
                   key={path}
                   compact

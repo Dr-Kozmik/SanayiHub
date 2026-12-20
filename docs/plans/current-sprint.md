@@ -15,3 +15,6 @@ Kapsam dışı: üretim kurulumu, ücretli Gemini çağrısı, Expo.
 
 ## Modül navigasyonu ve V2 keşif ekranları
 Kapsam: mevcut modüllerin doğrudan erişimi, ortak satın alma adayları (görünür açık talepler) ve ısı/su simbiyozu için araştırma keşfi. Ticari grup üyeliği, bağlayıcı toplu teklif, prosese özel ölçüm ve mühendislik onayı henüz kapsam dışı. Gerçek ve demo kayıtları ayrı gösterilir. Mevcut API, role ve tema korunur.
+
+## Mobil V1.1 arayüz uyumu
+Mevcut Expo istemcisinde web yeşil teması, SİM hızlı soruları ve modül keşfi; API kaynaklı ortak ihtiyaç, kapasite, karbon ve ısı/su ilişkileri. Mobil harita 2B ve yalnız konumlu tesislerdir; web 3B entegrasyonu ayrı kapsamdır. Mobil yönetim, gerçek cihaz ve dağıtım doğrulaması bekliyor. Ayrıntılar: [mobil README](../../apps/mobile/README.md).

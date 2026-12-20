@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import { back, B, S } from './ui';
+import { back, B, S, ink, ice, primary } from './ui';
 type Speech =
   typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule;
 const speech = requireOptionalNativeModule<Speech>('ExpoSpeechRecognition');
@@ -82,7 +82,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
     }
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#091D37' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: ink }}>
       <StatusBar barStyle="light-content" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -97,7 +97,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
           <View
             style={{
               alignSelf: 'center',
-              borderColor: live ? '#53E7FF' : '#417DD9',
+              borderColor: live ? '#94E3B4' : primary,
               borderWidth: 3,
               borderRadius: 100,
               width: 184,
@@ -112,7 +112,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
               <View
                 key={h}
                 style={{
-                  backgroundColor: '#91E1FF',
+                  backgroundColor: ice,
                   height: h,
                   width: 5,
                   borderRadius: 3,
@@ -138,7 +138,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
               <TextInput
                 multiline
                 maxLength={500}
-                style={[S.field, { color: 'white' }]}
+                style={[S.field, { color: ink }]}
                 editable={!live}
                 value={text}
                 onChangeText={edit}
