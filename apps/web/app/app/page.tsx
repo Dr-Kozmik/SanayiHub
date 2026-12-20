@@ -142,7 +142,7 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
   const hasDemo = !!map.data && firms.length < map.data.companies.length;
   const mapped = firms.filter((c) => c.location === 'mapped_footprint').length;
   const choose = (id: string | null) => { setSelected(id); const c=map.data?.companies.find(x=>x.id===id); if(!c)return;
-    if(c.origin==='DEMO') setMode('demo'); else if(mode==='demo') setMode('schematic'); };
+    if(c.origin==='DEMO') setMode('demo'); else if(mode==='demo'||(mode==='geo'&&c.location!=='mapped_footprint')) setMode('schematic'); };
   const mapSelect=(id:string)=>{choose(id);setSurface('map');};
   const chatActive = !!result || !!thread || turns.length > 0 || sim;
   // Gerçek firmaların haritasında örnek ilanlar değil, araştırma ilişkileri anlatılır.
