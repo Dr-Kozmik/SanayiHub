@@ -108,7 +108,11 @@ try {
     const result=await query;
     assert.equal(result.request().postDataJSON().allowExternalAI,true);
     assert.equal((await result.json()).revision,3);
-    assert.equal(await consent.isChecked(),false);
+    assert.equal(await consent.isChecked(),true,'izin kullanıcı kapatana kadar açık kalır');
+    await consent.uncheck();
+    const closed=seller.waitForResponse(res=>res.url().endsWith('/assistant/query') && res.request().method()==='POST');
+    await ask(seller,'Metal sektöründeki firmaları göster');
+    assert.equal((await closed).request().postDataJSON().allowExternalAI,false,'izin kapatılınca metin Gemini için gönderilmez');
     await seller.getByRole('button',{name:'Yeni sohbet'}).click();
   });
   await step('enerji sorgusu, grafik, veri yok lejantı ve sıfırlama', async () => {
