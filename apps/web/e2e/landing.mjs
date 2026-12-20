@@ -27,7 +27,7 @@ try {
     const page = await visit(browser, w, h, w < 800 ? { hasTouch: true, isMobile: true } : {}); assert.ok(await page.getByRole('heading', { level: 1 }).isVisible()); assert.ok(await page.locator('.lp-hero .lp-btn').first().isVisible()); await stage(page, 'ready');
     const seen = []; for (let i = 0; i < 6; i++) { await scene(page, i); seen.push(await page.locator('[data-step]').nth(i).locator('h1, h2').isVisible()); await shot(page, `${w}-${i}`); if (gpu) { const ms = Number(await page.locator('canvas').getAttribute('data-ms')); assert.ok(!ms || ms < 34, `sahne ${i}: ${ms} ms`); } }
     assert.deepEqual(seen, Array(6).fill(true)); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'yatay taşma');
-    for (const id of ['platform', 'sim', 'nasil-calisir', 'pilot', 'surdurulebilirlik', 'cozumler', 'sss']) { await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: 'instant' }), id); await page.waitForTimeout(shots ? 700 : 100); await shot(page, `${w}-${id}`); }
+    for (const id of ['takim', 'ihtiyac', 'nasil-calisir', 'platform', 'sim', 'rakipler', 'pilot', 'surdurulebilirlik', 'cozumler', 'fiyatlandirma', 'is-modeli', 'sss']) { await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: 'instant' }), id); await page.waitForTimeout(shots ? 700 : 100); await shot(page, `${w}-${id}`); }
     assert.equal(await page.locator('canvas').count(), 1, 'tek tuval'); await page.context().close();
   });
   const page = await visit(browser, 1440, 900); await stage(page, 'ready');
@@ -51,8 +51,7 @@ try {
     for (const [i, q] of ['Elimde 500 kg alüminyum var.', 'Bana uygun alıcıları bul.', 'Enerji tüketimlerini karşılaştır.', 'Bölgedeki simbiyoz fırsatlarını göster.', 'Ortak lojistik rotası oluştur.'].entries()) { await page.getByRole('button', { name: q }).click(); await page.locator('.lp-result li').first().waitFor({ timeout: 10_000 }); await page.waitForTimeout(gpu ? 2200 : 1200); await shot(page, `soru-${i}`); if (i === 4) assert.ok(await page.locator('[data-slot="demo"] .lp-chip[data-on="true"]').count()); }
     assert.deepEqual(calls, []); assert.ok(await page.getByText('Bu bir demodur').isVisible());
   });
-  await step('bilgi grafı ve sorular', async () => {
-    await page.evaluate(() => document.querySelector('.lp-how').scrollIntoView({ behavior: 'instant' })); await page.getByRole('button', { name: 'Yalnız ilan araması' }).click(); await page.getByText('Kimse ilan açmadı').waitFor(); await page.getByRole('button', { name: 'Bilgi grafı', exact: true }).click(); await page.getByText('Kimsenin ilan açmadığı iki ilişki').waitFor(); for (const b of await page.locator('.lp-how ol button').all()) await b.click();
+  await step('sorular', async () => {
     const faq = page.locator('.lp-faq details'); assert.equal(await faq.count(), 12); for (let i = 0; i < 12; i++) { await faq.nth(i).locator('summary').press('Enter'); assert.equal(await faq.nth(i).getAttribute('open'), ''); await faq.nth(i).locator('p').waitFor(); } assert.equal(await page.locator('.lp-faq details[open]').count(), 1);
   });
   await step('SEO: başlık, kanonik adres, paylaşım görseli, yapısal veri, robots, site haritası', async () => {
