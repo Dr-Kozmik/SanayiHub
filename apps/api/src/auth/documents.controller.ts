@@ -43,7 +43,7 @@ export class DocumentsController {
      ? await this.db.listing.findFirst({where:{id,companyId},select:{id:true}})
      : await this.db.shipment.findFirst({where:{id,agreement:{offer:{OR:[{sellerId:companyId},{buyerId:companyId}]}}},select:{id:true}});
    if(!allowed)throw new NotFoundException();
-   if(write && a.specialty && a.specialty!==(purpose==='LISTING'?'PROCUREMENT':'LOGISTICS'))throw new ForbiddenException();
+   if(a.specialty && a.specialty!==(purpose==='LISTING'?'PROCUREMENT':'LOGISTICS'))throw new ForbiddenException();
    return companyId;
  }
  @Get()
