@@ -7,7 +7,7 @@ export interface Me {
 }
 export interface Zone { id: string; name: string; slug: string; demoScene: string | null; companies: { origin: Origin; count: number }[] }
 export interface Page<T> { total: number; page: number; pageSize: number; items: T[] }
-export interface FacilityProps { facilityId: string; companyId: string; name: string; sector: string | null; origin: Origin; height: number | null; lat: number; lon: number; geoSource: string | null }
+export interface FacilityProps { facilityId: string; sceneId: string | null; companyId: string; name: string; sector: string | null; origin: Origin; height: number | null; lat: number; lon: number; geoSource: string | null }
 export interface MapData {
   zone: { id: string; name: string; demoScene: string | null }; missingLocation: number;
   facilities: { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: { type: 'Polygon'; coordinates: [number, number][][] }; properties: FacilityProps }[] };

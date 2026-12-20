@@ -17,9 +17,9 @@ try {
       name: c.name, sector: c.sector, products: c.products, zoneId: zone.id, origin, status: 'ACTIVE' as const, activityType: 'Üretici',
       description: 'Sentetik demo kaydı. Gerçek bir firmayı temsil etmez.',
     };
-    const row = await db.company.upsert({ where: { externalId }, create: { externalId, ...data }, update: {} });
+    const row = await db.company.upsert({ where: { externalId }, create: { externalId, ...data }, update: { zoneId: zone.id } });
     company.set(c.key, row.id);
-    const geo = { name: 'Demo tesis', footprint: footprint(c), ...center(c), heightM: c.h, geoSource: 'Sentetik demo geometrisi' };
+    const geo = { name: 'Demo tesis', footprint: footprint(c), ...center(c), heightM: null, geoSource: 'Sentetik örnek yerleşim (boş parsel)' };
     await db.facility.upsert({ where: { externalId }, create: { externalId, companyId: row.id, ...geo }, update: geo });
     await db.energyReading.createMany({
       data: demoReadings(c).map((r) => ({ ...r, companyId: row.id, minutes: 60, origin, sourceNote: 'Sentetik demo serisi' })), skipDuplicates: true,
@@ -64,7 +64,11 @@ try {
   }
   for (const { key, ...c } of CARRIERS) await db.carrier.upsert({ where: { externalId: `demo-${key}` }, create: { externalId: `demo-${key}`, origin, ...c }, update: {} });
   for (const u of USERS) {
-    if (await db.user.findUnique({ where: { email: u.email } })) continue;
+    const existing = await db.user.findUnique({ where: { email: u.email } });
+    if (existing) {
+      if (!u.company) await db.membership.updateMany({ where: { userId: existing.id, role: 'ZONE_MANAGER' }, data: { zoneId: zone.id } });
+      continue;
+    }
     // Demo hesaplarının kullanılabilir parolası yoktur; giriş yalnız DEMO_LOGIN_ENABLED ile.
     await db.user.create({
       data: {

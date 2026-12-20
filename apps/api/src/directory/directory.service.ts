@@ -130,7 +130,7 @@ export class DirectoryService {
         features: facilities.map((f) => ({
           type: 'Feature', geometry: f.footprint,
           properties: {
-            facilityId: f.id, companyId: f.companyId, name: f.company.name, sector: f.company.sector, origin: f.company.origin,
+            facilityId: f.id, sceneId: f.externalId, companyId: f.companyId, name: f.company.name, sector: f.company.sector, origin: f.company.origin,
             height: f.heightM, lat: f.lat, lon: f.lon, geoSource: f.geoSource,
           },
         })),

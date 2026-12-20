@@ -24,6 +24,8 @@ const [companies, materials, flows, relations] = await Promise.all(
   ['antalya_osb_firmalar_zenginlestirilmis', 'malzeme_sozlugu', 'antalya_osb_malzeme_akislari', 'antalya_osb_iliskiler'].map(load),
 ) as [Record<string, string>[], Record<string, string>[], Record<string, string>[], Record<string, string>[]];
 
+interface Location { company: string; osmWayId: number; evidence: string; footprint: [number, number][] }
+const { facilities: locations } = JSON.parse(await readFile(repoPath('data/normalized/aosb_tesis_konumlari.json'), 'utf8')) as { facilities: Location[] };
 const errors: string[] = [];
 const unique = (rows: Record<string, string>[], key: (r: Record<string, string>) => string, label: string) => {
   const seen = new Set<string>();
@@ -50,6 +52,9 @@ const okRelations = unique(relations, (r) => r.iliski_id!, 'ilişki').filter((r)
   return valid;
 });
 
+const named = new Map(okCompanies.map((r) => [r['Firma Adı'], r.Kayit_ID!]));
+const okLocations = locations.filter((l) => named.has(l.company) || (errors.push(`konum ${l.osmWayId}: firma bulunamadı (${l.company})`), false));
+console.log(`Haritada adı yazan ve firmayla eşleşen bina: ${okLocations.length}`);
 console.log(`Geçerli: ${okCompanies.length} firma, ${okMaterials.length} malzeme, ${okFlows.length} akış, ${okRelations.length} aday ilişki`);
 console.log(`Olası mükerrer notu olan firma: ${okCompanies.filter((r) => known(r.Olasi_Mukerrer_Kayit)).length}; kaynak URL'si olmayan akış: ${okFlows.filter((r) => !url(r.Kaynak_URL)).length}`);
 console.log(`Sorunlu satır: ${errors.length}${errors.length ? `\n  ${errors.slice(0, 20).join('\n  ')}` : ''}`);
@@ -93,6 +98,12 @@ if (!apply) {
       };
       return db.researchRelation.upsert({ where: { externalId: r.iliski_id! }, create: { externalId: r.iliski_id!, ...data }, update: data });
     });
+    for (const l of okLocations) {
+      const ring = l.footprint.slice(0, -1);
+      const mean = (k: 0 | 1) => ring.reduce((t, p) => t + p[k], 0) / ring.length;
+      const data = { companyId: c.get(named.get(l.company)!)!, name: 'Antalya OSB tesisi', footprint: { type: 'Polygon', coordinates: [l.footprint] }, lon: mean(0), lat: mean(1), geoSource: `OpenStreetMap way/${l.osmWayId}: ${l.evidence}` };
+      await db.facility.upsert({ where: { externalId: `osm-way-${l.osmWayId}` }, create: { externalId: `osm-way-${l.osmWayId}`, ...data }, update: data });
+    }
     console.log('Aktarım tamamlandı (yinelenebilir; sahiplenilmiş firma atlanan:', `${claimed.size}).`);
   } finally { await db.$disconnect(); }
 }

@@ -1,22 +1,26 @@
 /** Tamamen sentetik örnek veri. Gerçek firma, konum, ölçüm veya emisyon katsayısı içermez. */
-export const DEMO_ZONE = { slug: 'antalya-serbest-bolge', name: 'Antalya Serbest Bölgesi', demoScene: 'kiyi' };
-const M = 1 / 111_319.5; // Sahne merkezi 0°,0°: gerçek bir yerle karışmasın diye bilinçli seçim.
+export const DEMO_ZONE = { slug: 'antalya-osb', name: 'Antalya Organize Sanayi Bölgesi', demoScene: 'aosb' };
+/** Örnek tesisler gerçek binalara değil, OSM'de binası olmayan parsellere konur. Sahne merkezi web'deki aosb.json ile aynıdır. */
+const ORIGIN = { lon: 30.6205, lat: 37.0765 };
+const M = 111_319.5;
+const KX = M * Math.cos((ORIGIN.lat * Math.PI) / 180);
 
-export interface DemoCompany { key: string; name: string; sector: string; x: number; y: number; w: number; d: number; h: number; kwh: number | null; products: string[] }
+export interface DemoCompany { key: string; name: string; sector: string; x: number; y: number; angle: number; kwh: number | null; products: string[] }
 export const COMPANIES: DemoCompany[] = [
-  { key: 'metal', name: 'Demo Yat Metal', sector: 'Metal', x: -200, y: -90, w: 130, d: 84, h: 16, kwh: 62, products: ['Alüminyum tekne gövdesi'] },
-  { key: 'isleme', name: 'Demo Alüminyum İşleme', sector: 'Metal', x: 0, y: 90, w: 110, d: 76, h: 13, kwh: 48, products: ['CNC işlenmiş parça'] },
-  { key: 'cephe', name: 'Demo Cephe Sistemleri', sector: 'Yapı', x: 200, y: -90, w: 96, d: 92, h: 12, kwh: 25, products: ['Cephe paneli'] },
-  { key: 'havacilik', name: 'Demo Hassas Parça', sector: 'Makine', x: 200, y: 90, w: 84, d: 70, h: 10, kwh: 33, products: ['Hassas işlenmiş parça'] },
-  { key: 'dokum', name: 'Demo Döküm', sector: 'Metal', x: -200, y: 90, w: 120, d: 70, h: 18, kwh: 110, products: ['Alüminyum döküm'] },
-  { key: 'kompozit', name: 'Demo Kompozit Tekne', sector: 'Tekne', x: 0, y: -270, w: 130, d: 80, h: 17, kwh: 41, products: ['Kompozit tekne'] },
-  { key: 'ambalaj', name: 'Demo Ambalaj', sector: 'Plastik', x: 200, y: 270, w: 100, d: 80, h: 11, kwh: null, products: ['Endüstriyel ambalaj'] },
-  { key: 'depo', name: 'Demo Depolama', sector: 'Lojistik', x: 200, y: -270, w: 110, d: 90, h: 12, kwh: null, products: ['Depolama hizmeti'] },
+  { key: 'metal', name: 'Demo Yat Metal', sector: 'Metal', x: 977, y: 838, angle: 111.8, kwh: 62, products: ['Alüminyum tekne gövdesi'] },
+  { key: 'isleme', name: 'Demo Alüminyum İşleme', sector: 'Metal', x: 1110, y: 913, angle: -69.7, kwh: 48, products: ['CNC işlenmiş parça'] },
+  { key: 'cephe', name: 'Demo Cephe Sistemleri', sector: 'Yapı', x: 949, y: 480, angle: -68.0, kwh: 25, products: ['Cephe paneli'] },
+  { key: 'havacilik', name: 'Demo Hassas Parça', sector: 'Makine', x: 1065, y: 186, angle: -68.5, kwh: 33, products: ['Hassas işlenmiş parça'] },
+  { key: 'dokum', name: 'Demo Döküm', sector: 'Metal', x: 826, y: 801, angle: -68.2, kwh: 110, products: ['Alüminyum döküm'] },
+  { key: 'kompozit', name: 'Demo Kompozit Tekne', sector: 'Tekne', x: 1387, y: 265, angle: -67.3, kwh: 41, products: ['Kompozit tekne'] },
+  { key: 'ambalaj', name: 'Demo Ambalaj', sector: 'Plastik', x: 1363, y: 42, angle: -145.3, kwh: null, products: ['Endüstriyel ambalaj'] },
+  { key: 'depo', name: 'Demo Depolama', sector: 'Lojistik', x: 1117, y: -126, angle: -147.9, kwh: null, products: ['Depolama hizmeti'] },
 ];
-export const center = (c: DemoCompany) => ({ lat: c.y * M, lon: c.x * M });
+export const center = (c: DemoCompany) => ({ lat: ORIGIN.lat + c.y / M, lon: ORIGIN.lon + c.x / KX });
 export function footprint(c: DemoCompany) {
-  const p = (dx: number, dy: number) => [(c.x + dx * c.w / 2) * M, (c.y + dy * c.d / 2) * M];
-  return { type: 'Polygon', coordinates: [[p(-1, -1), p(1, -1), p(1, 1), p(-1, 1), p(-1, -1)]] };
+  const [cos, sin] = [Math.cos((c.angle * Math.PI) / 180), Math.sin((c.angle * Math.PI) / 180)];
+  const p = (dx: number, dy: number) => [ORIGIN.lon + (c.x + dx * cos - dy * sin) / KX, ORIGIN.lat + (c.y + dx * sin + dy * cos) / M];
+  return { type: 'Polygon', coordinates: [[p(-48, -30), p(48, -30), p(48, 30), p(-48, 30), p(-48, -30)]] };
 }
 
 export const MATERIALS = [

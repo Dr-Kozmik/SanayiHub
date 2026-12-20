@@ -105,13 +105,13 @@ try {
   await step('bütün sayfalar taşmadan açılır', async () => {
     for (const path of ['firmalar', 'pazar', 'pazar?sekme=eslesme', 'operasyonlar', 'analitik', 'mesajlar', 'ayarlar']) { await seller.goto(`${base}/${path}`); await seller.getByRole('heading', { level: 1 }).waitFor(); await seller.waitForLoadState('networkidle'); await noOverflow(seller, path); assert.equal(await seller.getByRole('alert').filter({ hasText: /\S/ }).count(), 0, path); await shot(seller, `s-${path.replace(/\W/g, '-')}`); }
   });
-  await step('koordinatsız araştırma bölgesi sahte işaret göstermez', async () => {
-    await seller.goto(base); await seller.getByRole('heading', { name: 'Senin için' }).waitFor();
-    const zone = seller.getByLabel('Bölge');
-    if (!(await zone.locator('option', { hasText: 'Organize' }).count())) { console.log('  (araştırma verisi yok, atlandı)'); return; }
-    await zone.selectOption({ label: 'Antalya Organize Sanayi Bölgesi' });
-    await seller.getByText('koordinatı henüz doğrulanmadı').waitFor(); assert.equal(await seller.locator('canvas').count(), 0);
-    await ask(seller, '500 kg alüminyum için uygun alıcıları göster'); await seller.getByRole('heading', { name: 'Araştırma adayları' }).waitFor(); await shot(seller, '10-arastirma');
+  await step('gerçek bölge: kaynak ve temsili notu görünür, konumsuz firmaya işaret konmaz', async () => {
+    await seller.goto(base); await mapReady(seller);
+    assert.ok(await seller.getByLabel('Bölge').locator('option', { hasText: 'Antalya Organize Sanayi Bölgesi' }).count());
+    assert.ok(await seller.getByRole('link', { name: 'OpenStreetMap katkıcıları' }).isVisible()); assert.ok(await seller.getByText('temsilidir').isVisible());
+    if (!(await seller.getByText('firmanın konumu doğrulanmadı').count())) { console.log('  (araştırma verisi yok, araştırma kontrolleri atlandı)'); return; }
+    await seller.getByRole('button', { name: 'Tüm bölgeyi göster' }).click(); await seller.waitForTimeout(1200); await shot(seller, '10-bolge');
+    assert.equal(await seller.locator('.maplibregl-marker').count(), 12, '8 örnek + 4 kaynaklı tesis');
   });
   const manager = await login(browser, 'Demo Bölge Yöneticisi');
   await step('bölge yönetimi', async () => { await manager.goto(`${base}/yonetim`); await manager.getByRole('heading', { name: 'Veri güveni' }).waitFor(); await shot(manager, '09-yonetim'); });

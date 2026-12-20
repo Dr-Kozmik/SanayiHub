@@ -7,7 +7,7 @@ import { Icon, type IconName } from './icons';
 import { useSession } from './session';
 
 const MAIN: [string, string, IconName][] = [['/', 'Ana Sayfa', 'home'], ['/firmalar', 'Firma Ağı', 'network'], ['/pazar', 'Kaynak Pazarı', 'layers'], ['/operasyonlar', 'Operasyonlar', 'truck'], ['/analitik', 'Analitik', 'chart']];
-export const Logo = () => <span className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink"><span className="text-primary"><Icon name="network" size={28} /></span>SİMBİYOZ</span>;
+export const Logo = ({ light }: { light?: boolean }) => <span className={`flex items-center gap-2.5 text-lg font-extrabold tracking-tight ${light ? 'text-white' : 'text-ink'}`}><span className="text-coral"><Icon name="network" size={28} /></span>SİMBİYOZ</span>;
 
 export function useLogout() {
   const router = useRouter();
@@ -19,24 +19,24 @@ export function Shell({ children }: { children: ReactNode }) {
   const { data: notifications } = useApi<{ unread: number }>(`/notifications#${path}`);
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
   const item = ([href, label, icon]: [string, string, IconName], badge = 0) => (
-    <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium ${active(href) ? 'bg-blue-100 text-primary' : 'text-slate-700 hover:bg-white'}`}>
-      <Icon name={icon} />{label}{badge > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-xs leading-5 text-white">{badge}<span className="sr-only"> okunmamış</span></span>}
+    <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${active(href) ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}`}>
+      <span className={active(href) ? 'text-coral' : ''}><Icon name={icon} /></span>{label}{badge > 0 && <span className="ml-auto rounded-full bg-coral px-2 text-xs font-bold leading-5 text-white">{badge}<span className="sr-only"> okunmamış</span></span>}
     </Link>
   );
   const logout = useLogout();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-3 py-5 lg:flex">
-        <Link href="/" className="mb-7 px-3"><Logo /></Link>
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-ink px-3 py-5 lg:flex">
+        <Link href="/" className="mb-7 px-3"><Logo light /></Link>
         <nav aria-label="Ana menü" className="space-y-1">{MAIN.map((m) => item(m))}</nav>
-        <nav aria-label="Hesap" className="mt-auto space-y-1 border-t border-line pt-3">
+        <nav aria-label="Hesap" className="mt-auto space-y-1 border-t border-white/15 pt-3">
           {isManager && item(['/yonetim', 'Yönetim', 'shield'])}
           {item(['/mesajlar', 'Mesajlar', 'chat'], notifications?.unread)}
           {item(['/ayarlar', 'Ayarlar', 'gear'])}
         </nav>
       </aside>
       <div className="flex min-w-0 flex-col pb-20 lg:pb-0">
-        <header className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6">
+        <header className="flex min-h-16 items-center justify-between gap-3 bg-white px-4 sm:px-6">
           <Link href="/" aria-label="SİMBİYOZ ana sayfa" className="text-primary lg:hidden"><Icon name="network" size={28} /></Link>
           <p className="hidden truncate text-sm text-muted lg:block">{me.company?.name ?? me.name}{me.company?.status === 'PENDING' && ' · onay bekliyor'}</p>
           <div className="flex min-w-0 items-center gap-2">
@@ -48,7 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <button type="button" onClick={logout} className="hidden min-h-10 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-muted hover:bg-white lg:block">Çıkış</button>
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 pb-6 sm:px-6">{children}</main>
+        <main className={`min-w-0 flex-1 ${path === '/' ? '' : 'px-4 pb-6 pt-2 sm:px-6'}`}>{children}</main>
       </div>
       <nav aria-label="Mobil menü" className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-white lg:hidden">
         {(isManager ? [...MAIN, ['/yonetim', 'Yönetim', 'shield'] as (typeof MAIN)[number]] : MAIN).map(([href, label, icon]) => (

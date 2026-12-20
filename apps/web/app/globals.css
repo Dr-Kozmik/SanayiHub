@@ -1,12 +1,13 @@
 @import "tailwindcss";
 @theme {
-  --color-canvas: #f3f6fb;
-  --color-ink: #0f1930;
+  --color-canvas: #f4f2ec;
+  --color-ink: #14204a;
   --color-muted: #596579;
-  --color-line: #dbe3ee;
+  --color-line: #e2dfd6;
+  --color-coral: #f2603f;
   --color-primary: #1556e8;
   --color-primary-strong: #0f45bd;
-  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --font-sans: var(--font-manrope), Inter, "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
 }
 :root { color-scheme: light; }
 body { margin: 0; background: var(--color-canvas); color: var(--color-ink); }

@@ -23,7 +23,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (zones.error) return <div className="mx-auto max-w-lg p-8"><ErrorBox error={zones.error.message} retry={zones.reload} /></div>;
   if (!me.data || !zones.data) return <div className="mx-auto max-w-lg p-8"><Loading /></div>;
   const home = me.data.company?.zoneId ?? me.data.managedZoneIds[0];
-  const zone = zones.data.find((z) => z.id === picked) ?? zones.data.find((z) => z.id === home) ?? zones.data[0];
+  // Görünür firması olmayan bölge seçicide yer almaz.
+  const list = zones.data.filter((z) => z.companies.length > 0 || z.id === home);
+  const zone = list.find((z) => z.id === picked) ?? list.find((z) => z.id === home) ?? list[0];
   if (!zone) return <p className="p-8">Tanımlı bölge yok. Kurulum için README dosyasındaki adımları izleyin.</p>;
-  return <Context.Provider value={{ me: me.data, zones: zones.data, zone, setZone: setPicked, isManager: me.data.isPlatformAdmin || me.data.managedZoneIds.includes(zone.id), reload: me.reload }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ me: me.data, zones: list, zone, setZone: setPicked, isManager: me.data.isPlatformAdmin || me.data.managedZoneIds.includes(zone.id), reload: me.reload }}>{children}</Context.Provider>;
 }

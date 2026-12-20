@@ -73,50 +73,45 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
   const open = result?.candidates?.filter((c) => c.status !== 'REJECTED') ?? [];
 
   return (
-    <div className="flex flex-col gap-4 xl:h-[calc(100dvh-5.5rem)]">
-      <div className="flex flex-col gap-2 md:flex-row md:items-start">
+    <div className="relative flex flex-col gap-3 xl:block xl:h-[calc(100dvh-4rem)]">
+      <div className="z-10 flex flex-col gap-2 px-4 xl:absolute xl:left-4 xl:right-[380px] xl:top-4 xl:px-0">
         <CommandBar busy={busy} onSubmit={ask} onAbort={() => abort.current?.abort()} />
-        <div className="flex gap-2 md:pt-1.5">
-          <Button variant="secondary" onClick={() => ask('500 kg alüminyum için uygun alıcıları göster')}><Icon name="layers" size={18} />Kaynak bul</Button>
-          <Button variant="secondary" onClick={() => ask('Son 7 gün enerji tüketimini analiz et')}><Icon name="bolt" size={18} />Enerjiyi analiz et</Button>
+        <div data-map-overlay className="flex w-fit flex-wrap gap-2">
+          {([['500 kg alüminyum için uygun alıcıları göster', 'layers', 'Kaynak bul', '#ff7a59'], ['Son 7 gün enerji tüketimini analiz et', 'bolt', 'Enerjiyi analiz et', '#f5a300'], ['Metal sektöründeki firmaları göster', 'network', 'Metal firmaları', '#0f9f8f']] as const).map(([q, icon, label, color]) => (
+            <button key={label} type="button" onClick={() => ask(q)} className="flex min-h-10 items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-4 text-sm font-semibold shadow-md hover:bg-canvas"><span className="grid size-7 place-items-center rounded-full text-white" style={{ background: color }}><Icon name={icon} size={16} /></span>{label}</button>))}
         </div>
+        {error && <ErrorBox error={error} />}
       </div>
-      {error && <ErrorBox error={error} />}
-      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-        <div className={`grid min-h-0 gap-4 ${energy?.totalKwh ? 'lg:grid-cols-2' : ''}`}>
-          <div className="h-[58dvh] min-h-80 xl:h-auto">
-            <Async state={map}>{(data) => data.facilities.features.length === 0 || !view ? <NoGeometry data={data} result={result} /> : (
-              <IndustrialMap data={data} view={view} selected={selected} onSelect={setSelected} showLinks={showLinks}>
-                <div className="absolute left-3 top-3 max-w-64 rounded-lg border border-line bg-white px-3 py-2">
-                  {picked ? <>
-                    <div className="flex items-start justify-between gap-2"><p className="font-semibold">{picked.name}</p><button type="button" aria-label="Seçimi kapat" onClick={() => setSelected(null)} className="-mr-1 grid size-7 place-items-center rounded hover:bg-canvas"><Icon name="close" size={16} /></button></div>
-                    <p className="mb-1 text-sm text-muted">{picked.sector ?? 'Sektör bilinmiyor'}</p><OriginBadge origin={picked.origin} />
-                    {energy && <p className="mt-1 text-sm">{pickedEnergy ? `${num(pickedEnergy.kwh / 1000, 1)} MWh, tepe ${num(pickedEnergy.peakKw, 0)} kW` : 'Enerji ölçümü yok'}</p>}
-                    <Link href={`/firmalar/${picked.companyId}`} className="mt-1 flex min-h-9 items-center text-sm font-semibold text-primary">Profili aç</Link>
-                  </> : <>
-                    <p className="font-semibold">{result ? { resource_match: 'Kaynak eşleşmeleri', energy_analysis: 'Enerji görünümü', ecosystem_query: 'Firma sonuçları' }[result.intent as string] ?? 'Endüstriyel ağ' : 'Endüstriyel ağ'}</p>
-                    {!energy && <label className="flex min-h-9 items-center gap-2 text-sm"><input type="checkbox" checked={showLinks} onChange={(e) => setShowLinks(e.target.checked)} className="size-4 accent-primary" />Bağlantılar</label>}
-                    {result && <button type="button" onClick={() => { setResult(null); setSelected(null); }} className="flex min-h-9 items-center gap-1 text-sm font-semibold text-primary"><Icon name="back" size={16} />Genel görünüme dön</button>}
-                  </>}
-                </div>
-              </IndustrialMap>
-            )}</Async>
-          </div>
-          {energy?.totalKwh ? (
-            <section className="min-h-0 overflow-auto rounded-xl border border-line bg-white p-5">
-              <div className="flex items-start justify-between gap-2"><h2 className="text-sm text-muted">Toplam elektrik, {energy.days} gün</h2>{energy.origins.map((o) => <OriginBadge key={o} origin={o} />)}</div>
-              <p className="mb-4 text-3xl font-bold">{num(energy.totalKwh / 1000, 1)} MWh</p>
-              <EnergyChart daily={energy.daily} />
-              <p className="mt-2 text-xs text-muted">{energy.companyCount} firmanın {energy.measuredCount} tanesinde ölçüm var.</p>
-              {energy.anomalies.length > 0 && <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950"><p className="font-semibold">Dikkat gerektirenler</p><ul className="mt-1 space-y-1">{energy.anomalies.map((a) => <li key={a.companyId + a.type}><button type="button" className="text-left hover:underline" onClick={() => setSelected(a.companyId)}><b>{a.name}:</b> {a.detail}</button></li>)}</ul></div>}
-            </section>
-          ) : null}
-        </div>
-        <aside aria-live="polite" aria-busy={busy} className="min-h-0 overflow-auto rounded-xl border border-line bg-white p-5">
+      <div className="h-[62dvh] min-h-96 xl:absolute xl:inset-0 xl:h-auto">
+        <Async state={map}>{(data) => data.facilities.features.length === 0 || !view ? <NoGeometry data={data} result={result} /> : (
+          <IndustrialMap data={data} view={view} selected={selected} own={companyId} onSelect={setSelected} showLinks={showLinks}>
+            <div data-map-overlay className="absolute left-3 top-3 max-w-64 rounded-2xl bg-white px-4 py-3 shadow-md xl:left-4 xl:top-32">
+              {picked ? <>
+                <div className="flex items-start justify-between gap-2"><p className="font-bold">{picked.name}</p><button type="button" aria-label="Seçimi kapat" onClick={() => setSelected(null)} className="-mr-1 grid size-7 shrink-0 place-items-center rounded hover:bg-canvas"><Icon name="close" size={16} /></button></div>
+                <p className="mb-1 text-sm text-muted">{picked.sector ?? 'Sektör bilinmiyor'}</p><OriginBadge origin={picked.origin} />
+                {energy && <p className="mt-1 text-sm">{pickedEnergy ? `${num(pickedEnergy.kwh / 1000, 1)} MWh, tepe ${num(pickedEnergy.peakKw, 0)} kW` : 'Enerji ölçümü yok'}</p>}
+                <Link href={`/firmalar/${picked.companyId}`} className="mt-1 flex min-h-9 items-center text-sm font-bold text-primary">Profili aç</Link>
+              </> : <>
+                <p className="font-bold">{result ? { resource_match: 'Kaynak eşleşmeleri', energy_analysis: 'Enerji görünümü', ecosystem_query: 'Firma sonuçları' }[result.intent as string] ?? data.zone.name : data.zone.name}</p>
+                {!energy && <label className="flex min-h-9 items-center gap-2 text-sm"><input type="checkbox" checked={showLinks} onChange={(e) => setShowLinks(e.target.checked)} className="size-4 accent-primary" />Bağlantılar</label>}
+                {result && <button type="button" onClick={() => { setResult(null); setSelected(null); }} className="flex min-h-9 items-center gap-1 text-sm font-bold text-primary"><Icon name="back" size={16} />Genel görünüme dön</button>}
+              </>}
+            </div>
+          </IndustrialMap>
+        )}</Async>
+      </div>
+      <aside aria-live="polite" aria-busy={busy} className="z-10 mx-4 overflow-auto rounded-2xl bg-white p-5 shadow-lg xl:absolute xl:right-4 xl:top-4 xl:max-h-[calc(100%-2rem)] xl:mx-0 xl:w-[348px]">
           {!result ? <ForYou companyId={companyId} /> : <>
             <h2 className="text-xl font-bold">{result.title}</h2>
             <p className="mt-2 text-sm text-muted">{result.summary}</p>
             <div className="my-3"><Badge>{result.provider === 'gemini' ? 'Niyet: Gemini, sonuç: kural tabanlı' : 'Kural tabanlı'}</Badge></div>
+            {energy?.totalKwh ? <div className="mb-4">
+              <div className="flex items-end justify-between gap-2"><p className="text-4xl font-extrabold tracking-tight">{num(energy.totalKwh / 1000, 1)} <span className="text-lg">MWh</span></p>{energy.origins.map((o) => <OriginBadge key={o} origin={o} />)}</div>
+              <p className="mb-3 text-sm text-muted">Toplam elektrik, {energy.days} gün</p>
+              <EnergyChart daily={energy.daily} />
+              <p className="mt-2 text-xs text-muted">{energy.companyCount} firmanın {energy.measuredCount} tanesinde ölçüm var.</p>
+              {energy.anomalies.length > 0 && <div className="mt-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-950"><p className="font-bold">Dikkat gerektirenler</p><ul className="mt-1 space-y-1.5">{energy.anomalies.map((a) => <li key={a.companyId + a.type}><button type="button" className="text-left hover:underline" onClick={() => setSelected(a.companyId)}><b>{a.name}:</b> {a.detail}</button></li>)}</ul></div>}
+            </div> : null}
             {!!result.missingFields?.length && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Eksik bilgi: {result.missingFields.join(', ')}. Bu bilgiler tamamlanmadan eşleşme kesinleşmez.</p>}
             {!!result.candidates?.length && <ul className="space-y-3">{result.candidates.map((c) => <CandidateCard key={c.listingId} c={c} active={c.companyId === selected} onSelect={() => setSelected(c.companyId)} />)}</ul>}
             {!!result.research?.length && <><h3 className="mb-2 mt-4 font-semibold">Araştırma adayları</h3><ul className="space-y-2">{result.research.map((r) => <RelationItem key={r.id} r={r} />)}</ul></>}
@@ -131,8 +126,7 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
             {result.intent === 'unsupported' && <ul className="space-y-2">{result.suggestions.map((s) => <li key={s}><Button variant="secondary" className="w-full !justify-start text-left" onClick={() => ask(s)}>{s}</Button></li>)}</ul>}
             {history.length > 1 && <details className="mt-5 border-t border-line pt-3 text-sm"><summary className="min-h-8 font-medium">Önceki sorgular</summary><ul>{history.filter((h) => h.query !== result.query).map((h) => <li key={h.query}><button type="button" className="min-h-9 text-left text-primary hover:underline" onClick={() => { setResult(h); setSelected(null); }}>{h.query}</button></li>)}</ul></details>}
           </>}
-        </aside>
-      </div>
+      </aside>
       {comparing && <Dialog wide title="Aday karşılaştırması" onClose={() => setComparing(false)}><Comparison items={open.slice(0, 4)} /></Dialog>}
     </div>
   );
@@ -154,7 +148,7 @@ function NoGeometry({ data, result }: { data: MapData; result: AssistantResult |
   const firms = useApi<Page<{ id: string; name: string; sector: string | null; origin: Origin; relationCount: number }>>(`/companies?zoneId=${data.zone.id}&pageSize=40`);
   const highlighted = new Set([...(result?.authorizedEntityIds ?? []), ...(result?.research ?? []).flatMap((r) => [r.giver.id, r.receiver.id])]);
   return (
-    <section className="h-full overflow-auto rounded-xl border border-line bg-white p-5">
+    <section className="h-full overflow-auto bg-white p-5 xl:pb-6 xl:pr-[390px] xl:pt-36">
       <h2 className="text-lg font-semibold">{data.zone.name}</h2>
       <p className="mb-3 mt-1 max-w-prose text-sm text-muted">Bu bölgedeki {data.missingLocation} firmanın tesis koordinatı henüz doğrulanmadı. Tahmini konum göstermemek için firmalar liste olarak sunuluyor.</p>
       <Async state={firms}>{(p) => <><ul className="grid gap-x-6 sm:grid-cols-2">{p.items.map((c) => <li key={c.id} className="border-b border-line"><Link href={`/firmalar/${c.id}`} className={`block py-2.5 text-sm hover:text-primary ${highlighted.has(c.id) ? 'font-bold text-primary' : ''}`}>{c.name}<span className="block font-normal text-muted">{c.sector ?? 'Sektör bilinmiyor'}{c.relationCount > 0 && `, ${c.relationCount} aday ilişki`}</span></Link></li>)}</ul><div className="mt-4"><ButtonLink variant="secondary" href="/firmalar">Tüm firmalar ({p.total})</ButtonLink></div></>}</Async>

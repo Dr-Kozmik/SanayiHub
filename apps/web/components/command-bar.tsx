@@ -26,14 +26,14 @@ export function CommandBar({ busy, onSubmit, onAbort }: { busy: boolean; onSubmi
   };
   return (
     <div className="min-w-0 flex-1">
-      <form onSubmit={submit} role="search" className="flex items-center gap-1 rounded-xl border border-line bg-white p-1.5 pl-4 focus-within:border-primary">
+      <form onSubmit={submit} role="search" className="flex items-center gap-1 rounded-2xl border-2 border-transparent bg-white p-1.5 pl-4 shadow-lg focus-within:border-primary">
         <span className="text-primary"><Icon name="spark" /></span>
         <input aria-label="SİMBİYOZ'a sor" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="SİMBİYOZ'a sor" className="min-h-10 min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-slate-500" />
         {voice && <button type="button" onClick={listen} aria-pressed={listening} aria-label={listening ? 'Dinlemeyi durdur' : 'Sesle yaz'} className={`grid size-10 place-items-center rounded-lg ${listening ? 'bg-red-50 text-red-700' : 'hover:bg-canvas'}`}><Icon name="mic" /></button>}
         {busy ? <button type="button" onClick={onAbort} aria-label="İptal et" className="grid h-10 w-12 place-items-center rounded-lg bg-slate-700 text-white"><Icon name="stop" /></button>
           : <button type="submit" disabled={!text.trim()} aria-label="Gönder" className="grid h-10 w-12 place-items-center rounded-lg bg-primary text-white disabled:opacity-50"><Icon name="send" /></button>}
       </form>
-      {note && <p role="status" className="mt-1 px-2 text-sm text-muted">{note}</p>}
+      {note && <p role="status" className="mt-1 w-fit rounded-lg bg-white px-3 py-1 text-sm text-muted shadow-md">{note}</p>}
     </div>
   );
 }

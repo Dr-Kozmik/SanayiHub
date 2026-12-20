@@ -11,7 +11,7 @@ export function EnergyChart({ daily }: { daily: Energy['daily'] }) {
   if (!max) return null;
   const step = 10 ** Math.floor(Math.log10(max / 1000));
   const top = [1, 2, 2.5, 5, 10].map((k) => k * step).find((v) => v >= max / 1000)!;
-  const [w, h, left, bottom] = [520, 220, 40, 26];
+  const [w, h, left, bottom] = [420, 230, 38, 28];
   const slot = (w - left) / daily.length;
   const y = (mwh: number) => 10 + (h - bottom - 10) * (1 - mwh / top);
   const active = hover === null ? null : daily[hover]!;
@@ -20,12 +20,12 @@ export function EnergyChart({ daily }: { daily: Energy['daily'] }) {
     <figure>
       <figcaption className="mb-1 flex justify-between text-xs text-muted"><span>Günlük tüketim, MWh</span><span aria-live="polite" className="font-medium text-ink">{active && `${label(active.date)}: ${active.kwh === null ? 'ölçüm yok' : `${num(active.kwh / 1000, 2)} MWh`}`}</span></figcaption>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Günlük elektrik tüketimi: ${daily.map((d) => `${label(d.date)} ${d.kwh === null ? 'ölçüm yok' : `${num(d.kwh / 1000, 2)} MWh`}`).join(', ')}`} onMouseLeave={() => setHover(null)}>
-        {[0, 0.5, 1].map((k) => <g key={k}><line x1={left} x2={w} y1={y(top * k)} y2={y(top * k)} stroke="#dbe3ee" /><text x={left - 8} y={y(top * k) + 4} textAnchor="end" fontSize="12" fill="#596579">{num(top * k, 2)}</text></g>)}
+        {[0, 0.5, 1].map((k) => <g key={k}><line x1={left} x2={w} y1={y(top * k)} y2={y(top * k)} stroke="#dbe3ee" /><text x={left - 8} y={y(top * k) + 4} textAnchor="end" fontSize="13" fill="#596579">{num(top * k, 2)}</text></g>)}
         {daily.map((d, i) => (
           <g key={d.date} onMouseEnter={() => setHover(i)}>
             <rect x={left + i * slot} y={0} width={slot} height={h} fill="transparent" />
-            {d.kwh !== null && <rect x={left + i * slot + slot * 0.18} width={slot * 0.64} y={y(d.kwh / 1000)} height={h - bottom - y(d.kwh / 1000)} rx="3" fill={hover === i ? '#0f45bd' : '#1556e8'} />}
-            {i % every === 0 && <text x={left + (i + 0.5) * slot} y={h - 8} textAnchor="middle" fontSize="12" fill="#596579">{label(d.date)}</text>}
+            {d.kwh !== null && <rect x={left + i * slot + slot * 0.18} width={slot * 0.64} y={y(d.kwh / 1000)} height={h - bottom - y(d.kwh / 1000)} rx="3" fill={hover === i ? '#b93c1f' : '#f2603f'} />}
+            {i % every === 0 && <text x={left + (i + 0.5) * slot} y={h - 8} textAnchor="middle" fontSize="13" fill="#596579">{label(d.date)}</text>}
           </g>
         ))}
       </svg>
