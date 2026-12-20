@@ -27,19 +27,22 @@ function buildView(data: MapData, result: AssistantResult | null, mode: Mode, se
   const links = data.connections.features.map(({ properties: p }) => ({ id: p.matchId, from: p.sourceId, to: p.targetId, review: p.status !== 'ELIGIBLE' }));
   if (result?.intent === 'symbiosis') return mode === 'demo' ? { roles:{},links:[],focus:[],legend:[] } : relationView(result.research ?? []);
   if (result?.intent === 'resource_match') {
-    if (mode !== 'demo') return relationView(result.research ?? []);
+    if (mode !== 'demo' && result.research?.length) return relationView(result.research);
     const roles: Record<string, Role> = {};
     const out: MapView['links'] = [];
+    const visible = new Set(data.companies.filter(c => (c.origin === 'DEMO') === (mode === 'demo')).map(c=>c.id));
+    const source = result.sourceCompanyId && visible.has(result.sourceCompanyId) ? result.sourceCompanyId : null;
     for (const c of [...(result.candidates ?? [])].reverse()) {
+      if(!visible.has(c.companyId)) continue;
       roles[c.companyId] = c.status === 'ELIGIBLE' ? 'eligible' : c.status === 'NEEDS_REVIEW' ? 'review' : 'rejected';
-      if (c.status !== 'REJECTED' && result.sourceCompanyId) {
-        const [from, to] = result.direction === 'find_buyers' ? [result.sourceCompanyId, c.companyId] : [c.companyId, result.sourceCompanyId];
+      if (c.status !== 'REJECTED' && source) {
+        const [from, to] = result.direction === 'find_buyers' ? [source, c.companyId] : [c.companyId, source];
         out.push({ id: c.listingId, from, to, review: c.status === 'NEEDS_REVIEW' });
       }
     }
-    if (result.sourceCompanyId) roles[result.sourceCompanyId] = 'source';
+    if (source) roles[source] = 'source';
     const who = result.direction === 'find_buyers' ? 'alıcı' : 'tedarikçi';
-    return { roles, links: out.slice(-5), focus: [...(result.sourceCompanyId ? [result.sourceCompanyId] : []), ...result.authorizedEntityIds], legend: [['source', 'Firmam'], ['eligible', `Uygun ${who}`], ['review', 'İnceleme gerekli'], ['rejected', 'Elendi']] };
+    return { roles, links: out.slice(-5), focus: [...(source ? [source] : []), ...result.authorizedEntityIds.filter(id=>visible.has(id))], legend: [['source', 'Firmam'], ['eligible', `Uygun ${who}`], ['review', 'İnceleme gerekli'], ['rejected', 'Elendi']] };
   }
   if (result?.intent === 'energy_analysis') {
     const list = result.energy?.perCompany ?? [];
@@ -116,7 +119,7 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
       setShowLinks(true); setComparing(false);
       setResult(r); setSelected(null);
       setTurns(v=>v.map((turn,i)=>i===v.length-1?{...turn,answer:r.message}:turn));
-      setSurface(r.intent==='symbiosis' || r.intent==='energy_analysis' || r.intent==='ecosystem_query' || (r.intent==='resource_match' && !!r.research?.length && /harita|ilişki/i.test(text)) || r.intent==='search_available_capacity' ? 'map' : 'results');
+      setSurface(r.intent==='symbiosis' || r.intent==='energy_analysis' || r.intent==='ecosystem_query' || (r.intent==='resource_match' && /harita|ilişki/i.test(text)) || r.intent==='search_available_capacity' ? 'map' : 'results');
       // İlan ve ölçümler yalnız örnek firmalardaysa örnek senaryo, değilse bütün firmaların göründüğü temsili yerleşim açılır.
       const main = r.candidates?.length ? r.candidates.map((c) => c.companyId) : (r.energy?.perCompany.map((c) => c.companyId) ?? []);
       const origins = new Map(map.data?.companies.map((c) => [c.id, c.origin]));
@@ -142,7 +145,7 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
   const mapSelect=(id:string)=>{choose(id);setSurface('map');};
   const chatActive = !!result || !!thread || turns.length > 0 || sim;
   // Gerçek firmaların haritasında örnek ilanlar değil, araştırma ilişkileri anlatılır.
-  const studied = mode !== 'demo' && result?.intent === 'resource_match' && !!result.research?.length;
+  const studied = mode !== 'demo' && result?.intent === 'resource_match' && !!result.research?.length && !(result.candidates ?? []).some(c=>c.origin!=='DEMO');
   // Sonuçtaki araştırma firmalarının çoğunun gerçek konumu yok; temsili görünüm kullanıcıya önerilir.
   const offer = mode !== 'schematic' && (picked ? picked.origin !== 'DEMO' && picked.location !== 'mapped_footprint' : !!result?.research?.length || (result?.intent === 'ecosystem_query' && firms.length > 0));
   const pickedEnergy = energy?.perCompany.find((c) => c.companyId === selected);
@@ -230,8 +233,8 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
               {energy.anomalies.length > 0 && <div className="mt-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-950"><p className="font-bold">Dikkat gerektirenler</p><ul className="mt-1 space-y-1.5">{energy.anomalies.map((a) => <li key={a.companyId + a.type}><button type="button" className="text-left hover:underline" onClick={() => mapSelect(a.companyId)}><b>{a.name}:</b> {a.detail}</button></li>)}</ul></div>}
             </div> : null}
             {!studied && !!result.missingFields?.length && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Eksik bilgi: {result.missingFields.join(', ')}. Bu bilgiler tamamlanmadan eşleşme kesinleşmez.</p>}
-            {studied && !!result.candidates?.length && <div className="mb-3 [&>*]:w-full"><Button variant="secondary" onClick={() => setMode('demo')}>Örnek ilan sonuçlarını göster</Button></div>}
-            {!studied && !!result.candidates?.length && <ul className="grid gap-3 sm:grid-cols-2">{result.candidates.map((c) => <CandidateCard key={c.listingId} c={c} active={c.companyId === selected} onSelect={() => mapSelect(c.companyId)} wide />)}</ul>}
+            {studied && !!result.candidates?.some(c=>c.origin==='DEMO') && <div className="mb-3 [&>*]:w-full"><Button variant="secondary" onClick={() => setMode('demo')}>Örnek ilan sonuçlarını göster</Button></div>}
+            {!studied && !!result.candidates?.length && <ul className="space-y-3">{result.candidates.map((c) => <CandidateCard key={c.listingId} c={c} active={c.companyId === selected} onSelect={() => mapSelect(c.companyId)} wide />)}</ul>}
             {!!result.research?.length && <>{!studied && <h3 className="mb-2 mt-4 font-semibold">Araştırma adayları</h3>}<ul className="space-y-2">{result.research.map((r) => <RelationItem key={r.id} r={r} select={mapSelect} />)}</ul></>}
             <div className="mt-4 space-y-2 [&>*]:w-full">
               {!studied && open.length > 1 && <Button onClick={() => setComparing(true)}>Adayları karşılaştır</Button>}
