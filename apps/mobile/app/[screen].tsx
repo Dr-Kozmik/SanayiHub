@@ -52,7 +52,7 @@ export default function Screen() {
   };
   const [title, content] = Object.hasOwn(views, screen)
     ? views[screen]!
-    : ['SİMBİYOZ', <Text key="pane">Henüz kullanılamıyor</Text>];
+    : ['SİMBİO₂', <Text key="pane">Henüz kullanılamıyor</Text>];
   return (
     <Page
       title={title}

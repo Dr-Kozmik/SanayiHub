@@ -118,7 +118,7 @@ test('Gemini imza, çağrı ID, kaynak sınırı, önbellek, zaman aşımı ve k
       assert.deepEqual(contents[1], original);
       assert.equal(contents[2]?.parts?.[0]?.functionResponse?.id, 'c1');
       assert.ok(!JSON.stringify(contents).includes(fixture.detail));
-      assert.ok(String(request.config?.systemInstruction).includes('SİMBİYOZ'));
+      assert.ok(String(request.config?.systemInstruction).includes('SİMBİO₂'));
       return { candidates: [{ content: { parts: [{ text: '{"sources":[1]}' }] } }] };
     };
     assert.deepEqual(await gem.consult(actor, zoneId, 'firma', context, run), [fixture]);

@@ -55,14 +55,14 @@ export function Story({ hero, chart, end }: { hero: ReactNode; chart: ReactNode;
   }, [pair]);
   const labels = scene === 2 ? (pair === 'pomace' ? (['juice', 'feed'] as CastKey[]) : (['alu', 'foundry'] as CastKey[])) : LABELS[scene] ?? NONE;
   return (
-    <section className="lp-story" ref={track} aria-label="SİMBİYOZ'un hikâyesi">
+    <section className="lp-story" ref={track} aria-label="SİMBİO₂’nin hikâyesi">
       <div className="lp-sticky"><Viewport slot="story" labels={labels} poster={`/landing/poster-${scene}.webp`}>
         <p className="lp-note">Örnek senaryo, kurgusal tesisler. Bina tabanları ve yollar: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap katkıcıları</a></p>
       </Viewport></div>
       <div className="lp-steps">
         <div data-step className="lp-hero" id="basla">{hero}</div>
         <div data-step className="lp-step" id="hikaye"><div className="lp-sheet"><h2>Yan yana üretiyorlar, birbirlerini görmüyorlar.</h2><p>Bir tesisin kenara ayırdığı kırpık, birkaç sokak ötede ham madde olarak satın alınıyor. Tezgâhlar boş duruyor, kamyonlar yarım yükle dönüyor.</p><p className="lp-key"><i style={{ background: '#e8b15c' }} />Değerlendirilmeyen kaynağı olan örnek tesis</p></div></div>
-        <div data-step className="lp-step"><div className="lp-sheet"><h2>SİMBİYOZ aradaki bağı bulur.</h2>
+        <div data-step className="lp-step"><div className="lp-sheet"><h2>SİMBİO₂ aradaki bağı bulur.</h2>
           <div className="lp-pair" role="group" aria-label="Örnek eşleşme"><button type="button" aria-pressed={pair === 'pomace'} onClick={() => setPair('pomace')}>Meyve posası</button><button type="button" aria-pressed={pair === 'alu'} onClick={() => setPair('alu')}>Alüminyum kırpık</button></div>
           {pair === 'pomace' ? <p>Meyve suyu tesisinin posası, kurutma ve analizden geçerse yem üretiminde katkı olabilir. Sistem önce bu ön işlemi ve gereken izni söyler, sonra alıcıyı.</p> : <p>Doğrama atölyesinin kırpığı, alaşımına göre ayrılıp temizlenirse dökümde yeniden ergitilebilir. Alaşım bilinmiyorsa eşleşme kesin sayılmaz.</p>}
           <p className="lp-key"><i style={{ background: '#0c6b48' }} />Veren<i style={{ background: '#12a06a' }} />Alabilecek tesis</p></div></div>

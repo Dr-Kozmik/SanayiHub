@@ -1,6 +1,6 @@
 /** Tamamen sentetik örnek veri. Gerçek firma, konum, ölçüm veya emisyon katsayısı içermez. */
 export const DEMO_ZONE = process.env.PUBLIC_DEMO_ENABLED === 'true'
-  ? { slug: 'sanayihub-demo', name: 'SİMBİYOZ Test Alanı (örnek veriler)', demoScene: 'aosb' }
+  ? { slug: 'sanayihub-demo', name: 'SİMBİO₂ Test Alanı (örnek veriler)', demoScene: 'aosb' }
   : { slug: 'antalya-osb', name: 'Antalya Organize Sanayi Bölgesi', demoScene: 'aosb' };
 /** Örnek tesisler gerçek binalara değil, OSM'de binası olmayan parsellere konur. Sahne merkezi web'deki aosb.json ile aynıdır. */
 const ORIGIN = { lon: 30.6205, lat: 37.0765 };

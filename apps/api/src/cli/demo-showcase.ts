@@ -274,7 +274,7 @@ export async function seedShowcase(
             values[i]! * (company.id === buyer.companyId ? 0.72 : 1),
           ),
           origin: 'DEMO' as const,
-          source: 'SİMBİYOZ sentetik veri seti',
+          source: 'SİMBİO₂ sentetik veri seti',
           method: 'Örnek aylık tesis toplamı',
         })),
       ),

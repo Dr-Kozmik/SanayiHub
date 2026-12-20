@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   View,
   Text,
   StyleSheet,
@@ -159,6 +160,18 @@ export function Orb() {
     </Svg>
   );
 }
+export function Logo({ width = 132 }: { width?: number }) {
+  return (
+    <Image
+      accessibilityLabel="SİMBİO₂"
+      accessible
+      source={require('../assets/simbio2.png')}
+      resizeMode="contain"
+      style={{ width, maxWidth: '100%', aspectRatio: 1282 / 380, alignSelf: 'center' }}
+    />
+  );
+}
+
 export function Page({
   title,
   children,
@@ -184,9 +197,11 @@ export function Page({
           {title ? (
             <B compact icon="chevron-back" label="Geri" on={back} />
           ) : (
-            <I name="git-network" color={blue} size={27} />
+            <View style={{ flex: 1, alignItems: 'flex-start', minHeight: 48, justifyContent: 'center' }}>
+              <View style={{ maxWidth: '100%' }}><Logo /></View>
+            </View>
           )}
-          <Text style={[S.h, { flex: 1 }]}>{title || 'SİMBİYOZ'}</Text>
+          {!!title && <Text style={[S.h, { flex: 1 }]}>{title}</Text>}
           {demo && <Text style={{ color: blue, fontWeight: '600' }}>Demo</Text>}
           <B
             compact
