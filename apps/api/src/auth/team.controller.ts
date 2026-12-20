@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { ConflictException, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -84,7 +85,7 @@ export class TeamController {
        await unassigned(tx,userId);
        if(!await tx.privateDocument.findFirst({where:{purpose:'CLAIM',targetId:id},select:{id:true}}))throw new ConflictException('Önce yetki belgesini inceleyin.');
        if(!await tx.company.findFirst({where:{id:companyId,zoneId:company.zoneId,status:'ACTIVE',origin:'RESEARCH',memberships:{none:{}}}}))throw new ConflictException();
-       await tx.membership.create({data:{companyId,userId,role:'COMPANY_ADMIN'}});
+       await tx.membership.create({data:{companyId,userId,role:'COMPANY_ADMIN',accessScope:randomUUID()}});
        await tx.ownershipClaim.updateMany({where:{companyId,state:'PENDING'},data:{state:'REJECTED',decision:'Diğer başvuru onaylandı.',reviewedBy:a.userId}});
        await tx.notification.create({data:{companyId,text:'Firma yetki talebiniz onaylandı.',link:'/ayarlar'}});
      }
@@ -122,7 +123,7 @@ export class TeamController {
      const {companyId,access}=await consume(tx,'INVITE',b.code,a.email);
      if(!companyId)throw new ForbiddenException();
      await unassigned(tx,a.userId);
-     const row=await tx.membership.create({data:{userId:a.userId,companyId,...role(permission.parse(access))}});
+     const row=await tx.membership.create({data:{userId:a.userId,companyId,accessScope:randomUUID(),...role(permission.parse(access))}});
      await tx.user.update({where:{id:a.userId},data:{verifiedAt:new Date()}});
      await tx.ownershipClaim.updateMany({where:{userId:a.userId,state:'PENDING'},data:{state:'WITHDRAWN'}});
      await audit(tx,{...a,companyId},'invite.accept',row.id);
@@ -134,10 +135,14 @@ export class TeamController {
    return this.admin(a,async(tx,companyId)=>{
      const member=await tx.membership.findFirst({where:{id,companyId},include:{user:{select:{email:true}}}});
      if(!member)throw new NotFoundException();
+     if(b.access!=='REMOVE'){
+       const next=role(b.access);
+       if(member.role===next.role && member.specialty===next.specialty) return {ok:true};
+     }
      if(member.role==='COMPANY_ADMIN' && b.access!=='ADMIN' && await tx.membership.count({where:{companyId,role:'COMPANY_ADMIN'}})<2)
        throw new ConflictException('Son yönetici kaldırılamaz.');
      if(b.access==='REMOVE')await tx.membership.delete({where:{id}});
-     else await tx.membership.update({where:{id},data:role(b.access)});
+     else await tx.membership.update({where:{id},data:{...role(b.access),accessScope:randomUUID()}});
      await tx.accountTicket.deleteMany({where:{companyId,email:member.user.email,action:'INVITE'}});
      await tx.session.deleteMany({where:{userId:member.userId}});
      await audit(tx,a,'team.'+b.access,id);

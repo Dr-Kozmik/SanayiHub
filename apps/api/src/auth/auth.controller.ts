@@ -69,7 +69,9 @@ export class AuthController {
     const company = actor.companyId
       ? await this.db.company.findUnique({ where: { id: actor.companyId }, select: { id: true, name: true, status: true, zoneId: true, origin: true } })
       : null;
-    return { ...actor, company };
+    const profile = { ...actor, company };
+    delete profile.accessScope;
+    return profile;
   }
   private setCookie(res: Response, token: string) {
     res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: SESSION_MS, path: '/' });

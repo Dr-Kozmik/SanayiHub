@@ -17,7 +17,7 @@ export class ConversationService {
   constructor(private db: DbService) {}
   async list(a: Actor, zoneId: string) {
     const rows = await this.db.aiConversation.findMany({
-      where: { userId: a.userId, companyId: a.companyId, zoneId },
+      where: { userId: a.userId, companyId: a.companyId, accessScope: a.accessScope ?? null, zoneId },
       select: { id: true, updatedAt: true, messages: { select: { question: true }, orderBy: { turn: 'asc' }, take: 1 } },
       orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: 50,
     });
@@ -25,7 +25,7 @@ export class ConversationService {
   }
   async detail(a: Actor, zoneId: string, id: string) {
     const row = await this.db.aiConversation.findFirst({
-      where: { id, userId: a.userId, companyId: a.companyId, zoneId },
+      where: { id, userId: a.userId, companyId: a.companyId, accessScope: a.accessScope ?? null, zoneId },
       select: { id: true, revision: true, messages: {
         select: { question: true, summary: true, sources: true, turn: true }, orderBy: { turn: 'desc' }, take: 100,
       } },
@@ -34,7 +34,7 @@ export class ConversationService {
     return { ...row, messages: row.messages.reverse() };
   }
   async load(a: Actor, q: Query) {
-    const scope = { userId: a.userId, companyId: a.companyId, zoneId: q.zoneId };
+    const scope = { userId: a.userId, companyId: a.companyId, accessScope: a.accessScope ?? null, zoneId: q.zoneId };
     if (!q.conversationId && q.expectedRevision) throw new ConflictException('Yeni konuşma için sürüm sıfır olmalı.');
     if (!q.conversationId) return { scope, revision: 0, context: undefined };
     const row = await this.db.aiConversation.findFirst({ where: { id: q.conversationId, ...scope } });

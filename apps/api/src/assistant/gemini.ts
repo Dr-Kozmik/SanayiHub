@@ -118,6 +118,8 @@ export class GeminiService {
       actor.userId,
       actor.companyId,
       actor.companyZoneId,
+      actor.accessScope,
+      actor.specialty,
       actor.managedZoneIds,
       actor.isCompanyAdmin,
       actor.isPlatformAdmin,

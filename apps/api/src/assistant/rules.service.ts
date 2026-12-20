@@ -49,6 +49,11 @@ export class RulesService {
     }
     const provider = 'rules' as const;
     const base = { intent: intent.intent, provider, query: input.text, zoneId: zone.id, suggestions: SUGGESTIONS };
+    // This aggregate mixes private offers and shipments. Specialists use scoped tools instead.
+    if (actor.specialty && !actor.isCompanyAdmin &&
+      (intent.intent === 'operations' || (intent.intent === 'energy_analysis' && actor.specialty !== 'ENERGY'))) {
+      return { ...base, intent: 'unsupported' as const, title: 'Yetki kapsamı', summary: 'Bu sorgu görev kapsamınız dışında.', authorizedEntityIds: [] };
+    }
     switch (intent.intent) {
       case 'resource_match':
         return { ...base, ...(await this.resourceMatch(actor, zone.id, intent, materials)) };
