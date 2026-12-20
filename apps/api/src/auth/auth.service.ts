@@ -87,6 +87,7 @@ export class AuthService {
     const member = user.memberships.find((m) => m.companyId);
     return {
       userId: user.id, name: user.name, email: user.email, isPlatformAdmin: user.isPlatformAdmin,
+      accessScope:member?.accessScope,
       specialty:member?.specialty,
       companyId: member?.companyId ?? null,
       companyZoneId: member?.company?.zoneId ?? null,

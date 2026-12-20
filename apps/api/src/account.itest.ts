@@ -93,7 +93,27 @@ test('Tek kullanımlık davet, rol, son yönetici ve üye erişim iptali',async(
  const path='/team/members/'+member.id;
  assert.equal((await other('POST',path,{access:'REMOVE'})).status,404);
  assert.equal((await manager('POST','/team/members/'+admin.id,{access:'REMOVE'})).status,409);
+ const {companyZoneId:zoneId}=(await worker.client('GET','/auth/me')).body;
+ const question={zoneId,text:'Bekleyen tekliflerim'};
+ const blocked=await worker.client('POST','/assistant/query',question);
+ assert.equal(blocked.status,200);
+ assert.deepEqual(blocked.body.cards,[]);
+ assert.equal(blocked.body.operations,undefined);
+ const history='/assistant/conversations/'+blocked.body.conversationId+'?zoneId='+zoneId;
+ assert.equal((await worker.client('GET',history)).status,200);
+ assert.equal((await manager('POST',path,{access:'PROCUREMENT'})).status,201);
+ assert.equal((await worker.client('GET','/auth/me')).status,401);
+ const newSession=await login(worker.email);
+ assert.equal((await newSession.client('GET','/offers')).status,200);
+ assert.equal((await newSession.client('GET','/shipments')).status,403);
+ assert.equal((await newSession.client('GET',history)).status,404);
+ assert.deepEqual((await newSession.client('GET','/assistant/conversations?zoneId='+zoneId)).body,[]);
+ assert.equal((await newSession.client('POST','/assistant/query',{...question,conversationId:blocked.body.conversationId})).status,404);
+ const scoped=await newSession.client('POST','/assistant/query',{zoneId,text:'Sevkiyatlarım'});
+ assert.deepEqual(scoped.body.cards,[]);
+ assert.equal(scoped.body.operations,undefined);
  assert.equal((await manager('POST',path,{access:'REMOVE'})).status,201);
+ assert.equal((await newSession.client('GET','/auth/me')).status,401);
  assert.equal((await worker.client('GET','/auth/me')).status,401);
 });
 test('Doğrulama, oturum iptali, parola kurtarma ve tek kullanım',async()=>{

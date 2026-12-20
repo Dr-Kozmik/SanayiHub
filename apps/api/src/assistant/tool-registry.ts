@@ -67,6 +67,13 @@ export class ToolRegistry {
   async run(scope: Omit<Scope, 'services'>, name: string, args: unknown, allowed = allTools) {
     const tool = allowed.find((t) => t.name === name);
     if (!tool) throw Error('Desteklenmeyen araç');
+    // The HTTP guard is bypassed by direct service calls from tools, including cached plans.
+    const role = scope.actor.specialty;
+    if (role && !scope.actor.isCompanyAdmin) {
+      if (operationTools.some(t => t.name === name) && role !== 'PROCUREMENT') return [];
+      if (logisticsTools.some(t => t.name === name) && role !== 'LOGISTICS') return [];
+      if (energyTools.some(t => t.name === name) && role !== 'ENERGY') return [];
+    }
     return card
       .array()
       .parse(await tool.execute({ ...scope, services: this }, args))
