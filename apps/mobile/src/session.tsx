@@ -127,7 +127,7 @@ export function Gate({ children }: React.PropsWithChildren) {
             { justifyContent: 'center', flexGrow: 1 },
           ]}
         >
-          <Logo width={222} />
+          <Logo width={168} />
           <Text style={[S.sub, { textAlign: 'center', marginBottom: 24 }]}>
             Sanayi iş birliği ağı
           </Text>
