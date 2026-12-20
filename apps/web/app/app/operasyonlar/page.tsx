@@ -1,7 +1,7 @@
 'use client';
 import { SectionTitle } from '@/components/detail-ui';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/icons';
 import { Overview } from '@/components/overview';
@@ -46,13 +46,11 @@ export default function Operations() {
 function Content() {
   const { me, zone } = useSession();
   const start = useSearchParams().get('sekme');
-  const [tab, setTab] = useState<'teklif' | 'lojistik' | 'ortak' | 'kapasite'>(
-    start === 'lojistik' || start === 'kapasite'
-      ? start
-      : me.specialty === 'LOGISTICS'
-        ? 'lojistik'
-        : 'teklif',
-  );
+  const router = useRouter();
+  type Tab = 'teklif' | 'lojistik' | 'ortak' | 'kapasite';
+  const tab: Tab = start === 'lojistik' || start === 'kapasite' || start === 'ortak' || start === 'teklif'
+    ? start : me.specialty === 'LOGISTICS' ? 'lojistik' : 'teklif';
+  const setTab = (value: Tab) => router.replace('/app/operasyonlar?sekme=' + value);
   if (!me.companyId)
     return (
       <>

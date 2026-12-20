@@ -1,17 +1,39 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type ReactNode } from 'react';
 import { api, useApi } from '@/lib/api';
 import { Icon, type IconName } from './icons';
 import { useSession } from './session';
 
-const MAIN: [string, string, IconName][] = [
+type MenuItem = [string, string, IconName];
+const MAIN: MenuItem[] = [
   ['/app', 'Ana Sayfa', 'home'],
-  ['/app/firmalar', 'Firma Ağı', 'network'],
-  ['/app/pazar', 'Kaynak Pazarı', 'layers'],
-  ['/app/operasyonlar', 'Operasyonlar', 'truck'],
-  ['/app/analitik', 'Analitik', 'chart'],
+  ['/app?panel=sim', 'SİM Asistan', 'spark'],
+];
+const GROUPS: { title: string; items: MenuItem[] }[] = [
+  { title: 'Endüstriyel ağ', items: [
+    ['/app/firmalar', 'Firma Ağı', 'network'],
+    ['/app/firmalar?gorunum=liste', 'Firma Rehberi', 'search'],
+    ['/app/simbiyoz', 'Simbiyoz Ağı', 'network'],
+  ] },
+  { title: 'Ticaret ve operasyon', items: [
+    ['/app/pazar', 'Kaynak Pazarı', 'layers'],
+    ['/app/pazar?sekme=NEED', 'İhtiyaç ve Talepler', 'search'],
+    ['/app/ortak-satin-alma', 'Ortak Satın Alma', 'layers'],
+    ['/app/operasyonlar?sekme=kapasite', 'Makine ve Kapasite', 'gear'],
+    ['/app/operasyonlar?sekme=teklif', 'Teklifler ve Anlaşmalar', 'chat'],
+    ['/app/operasyonlar?sekme=lojistik', 'Lojistik', 'truck'],
+  ] },
+  { title: 'Sürdürülebilirlik', items: [
+    ['/app/analitik?sekme=enerji', 'Enerji Yönetimi', 'bolt'],
+    ['/app/analitik?sekme=etki', 'Karbon ve Etki', 'chart'],
+    ['/app/isi-su', 'Isı ve Su Simbiyozu', 'network'],
+  ] },
+];
+const MOBILE: MenuItem[] = [
+  MAIN[0]!, ['/app/firmalar', 'Firma Ağı', 'network'],
+  MAIN[1]!, ['/app/pazar', 'Kaynak Pazarı', 'layers'],
 ];
 
 export const Logo = ({ light }: { light?: boolean }) => (
@@ -34,22 +56,35 @@ export function useLogout() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  return <Suspense fallback={null}><ShellContent>{children}</ShellContent></Suspense>;
+}
+
+function ShellContent({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const params = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { me, zones, zone, setZone, isManager } = useSession();
   const { data: notifications } = useApi<{ unread: number }>(`/notifications#${path}`);
-  const active = (href: string) =>
-    href === '/app'
-      ? path === '/app'
-      : path.startsWith(href) || (href === '/app/firmalar' && path === '/app/simbiyoz');
+  const active = (href: string) => {
+    const [target, query] = href.split('?');
+    if (target === '/app') return path === target && (query ? params.get('panel') === 'sim' : params.get('panel') !== 'sim');
+    if (target === '/app/firmalar') return (path === target || path.startsWith(target + '/')) && (query ? params.get('gorunum') === 'liste' || params.has('sektor') : params.get('gorunum') !== 'liste' && !params.has('sektor'));
+    if (target === '/app/pazar') return (path === target || path.startsWith(target + '/')) && (query ? params.get('sekme') === 'NEED' : params.get('sekme') !== 'NEED');
+    if (target === '/app/operasyonlar' || target === '/app/analitik') {
+      if (path !== target && !path.startsWith(target + '/')) return false;
+      const selected = params.get('sekme') ?? (target === '/app/operasyonlar' ? (me.specialty === 'LOGISTICS' ? 'lojistik' : 'teklif') : 'enerji');
+      return new URLSearchParams(query).get('sekme') === (selected === 'ortak' ? 'lojistik' : selected === 'aylik' || selected === 'aktar' ? 'enerji' : selected);
+    }
+    return path === target || path.startsWith(target + '/');
+  };
   const item = ([href, label, icon]: [string, string, IconName], badge = 0) => (
     <Link
       key={href}
       href={href}
       onClick={() => setMobileOpen(false)}
       aria-current={active(href) ? 'page' : undefined}
-      className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors ${active(href) ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}`}
+      className={`flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-semibold transition-colors ${active(href) ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}`}
     >
       <span className={active(href) ? 'text-coral' : ''}>
         <Icon name={icon} />
@@ -70,7 +105,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div
       className={
         sidebarOpen
-          ? 'min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]'
+          ? 'min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]'
           : 'min-h-dvh'
       }
     >
@@ -84,7 +119,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <aside
         id="desktop-sidebar"
-        className={`h-dvh flex-col bg-ink px-3 py-4 text-white ${
+        className={`h-dvh min-h-0 flex-col bg-ink px-3 py-4 text-white ${
           mobileOpen
             ? 'fixed inset-y-0 left-0 z-40 flex w-[264px] shadow-2xl'
             : 'hidden'
@@ -135,11 +170,19 @@ export function Shell({ children }: { children: ReactNode }) {
           </select>
         </label>
 
-        <nav aria-label="Ana menü" className="space-y-1">
+        <nav aria-label="Ana menü" className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
           {MAIN.map((m) => item(m))}
+          {GROUPS.map((group) => (
+            <details key={group.title} open className="border-t border-white/10 pt-1">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-[11px] font-medium text-slate-400 [&::-webkit-details-marker]:hidden">
+                {group.title}<span aria-hidden>⌄</span>
+              </summary>
+              {group.items.filter(([href]) => href !== '/app/analitik?sekme=etki' || !!me.companyId).map((m) => item(m))}
+            </details>
+          ))}
         </nav>
 
-        <div className="mt-auto space-y-2 border-t border-white/15 pt-3">
+        <div className="shrink-0 space-y-2 border-t border-white/15 pt-3">
           <div className="px-3 py-1">
             <p
               title={me.company?.name ?? me.name}
@@ -201,7 +244,7 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label="Mobil menü"
         className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-white lg:hidden"
       >
-        {MAIN.map(([href, label, icon]) => (
+        {MOBILE.map(([href, label, icon]) => (
           <Link
             key={href}
             href={href}

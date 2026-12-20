@@ -208,12 +208,31 @@ try {
     await seller.getByText(/aday · 2 /).waitFor();
     await noOverflow(seller,'simbiyoz');
   });
+  await step('doğrudan modül menüsü ve keşif ekranları', async () => {
+    const nav = seller.getByRole('navigation', {name: 'Ana menü'});
+    await nav.getByRole('link', {name:'İhtiyaç ve Talepler'}).click();
+    await seller.waitForURL(/sekme=NEED/);
+    await seller.getByRole('heading', {name:'Kaynak Pazarı'}).waitFor();
+    await nav.getByRole('link', {name:'Ortak Satın Alma'}).click();
+    await seller.getByRole('heading', {name:'Ortak Satın Alma'}).waitFor();
+    await seller.getByRole('heading', {name:'Ortak ihtiyaç adayları'}).waitFor();
+    await noOverflow(seller, 'ortak satın alma');
+    await nav.getByRole('link', {name:'Isı ve Su Simbiyozu'}).click();
+    await seller.getByRole('heading', {name:'Isı ve Su Simbiyozu'}).waitFor();
+    await seller.getByRole('button', {name:'Atık ısı',exact:true}).click();
+    await seller.getByText('Giriş-çıkış sıcaklıkları').waitFor();
+    await noOverflow(seller, 'ısı ve su');
+    await nav.getByRole('link', {name:'Makine ve Kapasite'}).click();
+    await seller.waitForURL(/sekme=kapasite/);
+    await nav.getByRole('link', {name:'Enerji Yönetimi'}).click();
+    await seller.waitForURL(/sekme=enerji/);
+  });
   const manager = await login(browser, 'Demo Bölge Yöneticisi');
   await step('bölge yönetimi', async () => { await manager.goto(`${base}/app/yonetim`); await manager.getByRole('heading', { name: 'Veri güveni' }).waitFor(); await manager.getByRole('heading',{name:'Araştırma kapsamı'}).waitFor(); await shot(manager, '09-yonetim'); });
   const mobile = await login(browser, 'Demo Firma Yetkilisi', { width: 390, height: 844 });
   await step('390×844 düzeni', async () => {
     await mapReady(mobile); await noOverflow(mobile, 'ana sayfa'); await shot(mobile, 'm-ana');
-    for (const path of ['firmalar', 'pazar', 'pazar/yeni', 'operasyonlar', 'analitik', 'ayarlar']) { await mobile.goto(`${base}/app/${path}`); await mobile.getByRole('heading', { level: 1 }).waitFor(); await mobile.waitForLoadState('networkidle'); await noOverflow(mobile, path); }
+    for (const path of ['firmalar', 'pazar', 'pazar/yeni', 'operasyonlar', 'analitik', 'ayarlar', 'ortak-satin-alma', 'isi-su']) { await mobile.goto(`${base}/app/${path}`); await mobile.getByRole('heading', { level: 1 }).waitFor(); await mobile.waitForLoadState('networkidle'); await noOverflow(mobile, path); }
     await shot(mobile, 'm-ayarlar');
   });
 } finally { await browser.close(); }
