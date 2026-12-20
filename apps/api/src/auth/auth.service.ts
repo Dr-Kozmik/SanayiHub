@@ -22,7 +22,7 @@ export class AuthService {
       }
       await this.db.$transaction(tx=>consume(tx,code.startsWith('R-')?'RECOVERY':'MFA',code,email));
     }
-    return this.createSession(user.id,user.passwordHash);
+    return this.createSession(user.id,user.passwordHash,user.mfaEnabled);
   }
 
   async join(input:{name:string;email:string;password:string}) {
@@ -58,15 +58,15 @@ export class AuthService {
         },
       },
     });
-    return this.createSession(user.id);
+    return this.createSession(user.id,passwordHash);
   }
 
-  private async createSession(userId: string,passwordHash?:string) {
+  private async createSession(userId: string,passwordHash?:string,mfaEnabled=false) {
     const token = newToken();
     await this.db.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
     await this.db.$transaction(async tx=>{
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
-      if(passwordHash && !await tx.user.findFirst({where:{id:userId,passwordHash}})) throw new UnauthorizedException();
+      if(passwordHash && !await tx.user.findFirst({where:{id:userId,passwordHash,mfaEnabled}})) throw new UnauthorizedException();
       await tx.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + SESSION_MS) } });
     });
     return token;

@@ -100,6 +100,7 @@ test('Tek kullanımlık davet, rol, son yönetici ve üye erişim iptali',async(
  assert.deepEqual(blocked.body.cards,[]);
  assert.equal(blocked.body.operations,undefined);
  const history='/assistant/conversations/'+blocked.body.conversationId+'?zoneId='+zoneId;
+ assert.equal((await manager('POST',path,{access:'LOGISTICS'})).status,201);
  assert.equal((await worker.client('GET',history)).status,200);
  assert.equal((await manager('POST',path,{access:'PROCUREMENT'})).status,201);
  assert.equal((await worker.client('GET','/auth/me')).status,401);

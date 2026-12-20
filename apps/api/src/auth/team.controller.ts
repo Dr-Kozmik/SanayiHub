@@ -135,6 +135,10 @@ export class TeamController {
    return this.admin(a,async(tx,companyId)=>{
      const member=await tx.membership.findFirst({where:{id,companyId},include:{user:{select:{email:true}}}});
      if(!member)throw new NotFoundException();
+     if(b.access!=='REMOVE'){
+       const next=role(b.access);
+       if(member.role===next.role && member.specialty===next.specialty) return {ok:true};
+     }
      if(member.role==='COMPANY_ADMIN' && b.access!=='ADMIN' && await tx.membership.count({where:{companyId,role:'COMPANY_ADMIN'}})<2)
        throw new ConflictException('Son yönetici kaldırılamaz.');
      if(b.access==='REMOVE')await tx.membership.delete({where:{id}});
