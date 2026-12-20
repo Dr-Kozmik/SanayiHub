@@ -3,6 +3,7 @@ import test from 'node:test';
 import { draft, listing } from './models';
 import { fixture } from './demo';
 import { z } from 'zod';
+import { thread, alerts, message, impact, energy } from './opsModels';
 const input = {
   materialId: 'al',
   kind: 'NEED',
@@ -29,4 +30,17 @@ test('draft stays private to fixture session', async () => {
   assert.equal(row.status, 'DRAFT');
   assert.equal((await api('/listings?mine=true', page)).items.length, 2);
   assert.equal((await fixture()('/listings?mine=true', page)).items.length, 1);
+});
+test('demo messages, read receipts and missing measurements', async () => {
+  const api = fixture();
+  await api('/offers/offer/messages', message, { body: 'Test' });
+  assert.equal((await api('/offers/offer', thread)).messages.length, 2);
+  await api('/notifications/read', z.object({ ok: z.boolean() }), {});
+  assert.equal((await api('/notifications', alerts)).unread, 0);
+  assert.equal((await fixture()('/notifications', alerts)).unread, 1);
+  assert.equal((await api('/impact', impact)).avoidedKgCo2e, null);
+  assert.equal(
+    (await api('/energy/summary?days=7', energy)).daily[0]?.kwh,
+    null,
+  );
 });

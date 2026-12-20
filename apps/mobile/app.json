@@ -16,6 +16,7 @@
     ],
     "userInterfaceStyle": "light",
     "ios": { "bundleIdentifier": "com.sanayihub.mobile" },
-    "android": { "package": "com.sanayihub.mobile" }
+    "android": { "package": "com.sanayihub.mobile" },
+    "platforms": ["ios", "android"]
   }
 }

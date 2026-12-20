@@ -1,3 +1,4 @@
+import { Offers, Thread, Alerts, Energy, Logistics } from '../src/operations';
 import { Voice } from '../src/voice';
 import { Chat } from '../src/chat';
 import { Network } from '../src/network';
@@ -22,6 +23,11 @@ export default function Screen() {
       />
     );
   const views: Record<string, [string, React.ReactNode]> = {
+    offers: ['Mesajlar', <Offers key="offers" />],
+    thread: ['Teklif', <Thread id={safe} key="thread" />],
+    alerts: ['Bildirimler', <Alerts key="alerts" />],
+    energy: ['Enerji', <Energy key="energy" />],
+    logistics: ['Lojistik', <Logistics key="logistics" />],
     network: ['İş birliği ağı', <Network key="net" id={safe} />],
     profile: [
       'Profil',

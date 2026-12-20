@@ -25,6 +25,27 @@ export const need = {
   quantity: '200',
 };
 export function fixture(): Client {
+  const messages = [
+    {
+      companyId: buyer.id,
+      id: '0',
+      body: 'Levha kalitesini paylaşabilir misiniz?',
+    },
+  ];
+  const offer = {
+    id: 'offer',
+    seller: company,
+    buyer,
+    listing: supply,
+    unit: 'kg',
+    quantity: '100',
+    unitPriceMinor: 1250,
+    currency: 'TRY',
+    status: 'PENDING',
+    myTurn: true,
+    messages,
+  };
+  let read = false;
   const rows = [supply, need];
   const firms = [company, buyer].map((f) => ({
     ...f,
@@ -139,6 +160,59 @@ export function fixture(): Client {
                 origin: 'DEMO',
               },
             ],
+      });
+    }
+    if (route === '/offers') return schema.parse([offer]);
+    if (route === '/offers/offer') return schema.parse(offer);
+    if (route === '/offers/offer/messages') {
+      const row = {
+        id: String(messages.length),
+        companyId: company.id,
+        body: (body as { body: string }).body,
+      };
+      messages.push(row);
+      return schema.parse(row);
+    }
+    if (route === '/notifications')
+      return schema.parse({
+        unread: read ? 0 : 1,
+        items: [
+          {
+            id: '1',
+            text: 'Örnek teklifinize yeni mesaj geldi.',
+            readAt: read ? 'demo' : null,
+          },
+        ],
+      });
+    if (route === '/notifications/read') {
+      read = true;
+      return schema.parse({ ok: true });
+    }
+    if (route === '/shipments')
+      return schema.parse([
+        {
+          id: 'sh',
+          from: company,
+          to: buyer,
+          status: 'PLANNED',
+          loadKg: '100',
+          distanceM: null,
+        },
+      ]);
+    if (route === '/impact')
+      return schema.parse({
+        deliveredKg: 0,
+        avoidedKgCo2e: null,
+        withoutFactor: 0,
+      });
+    if (route === '/energy/summary') {
+      const days = Number(q.get('days'));
+      return schema.parse({
+        totalKwh: 125,
+        daily: Array.from({ length: days }, (_, i) => ({
+          date: 'Örnek gün ' + (i + 1),
+          kwh: i === days - 1 ? 125 : null,
+        })),
       });
     }
     throw Error('Demoda kullanılamıyor');

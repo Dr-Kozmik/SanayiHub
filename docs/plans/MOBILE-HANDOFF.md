@@ -14,3 +14,6 @@ M1 pushed. /companies, /listings, detail, /materials and unpublished POST /listi
 
 ## M3 • Add structured chat, optional on-device speech and match map
 M2 pushed. Web ref 464a7dc, unchanged API. POST /assistant/query, GET /matches and /zones/:id/map from source. Local deterministic example, editable transcript before submission, no raw audio upload. Expo Go uses unavailable state. Native module requires development build, untested. Lint, tsc, 3 tests pass. Next operations.
+
+## M4 • Add offer threads, notifications, energy and logistics tracking
+M3 pushed. Source-mapped /offers and detail/messages, /notifications and read, /energy/summary, /shipments, /impact. Offers read-only except messages. No commitments or shipment mutations. Typecheck, lint, four tests passed. Next runtime verification.
