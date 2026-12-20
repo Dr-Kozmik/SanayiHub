@@ -10,20 +10,15 @@ type MenuItem = [string, string, IconName];
 const MAIN: MenuItem[] = [
   ['/app', 'Ana Sayfa', 'home'],
   ['/app?panel=sim', 'SİM Asistan', 'spark'],
+  ['/app/firmalar', 'Firmalar', 'network'],
 ];
 const GROUPS: { title: string; items: MenuItem[] }[] = [
-  { title: 'Endüstriyel ağ', items: [
-    ['/app/firmalar', 'Firma Ağı', 'network'],
-    ['/app/firmalar?gorunum=liste', 'Firma Rehberi', 'search'],
-    ['/app/simbiyoz', 'Simbiyoz Ağı', 'network'],
-  ] },
-  { title: 'Ticaret ve operasyon', items: [
+  { title: 'Ticaret', items: [
     ['/app/pazar', 'Kaynak Pazarı', 'layers'],
     ['/app/pazar?sekme=NEED', 'İhtiyaç ve Talepler', 'search'],
     ['/app/ortak-satin-alma', 'Ortak Satın Alma', 'layers'],
     ['/app/operasyonlar?sekme=kapasite', 'Makine ve Kapasite', 'gear'],
-    ['/app/operasyonlar?sekme=teklif', 'Teklifler ve Anlaşmalar', 'chat'],
-    ['/app/operasyonlar?sekme=lojistik', 'Lojistik', 'truck'],
+    ['/app/operasyonlar', 'Operasyonlar', 'truck'],
   ] },
   { title: 'Sürdürülebilirlik', items: [
     ['/app/analitik?sekme=enerji', 'Enerji Yönetimi', 'bolt'],
@@ -32,7 +27,7 @@ const GROUPS: { title: string; items: MenuItem[] }[] = [
   ] },
 ];
 const MOBILE: MenuItem[] = [
-  MAIN[0]!, ['/app/firmalar', 'Firma Ağı', 'network'],
+  MAIN[0]!, MAIN[2]!,
   MAIN[1]!, ['/app/pazar', 'Kaynak Pazarı', 'layers'],
 ];
 
@@ -69,12 +64,13 @@ function ShellContent({ children }: { children: ReactNode }) {
   const active = (href: string) => {
     const [target, query] = href.split('?');
     if (target === '/app') return path === target && (query ? params.get('panel') === 'sim' : params.get('panel') !== 'sim');
-    if (target === '/app/firmalar') return (path === target || path.startsWith(target + '/')) && (query ? params.get('gorunum') === 'liste' || params.has('sektor') : params.get('gorunum') !== 'liste' && !params.has('sektor'));
+    if (target === '/app/firmalar') return path === target || path.startsWith(target + '/');
     if (target === '/app/pazar') return (path === target || path.startsWith(target + '/')) && (query ? params.get('sekme') === 'NEED' : params.get('sekme') !== 'NEED');
     if (target === '/app/operasyonlar' || target === '/app/analitik') {
       if (path !== target && !path.startsWith(target + '/')) return false;
       const selected = params.get('sekme') ?? (target === '/app/operasyonlar' ? (me.specialty === 'LOGISTICS' ? 'lojistik' : 'teklif') : 'enerji');
-      return new URLSearchParams(query).get('sekme') === (selected === 'ortak' ? 'lojistik' : selected === 'aylik' || selected === 'aktar' ? 'enerji' : selected);
+      if (target === '/app/operasyonlar') return query ? selected === 'kapasite' : selected !== 'kapasite';
+      return new URLSearchParams(query).get('sekme') === (selected === 'aylik' || selected === 'aktar' ? 'enerji' : selected);
     }
     return path === target || path.startsWith(target + '/');
   };
