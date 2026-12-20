@@ -1,2 +1,2 @@
-# Mobile (phase 2)
-React Native + Expo Router; no initialized mobile runtime until web MVP contracts stabilize. Reuse OpenAPI-generated client, validation contracts and design tokens, not Next.js DOM components. SecureStore for refresh credentials; no API/provider secret in the app.
+# SİMBİYOZ • Expo SDK 54
+From repo root use Node 20.20+ and pnpm 10.30.3. Run `pnpm install --filter @sanayihub/mobile`, then in apps/mobile copy .env.example to .env and run `pnpm start`. Use i for simulator, a for emulator or scan the QR with compatible Expo Go. For Android emulator replace localhost with 10.0.2.2. For a phone use a reachable trusted LAN host in development or HTTPS staging. Keep /api/v1. Production requires HTTPS. Never put credentials in public config.

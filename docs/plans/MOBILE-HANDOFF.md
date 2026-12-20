@@ -1,5 +1,7 @@
-# Mobile agent handoff
+# SİMBİYOZ • 2026-12-20 • feat/sanayihub-mobile
+Base origin/main f2ef401. Checkpoints M0–M5 are git subjects. Check HEAD and remote with git log -1 and git status -sb. Only apps/mobile, this log and mobile lock delta owned here.
 
-Prepared 2026-12-20. No mobile code implemented here yet. Main repo includes design 05-mobile-reference.webp. Web branch snapshot 8d2d03c has auth/directory/market/matching controllers; mobile token issuance route not yet present. Re-fetch actual web branch/API before integration. Separate branch feat/sanayihub-mobile, separate worktree. Await backend owner for native auth contract and pending assistant/operations routes.
+Backend request for web owner (43de159). Please add dedicated POST /api/v1/auth/mobile/login with email/password returning opaque token and expiresAt, same validation, throttling and hashed session as web. Keep web HttpOnly unchanged. Verify Bearer GET /auth/me, POST /auth/logout revocation, expiry, invalid credentials and cross-tenant denial. No native login call until confirmed. Localhost:4000/api/docs-json unreachable. Contracts reviewed from Nest Swagger decorators, Zod and services.
 
-Update after every slice: date; branch/head/push status; completed paths; tests and device/runtime; API base & verified endpoints (no secrets); pending backend requests (method/path/fields/acceptance); known limitations; next action. Do not modify web HANDOFF.md. 
+## M0 • Bootstrap isolated Expo Router client
+SDK 54, strict TS, API base guard and LAN instructions. pnpm 10 frozen offline install, expo install --check, tsc, ESLint, 1 test and localhost Metro status passed. Existing lock entries retained. Simulator UI pending. Next M1.
