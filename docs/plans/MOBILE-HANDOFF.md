@@ -1,0 +1,26 @@
+# SİMBİYOZ • 2026-12-20 • feat/sanayihub-mobile
+Base origin/main f2ef401. Checkpoints M0–M5 are git subjects. Check HEAD and remote with git log -1 and git status -sb. Only apps/mobile, this log and mobile lock delta owned here.
+
+Backend request for web owner (43de159). Please add dedicated POST /api/v1/auth/mobile/login with email/password returning opaque token and expiresAt, same validation, throttling and hashed session as web. Keep web HttpOnly unchanged. Verify Bearer GET /auth/me, POST /auth/logout revocation, expiry, invalid credentials and cross-tenant denial. No native login call until confirmed. Localhost:4000/api/docs-json unreachable. Contracts reviewed from Nest Swagger decorators, Zod and services.
+
+## M0 • Bootstrap isolated Expo Router client
+SDK 54, strict TS, API base guard and LAN instructions. pnpm 10 frozen offline install, expo install --check, tsc, ESLint, 1 test and localhost Metro status passed. Existing lock entries retained. Simulator UI pending. Next M1.
+
+## M1 • Add native home, navigation and session gate
+M0 pushed. SVG home, safe areas, opt-in in-memory demo, scoped SecureStore read/delete and Bearer transport. No token issuance or persistence until approved contract. Typecheck/lint/test passed. Next directory and drafts.
+
+## M2 • Connect catalog, company profiles and private listing drafts
+M1 pushed. /companies, /listings, detail, /materials and unpublished POST /listings mapped from source. Search, validation, confirmation and session-local demo. tsc/lint and 3 tests pass. No live CRUD. Next assistant/network.
+
+## M3 • Add structured chat, optional on-device speech and match map
+M2 pushed. Web ref 464a7dc, unchanged API. POST /assistant/query, GET /matches and /zones/:id/map from source. Local deterministic example, editable transcript before submission, no raw audio upload. Expo Go uses unavailable state. Native module requires development build, untested. Lint, tsc, 3 tests pass. Next operations.
+
+## M4 • Add offer threads, notifications, energy and logistics tracking
+M3 pushed. Source-mapped /offers and detail/messages, /notifications and read, /energy/summary, /shipments, /impact. Offers read-only except messages. No commitments or shipment mutations. Typecheck, lint, four tests passed. Next runtime verification.
+
+## M5 • Verify mobile bundles and transport boundaries, record device blockers
+Pushed M0 c98a53b, M1 6604aeb, M2 380dd25, M3 2f3f5bd, M4 037f9ba. M5 is this commit on feat/sanayihub-mobile. Final API review ec20ab7. Swagger localhost:4000/api/docs-json still offline. EXPO_PUBLIC_API_URL includes /api/v1. No real API flow verified. Backend coordination request above is still open. After approval wire token persistence with expiry in SecureStore, then test sign-in, read, draft creation, revocation and tenant isolation on a test server. No provider calls made.
+
+Frozen filtered pnpm install, npm run typecheck, npm run lint, npm test (7/7), Expo iOS/Android Hermes exports and git diff --check passed. Mock HTTP tests cover Bearer-only calls, expiry callback, 403/404/429, bad payload and offline. Demo includes two comparison candidates. Speech transcript stays out of route params. See apps/mobile/README.md for manual smoke steps.
+
+M5 partial. No Android device attached. iPhone 17 Pro simulator has Expo Go 56, project SDK 54. iPhone 17e simulator booted without Expo Go, insufficient disk headroom for another client/build. Both shut down. No app screen, screenshot, mic, location plot or layout verified on device. Test narrow and wide screens, keyboard, back and denied mic on compatible builds. Map is local relative coordinates, no basemap. No APK/IPA or deployment.
