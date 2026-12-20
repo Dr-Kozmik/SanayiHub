@@ -1,4 +1,5 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import { SectionTitle } from '@/components/detail-ui';
 import { useState, type FormEvent } from 'react';
 import { api, message, useApi } from '@/lib/api';
@@ -29,7 +30,7 @@ const origins = {
   METER: 'Sayaç kaydı',
   DECLARED: 'Firma beyanı',
   ESTIMATE: 'Teknik tahmin',
-  DEMO: 'Örnek veri',
+  DEMO: 'Simülasyon',
 };
 type Kind = keyof typeof metrics;
 type Origin = keyof typeof origins;
@@ -149,7 +150,10 @@ function Overview({ g }: { g: Group }) {
                     <b>{r.period}</b> · {num(r.value, 6)} {r.unit}
                   </summary>
                   <p className="break-words py-2 text-muted">
-                    {r.method} · {r.source} · {r.createdAt.slice(0, 10)}
+                    {r.method} ·{' '}
+                    {g.origin === 'DEMO' && r.source.toLocaleLowerCase('tr') === 'simbiyoz sentetik veri seti'
+                      ? 'SİMBİO₂ sentetik veri seti'
+                      : r.source} · {r.createdAt.slice(0, 10)}
                     {r.factor &&
                       ' · ' +
                         [r.factor, r.factorSource, r.factorVersion].join(' · ')}
@@ -405,7 +409,7 @@ export function Monthly({ admin, demo }: { admin: boolean; demo: boolean }) {
               ))}
             </>
           ) : (
-            <Empty>Aylık kayıt yok.</Empty>
+            <><Empty>Aylık kayıt yok.</Empty><ActivityPreview section="monthly" /></>
           )
         }
       </Async>

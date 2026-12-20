@@ -45,12 +45,12 @@ export const DEMO: Record<DemoKey, DemoAnswer> = {
 export const DEMO_ORDER: DemoKey[] = ['supply', 'buyers', 'energy', 'network', 'route'];
 
 export const FAQ: [string, string][] = [
-  ['SİMBİYOZ nedir?', 'Aynı sanayi bölgesindeki işletmelerin artan malzemesini, ihtiyacını ve boş üretim kapasitesini birbirine bağlayan bir iş birliği platformudur. Eşleşmeden teklife, sevkiyattan etki hesabına kadar süreci tek yerde yürütür.'],
-  ['Geleneksel atık pazaryerlerinden farkı nedir?', 'Pazaryerinde birinin ilan açmasını beklersiniz. SİMBİYOZ, firmaların girdi, çıktı ve üretim süreçlerinden bir bilgi grafı kurar ve ilan açılmamış ilişkileri de aday olarak gösterir.'],
+  ['SİMBİO₂ nedir?', 'Aynı sanayi bölgesindeki işletmelerin artan malzemesini, ihtiyacını ve boş üretim kapasitesini birbirine bağlayan bir iş birliği platformudur. Eşleşmeden teklife, sevkiyattan etki hesabına kadar süreci tek yerde yürütür.'],
+  ['Geleneksel atık pazaryerlerinden farkı nedir?', 'Pazaryerinde birinin ilan açmasını beklersiniz. SİMBİO₂, firmaların girdi, çıktı ve üretim süreçlerinden bir bilgi grafı kurar ve ilan açılmamış ilişkileri de aday olarak gösterir.'],
   ['Yapay zekâ firmaları nasıl eşleştiriyor?', 'Uyum kararını denetlenebilir kurallar verir: malzeme, kalite, miktar, tarih ve yasal sınıf. Dil modeli yalnız sorunuzu anlamak ve sonucu açıklamak için kullanılır; kapalı olduğunda da temel sorgular çalışır.'],
   ['Hangi şirketler sisteme katılabilir?', 'Tanımlı bir sanayi bölgesinde faaliyet gösteren üreticiler kayıt olabilir. Kaydı bölge yönetimi onaylar.'],
   ['Firma bilgilerim güvende mi?', 'Yetkiler sunucuda denetlenir ve teklifleriniz yalnız taraflara açıktır. İki adımlı giriş ve oturum yönetimi var. E-posta gönderimi ve belge saklama ise henüz gerçek kullanıma hazır değil. Bu yüzden gizli üretim verilerinizi şimdilik yüklemenizi önermiyoruz.'],
-  ['Lojistik organizasyonu nasıl çalışıyor?', 'Anlaşmadan sonra sevkiyat açılır, yüke uygun taşıyıcılar kapasite ve tarifeyle listelenir, yükleme ve teslim onayla kaydedilir. Aynı saatlere denk gelen yükler için ortak sevkiyat önerilir. SİMBİYOZ taşıma yapmaz, mesafeler şimdilik kuş uçuşudur.'],
+  ['Lojistik organizasyonu nasıl çalışıyor?', 'Anlaşmadan sonra sevkiyat açılır, yüke uygun taşıyıcılar kapasite ve tarifeyle listelenir, yükleme ve teslim onayla kaydedilir. Aynı saatlere denk gelen yükler için ortak sevkiyat önerilir. SİMBİO₂ taşıma yapmaz, mesafeler şimdilik kuş uçuşudur.'],
   ['Enerji tüketim verileri nereden geliyor?', 'Firmanın yüklediği CSV dosyasından veya elle girdiği kayıtlardan. Canlı sayaç bağlantısı yok. Bu sayfadaki enerji grafikleri örnek senaryodur.'],
   ['Antalya OSB verileri gerçek mi?', 'Firma listesi, malzeme akışları ve bina tabanları açık kaynaklardan derlendi ve kaynaklarıyla saklanıyor. Akışların çoğu teknik çıkarımdır. Bu çalışma bölge yönetimiyle yapılmış bir anlaşma anlamına gelmez.'],
   ['Önerilen simbiyoz ilişkileri doğrulanmış mı?', 'Hayır, neredeyse tamamı araştırma adayıdır. Kullanılmadan önce firma onayı, malzeme analizi ve gerekiyorsa yasal izin ister.'],

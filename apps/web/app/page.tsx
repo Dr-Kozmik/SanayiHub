@@ -15,8 +15,8 @@ import './landing.css';
 const display = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-display' });
 export const dynamic = 'force-static';
 export const metadata: Metadata = {
-  title: { absolute: 'SİMBİYOZ | Sanayi bölgeleri için iş birliği platformu' }, description: DESCRIPTION, alternates: { canonical: '/' },
-  openGraph: { type: 'website', locale: 'tr_TR', url: '/', siteName: 'SİMBİYOZ', title: 'Sanayiyi birbirine bağlıyoruz.', description: DESCRIPTION },
+  title: { absolute: 'SİMBİO₂ | Sanayi bölgeleri için iş birliği platformu' }, description: DESCRIPTION, alternates: { canonical: '/' },
+  openGraph: { type: 'website', locale: 'tr_TR', url: '/', siteName: 'SİMBİO₂', title: 'Sanayiyi birbirine bağlıyoruz.', description: DESCRIPTION },
   twitter: { card: 'summary_large_image', title: 'Sanayiyi birbirine bağlıyoruz.', description: DESCRIPTION },
 };
 const PROBLEMS: [string, string][] = [['Kullanılmayan stok', 'Depoda yer tutar, değeri her ay düşer.'], ['Birbirinden habersiz üreticiler', 'Aynı malzemenin satıcısı ve alıcısı komşudur, tanışmaz.'], ['Verimsiz kaynak kullanımı', 'Yeniden kullanılabilecek malzeme atık olarak çıkar.'], ['Gereksiz lojistik maliyeti', 'Kısa mesafeye yarım yüklü ayrı ayrı araç gider.'], ['Boş üretim kapasitesi', 'Bir tesiste tezgâh beklerken diğeri fason arar.'], ['Parçalı enerji ve karbon verisi', 'Fatura, sayaç ve tablo aynı yerde buluşmaz.']];
@@ -24,7 +24,7 @@ const GAINS: [string, string, string][] = [['Yeniden değerlendirilen kaynak', '
 const AUDIENCE: [string, string, string[]][] = [['Üretici firmalar', 'Artanı gelire, ihtiyacı yakın bir tedariğe çevirin.', ['Yakındaki ikincil kaynaklara erişim', 'Bekleyen stok için alıcı adayları', 'Boş tezgâh saatini paylaşma', 'Teklif ve teslim kaydı']], ['Sanayi bölgesi yönetimleri', 'Bölgenizde ne üretildiğini ve ne aktığını görün.', ['Firma başvurusu ve görünürlük yönetimi', 'Kaynak akışlarının toplu görünümü', 'Veri güveni göstergeleri', 'Sürdürülebilirlik raporuna kaynaklı veri']], ['Lojistik ve hizmet sağlayıcıları', 'Dağınık talepleri planlanabilir işe dönüştürün.', ['Kapasiteye uygun yükler', 'Aynı bölgede birleşebilecek sevkiyatlar', 'Yükleme ve teslim onayı', 'Ön işlem hizmetine görünür talep']]];
 const FUTURE: [string, string][] = [['Ortak satın alma', 'Benzer ihtiyaçları tek talepte toplama'], ['Atık ısı', 'Bir tesisin ısısını diğerinin sürecine bağlama'], ['Su simbiyozu', 'Kalite ve debiye göre yeniden kullanım'], ['IoT ve canlı sayaç', 'Tüketimi elle girmeden izleme'], ['Yol ağında rota', 'Ortak sevkiyatı gerçek yol mesafesiyle planlama']];
 /** Benzer çözümler kategori düzeyinde: firma adı ve pazar payı iddiası yok. */
-/** Dünya ve Türkiye'den örnekler; yalnız kamuya açık kaynaklardaki bilgiler (Aralık 2026). Son satır SİMBİYOZ. */
+/** Dünya ve Türkiye'den örnekler; yalnız kamuya açık kaynaklardaki bilgiler (Aralık 2026). Son satır SİMBİO₂. */
 const RIVALS: [string, string, string, string][] = [
   ['Kalundborg Simbiyozu', 'Danimarka', 'Fabrikalar enerji, su ve malzemeyi birbiriyle paylaşıyor. Bağlar yıllar içinde tek tek kuruldu.', 'Olası bağları yazılımla baştan gösterir.'],
   ['NISP', 'İngiltere', 'Uzmanlar, ortak bir veri tabanı üzerinden firmaları eşleştiriyor.', 'Firma platformu kendisi kullanır, uzmana bağlı kalmaz.'],
@@ -32,7 +32,7 @@ const RIVALS: [string, string, string, string][] = [
   ['Materials Marketplace', 'ABD', 'Şirketler arasında malzeme takası platformu.', 'Aynı OSB içindeki komşulara ve ortak taşımaya odaklanır.'],
   ['İzmir Endüstriyel Simbiyoz Projesi', 'Türkiye', 'Kalkınma ajansı projesi; eğitim ve çalıştaylarla yürüyor.', 'Proje bitince durmaz, sürekli çalışan bir uygulamadır.'],
   ['Bursa Endüstriyel Simbiyoz Programı', 'Türkiye', 'Anket ve firma ziyaretleriyle danışmanlık desteği.', 'Bilgiyi her an güncel bir dijital kayıtta tutar.'],
-  ['SİMBİYOZ', 'Türkiye', 'Eşleşme, teklif, ortak sevkiyat ve etki ölçümü tek platformda.', 'Bu adımların hepsini tek uygulamada birleştirir.'],
+  ['SİMBİO₂', 'Türkiye', 'Eşleşme, teklif, ortak sevkiyat ve etki ölçümü tek platformda.', 'Bu adımların hepsini tek uygulamada birleştirir.'],
 ];
 const SOURCES: [string, string][] = [['Kalundborg', 'https://www.symbiosis.dk/en/'], ['NISP', 'https://ec.europa.eu/environment/enveco/resource_efficiency/pdf/business/RE_in_Business_M1_IndustrialSymbiosis.pdf'], ['EME', 'https://www.weforum.org/stories/2021/07/this-dating-site-helps-recycle-your-waste/'], ['Materials Marketplace', 'https://sustainablebrands.com/read/new-online-marketplace-will-allow-us-companies-to-exchange-underutilized-materials'], ['İZKA', 'https://endustriyelsimbiyoz.ikvp.izka.org.tr/en/about-us'], ['BEBKA', 'https://bebka.org.tr/en/bebka-launches-industrial-symbiosis-initiative-in-bursa/']];
 /** Araştırma bulgusu ve uygulamadaki karşılığı. */
@@ -45,7 +45,7 @@ const n = (v: number) => new Intl.NumberFormat('tr-TR').format(v);
 
 export default function Landing() {
   const r = researchSummary(); const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-  const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: 'SİMBİYOZ', url: SITE_URL, inLanguage: 'tr', description: DESCRIPTION }, { '@type': 'WebApplication', name: 'SİMBİYOZ', url: SITE_URL, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'tr', description: DESCRIPTION }, { '@type': 'FAQPage', mainEntity: FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }] };
+  const ld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: 'SİMBİO₂', url: SITE_URL, inLanguage: 'tr', description: DESCRIPTION }, { '@type': 'WebApplication', name: 'SİMBİO₂', url: SITE_URL, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'tr', description: DESCRIPTION }, { '@type': 'FAQPage', mainEntity: FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }] };
   const top = Math.max(...r.status.map(([, v]) => v));
   return (
     <div className={`lp ${display.variable}`}>
@@ -54,15 +54,15 @@ export default function Landing() {
       <Nav />
       <main id="icerik">
         <Story chart={<NightChart />}
-          hero={<><h1>Sanayiyi birbirine bağlıyoruz.</h1><p>SİMBİYOZ, aynı sanayi bölgesindeki firmaların atığını, ihtiyacını ve boş kapasitesini yapay zekâ desteğiyle eşleştirir. Bir firmanın atığı, komşusunun ham maddesi olur.</p><div className="lp-cta"><a href="#sim" className="lp-btn">Demoyu İncele</a><a href="#platform" className="lp-btn lp-btn-2">Platformu Keşfet</a></div></>}
+          hero={<><h1>Sanayiyi birbirine bağlıyoruz.</h1><p>SİMBİO₂, aynı sanayi bölgesindeki firmaların atığını, ihtiyacını ve boş kapasitesini yapay zekâ desteğiyle eşleştirir. Bir firmanın atığı, komşusunun ham maddesi olur.</p><div className="lp-cta"><a href="#sim" className="lp-btn">Demoyu İncele</a><a href="#platform" className="lp-btn lp-btn-2">Platformu Keşfet</a></div></>}
           end={<><h2>Tek tek fabrikalar değil, birlikte çalışan bir bölge.</h2><p>Kaynak, lojistik, enerji ve iş birliği tek ağda buluşur. Çizgiler olası bağları gösteren bir örnektir.</p><div className="lp-cta"><a href="#sim" className="lp-btn">Bağları kendiniz kurun</a></div></>} />
 
-        <section className="lp-sec lp-team" id="takim"><div className="lp-head"><h2><span className="lp-eyebrow">01 · Takım Tanıtımı</span>SİMBİYOZ&apos;u geliştiren ekip</h2></div>
+        <section className="lp-sec lp-team" id="takim"><div className="lp-head"><h2><span className="lp-eyebrow">01 · Takım Tanıtımı</span>SİMBİO₂’yi geliştiren ekip</h2></div>
           <ul>{TEAM.map(([name, role, school]) => <li key={name}><i aria-hidden>{initials(name)}</i><div><h3>{name}</h3><p>{role}</p><p className="lp-small">{school}</p></div></li>)}</ul></section>
 
         <section className="lp-sec lp-problem"><h2><span className="lp-eyebrow">02 · Proje Tanıtımı</span>Sorun atık değil, <br />bilginin kapıda kalması.</h2><dl>{PROBLEMS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
 
-        <section className="lp-sec lp-need" id="ihtiyac"><div className="lp-head"><h2>Projenin çıkış noktası: sahadan derlenen veri</h2><p>Antalya OSB&apos;deki {n(r.companies)} firmanın üretim bilgisini açık kaynaklardan derleyip malzeme malzeme inceledik. Tablo net: atık ve ihtiyaç aynı bölgede, ama aralarında bağ yok. SİMBİYOZ bu tablodan doğdu.</p></div>
+        <section className="lp-sec lp-need" id="ihtiyac"><div className="lp-head"><h2>Projenin çıkış noktası: sahadan derlenen veri</h2><p>Antalya OSB&apos;deki {n(r.companies)} firmanın üretim bilgisini açık kaynaklardan derleyip malzeme malzeme inceledik. Tablo net: atık ve ihtiyaç aynı bölgede, ama aralarında bağ yok. SİMBİO₂ bu tablodan doğdu.</p></div>
           <ol>
             <li><span>{n(r.need.outputFirms)}</span><h3>firmada değerlendirilebilir çıktı</h3><p>Firmaların büyük çoğunluğunda en az bir atık, yan ürün veya ikincil ham madde kaydı bulunuyor. {n(r.need.outputFirmsVerified)} firmada bu bilgi kaynakta doğrudan yer alıyor; diğerleri üretim sürecinden yapılan teknik çıkarımdır.</p></li>
             <li><span>{n(r.need.sharedMaterials)}</span><h3>malzeme hem çıktı hem girdi</h3><p>Bu malzemeler bir firmada çıktı olarak oluşurken bölgedeki başka bir firmada girdi olarak kullanılıyor. Arz ve talep aynı bölgede, birbirinden habersiz duruyor.</p></li>
@@ -80,7 +80,7 @@ export default function Landing() {
             <p>{n(r.flows)} kaydın {n(r.verified)} tanesi kaynakta doğrudan yazıyor. {n(r.inferred)} tanesi üretim türünden çıkarılmış teknik tahmindir. Uygulama bu farkı her kayıtta gösterir.</p></div>
         </div></section>
 
-        <section className="lp-sec lp-need" id="nasil-calisir"><div className="lp-head"><h2>Veriden çözüme: SİMBİYOZ bu tabloya nasıl yanıt veriyor?</h2><p>Araştırmada gördüğümüz her sorunun karşılığını platforma bir işlev olarak koyduk. Tablodaki işlevlerin hepsi bugün çalışan uygulamada var.</p></div>
+        <section className="lp-sec lp-need" id="nasil-calisir"><div className="lp-head"><h2>Veriden çözüme: SİMBİO₂ bu tabloya nasıl yanıt veriyor?</h2><p>Araştırmada gördüğümüz her sorunun karşılığını platforma bir işlev olarak koyduk. Tablodaki işlevlerin hepsi bugün çalışan uygulamada var.</p></div>
           <div className="lp-table"><table><thead><tr><th>Tespit</th><th>Platformdaki yanıt</th></tr></thead><tbody>{SOLVE.map(([a, b]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody></table></div></section>
 
         <section className="lp-sec" id="platform"><div className="lp-head"><h2><span className="lp-eyebrow">03 · Fonksiyonlar</span>Bağı bulan, anlaşmayı yürüten tek platform</h2><p>Eşleşmeden teklife, sevkiyattan etki raporuna kadar bütün süreç tek uygulamada. Ekran görüntülerindeki firmalar ve sayılar örnek veridir.</p></div><Modules />
@@ -88,8 +88,8 @@ export default function Landing() {
 
         <section className="lp-simsec" id="sim"><div className="lp-sec"><div className="lp-head"><h2>SİM&apos;e sorun, harita yanıtlasın</h2><p>Bir soru seçin, yanıtı haritada görün. Bu bir demodur: yanıtlar önceden hazırlanmıştır, yapay zekâ servisine istek gitmez, tesisler ve sayılar kurgudur.</p></div><SimDemo /></div></section>
 
-        <section className="lp-sec" id="rakipler"><div className="lp-head"><h2><span className="lp-eyebrow">04 · Yenilikler</span>Rakip analizi: dünyadan ve Türkiye&apos;den örnekler</h2><p>Endüstriyel simbiyoz dünyada ve Türkiye&apos;de denendi. Örneklerin çoğu uzmana ya da süreli bir projeye bağlı veya yalnızca bir ilan pazaryeri. SİMBİYOZ ise OSB içinde sürekli çalışır ve süreci eşleşmeden teslime kadar yürütür.</p></div>
-          <div className="lp-table lp-rivals"><table><thead><tr><th>Örnek</th><th>Ülke</th><th>Ne yapıyor?</th><th>SİMBİYOZ&apos;un farkı</th></tr></thead><tbody>{RIVALS.map(([a, b, c, d], i) => <tr key={a} data-us={i === RIVALS.length - 1 || undefined}><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
+        <section className="lp-sec" id="rakipler"><div className="lp-head"><h2><span className="lp-eyebrow">04 · Yenilikler</span>Rakip analizi: dünyadan ve Türkiye&apos;den örnekler</h2><p>Endüstriyel simbiyoz dünyada ve Türkiye&apos;de denendi. Örneklerin çoğu uzmana ya da süreli bir projeye bağlı veya yalnızca bir ilan pazaryeri. SİMBİO₂ ise OSB içinde sürekli çalışır ve süreci eşleşmeden teslime kadar yürütür.</p></div>
+          <div className="lp-table lp-rivals"><table><thead><tr><th>Örnek</th><th>Ülke</th><th>Ne yapıyor?</th><th>SİMBİO₂’nin farkı</th></tr></thead><tbody>{RIVALS.map(([a, b, c, d], i) => <tr key={a} data-us={i === RIVALS.length - 1 || undefined}><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
           <p className="lp-small lp-src">Kullanıcı sayısı, pazar payı ve fiyat kıyası için doğrulanmış veri gerekir; pilotta güncellenecek. Kaynaklar: {SOURCES.map(([t, u], i) => <span key={u}>{i ? ', ' : ''}<a href={u} target="_blank" rel="noreferrer">{t}</a></span>)}</p></section>
 
         <section className="lp-sec" id="surdurulebilirlik"><div className="lp-head"><h2><span className="lp-eyebrow">05 · Kazanımlar</span>Etkiyi nasıl ölçüyoruz: önce öngörü, teslimden sonra gerçek sonuç</h2><p>Faydayı iki aşamada hesaplıyoruz: eşleşmede öngörü, teslimden sonra gerçek sonuç. Malzeme alıcıya ulaşmadan tasarruf sayılmaz; bu yüzden raporladığımız her rakam gerçekleşmiş bir işleme dayanır.</p></div>
@@ -98,7 +98,7 @@ export default function Landing() {
 
         <section className="lp-sec" id="cozumler"><div className="lp-head"><h2>Üç taraf, aynı ağ</h2></div><div className="lp-aud">{AUDIENCE.map(([t, d, list]) => <article key={t}><h3>{t}</h3><p>{d}</p><ul>{list.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div></section>
 
-        <section className="lp-sec lp-biz" id="fiyatlandirma"><div className="lp-head"><h2><span className="lp-eyebrow">06 · Fiyatlandırma Analizi</span>Gelir modeli: abonelik</h2></div><div className="lp-biz-text"><p>SİMBİYOZ için abonelik tabanlı bir gelir modeli öngörüyoruz. Paket yapısı ve fiyatlandırma, demo sürecinin ardından platformun canlı kullanımından elde edilecek ilk gerçek verilerle, bölge yönetimleri ve firmalarla birlikte belirlenecektir.</p><p>Bu yaklaşım, fiyatı varsayıma değil, kullanıcıya sağlanan ölçülmüş değere dayandırmamızı sağlar.</p></div></section>
+        <section className="lp-sec lp-biz" id="fiyatlandirma"><div className="lp-head"><h2><span className="lp-eyebrow">06 · Fiyatlandırma Analizi</span>Gelir modeli: abonelik</h2></div><div className="lp-biz-text"><p>SİMBİO₂ için abonelik tabanlı bir gelir modeli öngörüyoruz. Paket yapısı ve fiyatlandırma, demo sürecinin ardından platformun canlı kullanımından elde edilecek ilk gerçek verilerle, bölge yönetimleri ve firmalarla birlikte belirlenecektir.</p><p>Bu yaklaşım, fiyatı varsayıma değil, kullanıcıya sağlanan ölçülmüş değere dayandırmamızı sağlar.</p></div></section>
 
         <section className="lp-sec lp-biz" id="is-modeli"><div className="lp-head"><h2><span className="lp-eyebrow">07 · İş Değerlemesi</span>Maliyet kalemleri</h2><p>Tutarlar pilotun kapsamı netleştiğinde hesaplanacaktır; doğrulanmamış tahminlere yer verilmemiştir.</p></div><dl>{COSTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
 
@@ -106,7 +106,7 @@ export default function Landing() {
 
         <section className="lp-final"><div className="lp-sec"><h2>Birlikte üreten sanayi, daha güçlü bir gelecek.</h2><div className="lp-cta"><Link href="/register" className="lp-btn lp-btn-inv">Platforma Katıl</Link><a href="#sim" className="lp-btn lp-btn-line">Demoyu İncele</a>{contact && <a href={`mailto:${contact}`} className="lp-btn lp-btn-line">İletişime Geç</a>}</div></div></section>
       </main>
-      <footer className="lp-foot"><div className="lp-sec"><div><Brand /><p id="hakkimizda">SİMBİYOZ, sanayi bölgelerinde kaynak paylaşımını kolaylaştırmak için geliştirilen bir yazılım projesidir. İlk çalışma alanı Antalya OSB araştırma verisidir.</p></div>
+      <footer className="lp-foot"><div className="lp-sec"><div><Brand light /><p id="hakkimizda">SİMBİO₂, sanayi bölgelerinde kaynak paylaşımını kolaylaştırmak için geliştirilen bir yazılım projesidir. İlk çalışma alanı Antalya OSB araştırma verisidir.</p></div>
         <nav aria-label="Alt menü">{LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}<Link href="/login">Giriş Yap</Link><Link href="/register">Firma kaydı</Link>{contact && <a href={`mailto:${contact}`}>İletişim</a>}</nav></div></footer>
     </div>
   );

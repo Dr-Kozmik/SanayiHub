@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { actor, Actor, Client, http, ref } from './api';
 import { fixture } from './demo';
 import { apiBase } from './config';
-import { B, S, Orb } from './ui';
+import { B, S, Logo } from './ui';
 import type { Seed } from './assistant';
 const base = apiBase(process.env.EXPO_PUBLIC_API_URL, __DEV__);
 const key = 'sanayihub.session';
@@ -127,8 +127,7 @@ export function Gate({ children }: React.PropsWithChildren) {
             { justifyContent: 'center', flexGrow: 1 },
           ]}
         >
-          <Orb />
-          <Text style={[S.hero, { textAlign: 'center' }]}>SİMBİYOZ</Text>
+          <Logo width={168} />
           <Text style={[S.sub, { textAlign: 'center', marginBottom: 24 }]}>
             Sanayi iş birliği ağı
           </Text>

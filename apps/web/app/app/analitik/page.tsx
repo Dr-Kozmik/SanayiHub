@@ -1,11 +1,17 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import { SectionTitle } from '@/components/detail-ui';
 import { Overview } from '@/components/overview';
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Monthly } from '@/components/monthly';
-import { EnergyDashboard } from '@/components/energy-dashboard';
+import { impactExample } from '@/lib/impact-example';
+import {
+  EnergyDashboard,
+  FacilityConsumption,
+  sortFacilities,
+} from '@/components/energy-dashboard';
 import { useSession } from '@/components/session';
 import {
   Async,
@@ -24,29 +30,39 @@ import { money, num, toMinor } from '@/lib/format';
 import type { Energy, Origin } from '@/lib/types';
 
 export default function Analytics() {
-  return <Suspense><AnalyticsContent /></Suspense>;
+  return (
+    <Suspense>
+      <AnalyticsContent />
+    </Suspense>
+  );
 }
 function AnalyticsContent() {
   const { me, zone } = useSession();
   const router = useRouter();
   const start = useSearchParams().get('sekme');
-  type Tab = 'enerji' | 'etki' | 'aktar' | 'aylik';
+  type Tab = 'enerji' | 'aktar' | 'aylik';
   const canReport =
     !!me.companyId && (me.isCompanyAdmin || me.specialty === 'ENERGY');
-  const items: [Tab, string][] = [['enerji', 'Enerji']];
-  if (me.companyId) items.push(['etki', 'Karbon ve kaynak etkisi']);
+  const showImpact = !!me.companyId || process.env.NODE_ENV === 'development';
+  const items: [Tab, string][] = [
+    ['enerji', showImpact ? 'Enerji, karbon ve kaynak etkisi' : 'Enerji'],
+  ];
   if (canReport)
     items.push(['aylik', 'Aylık göstergeler'], ['aktar', 'Sayaç verisi aktar']);
-  const tab: Tab = items.some(([key]) => key === start) ? start as Tab : 'enerji';
+  const tab: Tab = items.some(([key]) => key === start)
+    ? (start as Tab)
+    : 'enerji';
   const setTab = (value: Tab) => router.replace('/app/analitik?sekme=' + value);
   return (
     <>
       <PageHeader title="Analitik" />
       <Tabs value={tab} onChange={setTab} items={items} />
       {tab === 'enerji' ? (
-        <EnergyView zoneId={zone.id} />
-      ) : tab === 'etki' ? (
-        <Impact />
+        <EnergyView
+          zoneId={zone.id}
+          companyId={me.companyId}
+          showImpact={showImpact}
+        />
       ) : tab === 'aylik' && canReport ? (
         <Monthly
           key={me.companyId}
@@ -59,7 +75,15 @@ function AnalyticsContent() {
     </>
   );
 }
-function EnergyView({ zoneId }: { zoneId: string }) {
+function EnergyView({
+  zoneId,
+  companyId,
+  showImpact,
+}: {
+  zoneId: string;
+  companyId: string | null;
+  showImpact: boolean;
+}) {
   const [days, setDays] = useState(7);
   const energy = useApi<Energy>(
     `/energy/summary?zoneId=${zoneId}&days=${days}`,
@@ -70,7 +94,7 @@ function EnergyView({ zoneId }: { zoneId: string }) {
         <h2 className="text-lg font-bold">Enerji özeti</h2>
         <div
           role="group"
-          aria-label="Dönem"
+          aria-label="Enerji dönemi"
           className="flex rounded-xl border border-line bg-white p-1"
         >
           {[1, 7, 14].map((d) => (
@@ -92,22 +116,43 @@ function EnergyView({ zoneId }: { zoneId: string }) {
             {e.totalKwh === null ? (
               <Panel>
                 <Empty>Bu bölge için görebileceğiniz enerji ölçümü yok.</Empty>
+                <ActivityPreview section="energy" />
               </Panel>
             ) : (
-              <EnergyDashboard key={zoneId + days} e={e} />
-            )}
-            {e.aggregate && (
-              <Panel title="Firmaların özel ölçümleri">
-                <p className="text-sm text-muted">
-                  {e.aggregate.suppressed
-                    ? `Gizlilik için en az ${e.aggregate.minimum} firma veri paylaşmadan toplam gösterilmez.`
-                    : `${e.aggregate.companies} firmanın toplamı ${num(e.aggregate.kwh! / 1000, 2)} MWh.`}
-                </p>
-              </Panel>
+              <EnergyDashboard key={zoneId + days} e={e} summaryOnly />
             )}
           </div>
         )}
       </Async>
+      {showImpact && (
+        <section
+          aria-labelledby="impact-title"
+          className="mt-5 space-y-3 border-t border-line pt-5"
+        >
+          <h2 id="impact-title" className="text-lg font-bold">
+            Karbon ve kaynak etkisi
+          </h2>
+          {companyId ? <Impact key={companyId} /> : <ExampleImpact />}
+        </section>
+      )}
+      {energy.data && (
+        <div className="mt-5 space-y-4">
+          {energy.data.totalKwh !== null && (
+            <FacilityConsumption
+              rows={sortFacilities(energy.data.perCompany)}
+            />
+          )}
+          {energy.data.aggregate && (
+            <Panel title="Firmaların özel ölçümleri">
+              <p className="text-sm text-muted">
+                {energy.data.aggregate.suppressed
+                  ? `Gizlilik için en az ${energy.data.aggregate.minimum} firma veri paylaşmadan toplam gösterilmez.`
+                  : `${energy.data.aggregate.companies} firmanın toplamı ${num(energy.data.aggregate.kwh! / 1000, 2)} MWh.`}
+              </p>
+            </Panel>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -175,52 +220,122 @@ function Scenario({
     </details>
   );
 }
+function ImpactMetrics({
+  d,
+}: {
+  d: Pick<ImpactData, 'deliveredKg' | 'avoidedKgCo2e' | 'withoutFactor'> & {
+    count: number;
+  };
+}) {
+  return (
+    <Overview
+      items={[
+        {
+          title: 'Yeniden kullanım',
+          value: num(d.deliveredKg) + ' kg',
+          icon: 'layers',
+          note: 'Teslim edilen kütle',
+        },
+        {
+          title: 'Önlenen emisyon',
+          value: d.avoidedKgCo2e === null ? '—' : num(d.avoidedKgCo2e, 1),
+          note: d.avoidedKgCo2e === null ? 'Hesaplanamıyor' : 'Tahmini kg CO₂e',
+          icon: 'chart',
+        },
+        {
+          title: 'Katsayısı eksik',
+          value: d.withoutFactor,
+          icon: 'spark',
+          note: 'Hesap dışı işlem',
+        },
+        {
+          title: 'Teslimat',
+          value: d.count,
+          icon: 'truck',
+          note: 'Onaylanan işlem',
+        },
+      ]}
+    />
+  );
+}
+
+function ExampleImpact() {
+  const d = impactExample;
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <OriginBadge origin="DEMO" />
+        <span>
+          Örnek teslimatlar ve katsayılar firma kayıtlarına dahil edilmez.
+        </span>
+      </div>
+      <ImpactMetrics d={{ ...d, count: d.items.length }} />
+      <Panel title={<SectionTitle icon="chart">Malzeme dağılımı</SectionTitle>}>
+        <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          {d.items.map((row) => (
+            <li key={row.title}>
+              <div className="flex flex-wrap justify-between gap-1 text-sm">
+                <b>{row.title}</b>
+                <span>{num(row.kg)} kg</span>
+              </div>
+              <div className="my-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className={
+                    row.factor === null
+                      ? 'h-full bg-slate-400'
+                      : 'h-full rounded-full bg-teal-600'
+                  }
+                  style={{ width: (row.kg * 100) / d.deliveredKg + '%' }}
+                />
+              </div>
+              <div className="flex flex-wrap justify-between gap-1 text-xs text-muted">
+                <span>
+                  Kütle payı %{num((row.kg * 100) / d.deliveredKg, 1)}
+                </span>
+                <span>
+                  {row.avoidedKgCo2e === null
+                    ? 'Katsayı yok'
+                    : num(row.kg) +
+                      ' × ' +
+                      num(row.factor!) +
+                      ' = ' +
+                      num(row.avoidedKgCo2e) +
+                      ' kg CO₂e'}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
 function Impact() {
   const impact = useApi<ImpactData>('/impact');
   return (
     <Async state={impact}>
       {(d) =>
         d.items.length === 0 ? (
-          <Panel>
-            <Empty>
-              Teslim edilmiş işlem yok. Etki yalnız teslimatı onaylanan gerçek
-              miktardan hesaplanır.
-            </Empty>
-          </Panel>
+          process.env.NODE_ENV === 'development' ? (
+            <ExampleImpact />
+          ) : (
+            <Panel>
+              <Empty>Henüz onaylı teslimat yok.</Empty>
+            </Panel>
+          )
         ) : (
           <div className="space-y-4">
-            <Overview
-              items={[
-                {
-                  title: 'Yeniden kullanım',
-                  value: num(d.deliveredKg) + ' kg',
-                  icon: 'layers',
-                  note: 'Teslim edilen kütle',
-                },
-                {
-                  title: 'Önlenen emisyon',
-                  value:
-                    d.avoidedKgCo2e === null ? '—' : num(d.avoidedKgCo2e, 1),
-                  note:
-                    d.avoidedKgCo2e === null
-                      ? 'Hesaplanamıyor'
-                      : 'Tahmini kg CO₂e',
-                  icon: 'chart',
-                },
-                {
-                  title: 'Katsayısı eksik',
-                  value: d.withoutFactor,
-                  icon: 'spark',
-                  note: 'Hesap dışı işlem',
-                },
-                {
-                  title: 'Teslimat',
-                  value: d.items.length,
-                  icon: 'truck',
-                  note: 'Onaylanan işlem',
-                },
-              ]}
-            />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              {d.items.some(
+                (i) => i.agreement.offer.listing.origin === 'DEMO',
+              ) && <OriginBadge origin="DEMO" />}
+              <span>
+                Firmanızın son {d.items.length} onaylı teslimatı · Enerji
+                döneminden bağımsız
+              </span>
+            </div>
+            <ImpactMetrics d={{ ...d, count: d.items.length }} />
             <Panel
               title={<SectionTitle icon="chart">Hesap dökümü</SectionTitle>}
             >

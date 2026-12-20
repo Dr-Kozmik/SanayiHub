@@ -5,7 +5,19 @@ import type { DbService } from '../db.service.js';
 import type { AccountAction, Prisma } from '../generated/prisma/client.js';
 import { hashToken, newToken } from './password.js';
 
-export const demoAllowed = () => process.env.NODE_ENV !== 'production' && process.env.DEMO_LOGIN_ENABLED === 'true';
+export const PUBLIC_DEMO_ZONE = 'sanayihub-demo';
+export const demoAllowed = () => process.env.DEMO_LOGIN_ENABLED === 'true'
+  && (process.env.NODE_ENV !== 'production' || process.env.PUBLIC_DEMO_ENABLED === 'true');
+
+/** Public demo sessions can only control synthetic companies in their own sandbox. */
+export function demoUsersWhere(): Prisma.UserWhereInput {
+  if (process.env.NODE_ENV !== 'production') return { isDemo: true };
+  const scope: Prisma.MembershipWhereInput = { OR: [
+    { company: { origin: 'DEMO', zone: { slug: PUBLIC_DEMO_ZONE } } },
+    { role: 'ZONE_MANAGER', zone: { slug: PUBLIC_DEMO_ZONE } },
+  ] };
+  return { isDemo: true, isPlatformAdmin: false, memberships: { some: scope, every: scope } };
+}
 
 // Atomic window counters shared across API instances. Never persist plaintext addresses or IPs.
 export async function limit(db: DbService, action: string, email: string, ip: string, maximum = 5) {

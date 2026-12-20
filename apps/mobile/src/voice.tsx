@@ -138,7 +138,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
               <TextInput
                 multiline
                 maxLength={500}
-                style={[S.field, { color: ink }]}
+                style={[S.field, { color: 'white', backgroundColor: ink }]}
                 editable={!live}
                 value={text}
                 onChangeText={edit}

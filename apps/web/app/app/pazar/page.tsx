@@ -1,4 +1,5 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
@@ -184,7 +185,7 @@ function Listings({ query, mine }: { query: string; mine: boolean }) {
               <option value="">Tüm kaynaklar ve demo</option>
               <option value="USER">Firma beyanı</option>
               <option value="RESEARCH">Araştırma</option>
-              <option value="DEMO">Demo</option>
+              <option value="DEMO">Simülasyon</option>
             </select>
             <input
               className={inputClass}
@@ -211,6 +212,7 @@ function Listings({ query, mine }: { query: string; mine: boolean }) {
               <Empty>
                 {search ? 'Aramanıza uyan ilan yok.' : 'Bu bölümde ilan yok.'}
               </Empty>
+              {!search && (mine || query === 'saved=true') && <MarketSuggestions />}
             </Panel>
           ) : (
             <>
@@ -326,6 +328,7 @@ function Matches({ companyId }: { companyId: string }) {
           list.length === 0 ? (
             <Panel>
               <Empty>Yayındaki ilanlarınız için eşleşme bulunamadı.</Empty>
+              <ActivityPreview section="matches" />
             </Panel>
           ) : (
             <ul className="space-y-3">
@@ -406,4 +409,18 @@ function Matches({ companyId }: { companyId: string }) {
       </Async>
     </>
   );
+}
+
+function MarketSuggestions() {
+  const { zone } = useSession();
+  const data = useApi<Page<Listing>>(`/listings?zoneId=${zone.id}&kind=SUPPLY&pageSize=3`);
+  return <Async state={data}>{({items}) => items.length ? <>
+    <h2 className="mb-3 font-semibold">Pazardan öne çıkanlar</h2>
+    <div className="grid gap-4 sm:grid-cols-3">
+      {items.map(l => <Link key={l.id} href={'/app/pazar/'+l.id} className="overflow-hidden rounded-xl border border-line hover:shadow-md">
+        <ListingPhoto listing={l} />
+        <div className="flex items-center justify-between gap-2 p-3 text-sm font-bold">{l.title}<OriginBadge origin={l.origin}/></div>
+      </Link>)}
+    </div>
+  </> : null}</Async>;
 }

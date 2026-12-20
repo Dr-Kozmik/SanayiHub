@@ -1,3 +1,4 @@
+import { seedMachines } from './demo-machines.js';
 import type { Actor } from '../auth/actor.js';
 import type { DbService } from '../db.service.js';
 import { DealsService } from '../deals/deals.service.js';
@@ -133,6 +134,7 @@ export async function seedShowcase(
     };
   }
 
+  await seedMachines(db, zoneId);
   const seller = await demoActor('metal');
   const buyer = await demoActor('isleme');
   const listing = await db.listing.findUniqueOrThrow({
@@ -145,6 +147,8 @@ export async function seedShowcase(
     { key: 'pending', quantity: '320' },
     { key: 'planned', quantity: '240' },
     { key: 'delivered', quantity: '410' },
+    { key: 'shared-a', quantity: '110' },
+    { key: 'shared-b', quantity: '120' },
   ]) {
     const offer = await deals.create(
       buyer,
@@ -172,14 +176,14 @@ export async function seedShowcase(
     });
     if (!agreement) continue;
     // Timings are relative so a fresh demo can start on any day.
-    const start = Date.now() + (sample.key === 'planned' ? 72 : -1) * 3_600_000;
+    const start = Date.now() + (sample.key === 'delivered' ? -1 : 72) * 3_600_000;
     let shipment =
       agreement.shipment ??
       (await logistics.create(seller, {
         agreementId: agreement.id,
-        vehicleMode: 'OWN',
-        vehicleLabel: 'Demo kapalı kasa araç',
-        capacityKg: 1500,
+        ...(sample.key.startsWith('shared-')
+          ? { vehicleMode: 'SHARED' as const }
+          : { vehicleMode: 'OWN' as const, vehicleLabel: 'Kapalı kasa araç', capacityKg: 1500 }),
         cargoClass: 'Paletli metal profil',
         forklift: true,
         windowStart: new Date(start).toISOString(),
@@ -270,7 +274,7 @@ export async function seedShowcase(
             values[i]! * (company.id === buyer.companyId ? 0.72 : 1),
           ),
           origin: 'DEMO' as const,
-          source: 'SİMBİYOZ sentetik veri seti',
+          source: 'SİMBİO₂ sentetik veri seti',
           method: 'Örnek aylık tesis toplamı',
         })),
       ),

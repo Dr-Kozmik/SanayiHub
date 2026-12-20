@@ -1,6 +1,10 @@
 <div align="center">
 
-# SİMBİYOZ · SanayiHub
+# SİMBİO₂ · SanayiHub
+
+**Canlı web:** [sanayi.koraycalap.com](https://sanayi.koraycalap.com)<br>
+**Şifresiz deneme:** [Üç test hesabıyla giriş yap](https://sanayi.koraycalap.com/login)<br>
+**Android APK:** Yakında. APK yayımlandığında indirme bağlantısı burada paylaşılacak.
 
 ### Sanayi bölgeleri için akıllı endüstriyel iş birliği platformu
 
@@ -16,13 +20,13 @@
 
 ## Proje vizyonu
 
-SİMBİYOZ, aynı sanayi bölgesinde faaliyet gösteren işletmeleri tek bir dijital ağda buluşturan, kaynakların ve üretim kapasitesinin daha verimli kullanılmasını amaçlayan B2B platformudur.
+SİMBİO₂, aynı sanayi bölgesinde faaliyet gösteren işletmeleri tek bir dijital ağda buluşturan, kaynakların ve üretim kapasitesinin daha verimli kullanılmasını amaçlayan B2B platformudur.
 
 Geleneksel bir ilan platformundan farklı olarak şirketlerin faaliyet alanlarını, üretim süreçlerini, ihtiyaçlarını ve kullanılmayan kaynaklarını analiz ederek henüz fark etmedikleri iş birliği fırsatlarını keşfetmelerini sağlar.
 
 Hedef yalnızca geri dönüşüm değil; kullanılabilir malzemelerin yeniden kullanımı, endüstriyel simbiyoz, ortak üretim kapasitesi, lojistik koordinasyonu, enerji verimliliği ve ölçülebilir ekonomik/çevresel faydadır.
 
-| Sorun | SİMBİYOZ yaklaşımı |
+| Sorun | SİMBİO₂ yaklaşımı |
 | --- | --- |
 | Komşu firmalar birbirlerinin kaynaklarını ve ihtiyaçlarını bilmiyor. | Doğrulanmış firma profilleri ve etkileşimli endüstriyel ağ. |
 | Kullanılabilir stok ve üretim artıkları değerlendirilemiyor. | Satış, takas, bedelsiz devir ve talep pazaryeri. |
@@ -388,6 +392,6 @@ V1.1 yerel doğrulama sonuçları HANDOFF dosyasındadır. Bu sürüm VPS üzeri
 
 <div align="center">
 
-**SİMBİYOZ — kaynağın, ihtiyacın ve iş birliğinin aynı endüstriyel ağda buluşması.**
+**SİMBİO₂ — kaynağın, ihtiyacın ve iş birliğinin aynı endüstriyel ağda buluşması.**
 
 </div>

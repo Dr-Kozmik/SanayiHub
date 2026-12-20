@@ -18,6 +18,11 @@ export class AuthGuard implements CanActivate {
     const actor = await this.auth.resolve(readToken(request));
     if (!actor) throw new UnauthorizedException('Oturum açmanız gerekiyor');
     const resource = request.path.split('/')[3]?.toLowerCase();
+    if (actor.publicDemo && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+      if (!['listings','matches','offers','threads','notifications','capacity','shipments','energy','assistant','companies','flows','admin'].includes(resource ?? ''))
+        throw new ForbiddenException('Ortak test hesabının güvenlik ve ekip ayarları değiştirilemez.');
+      await this.auth.limitDemoWrites(actor.userId, request.ip ?? '');
+    }
     if (!actor.isCompanyAdmin && actor.specialty) {
       if ((resource==='shipments' && actor.specialty!=='LOGISTICS') ||
           (resource==='energy' && actor.specialty!=='ENERGY') ||

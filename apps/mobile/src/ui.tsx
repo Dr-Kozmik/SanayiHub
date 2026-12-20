@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   View,
   Text,
   StyleSheet,
@@ -24,14 +25,12 @@ export const primary = '#0F766E',
   ice = '#D9F0E5',
   canvas = '#F3F6F2',
   line = '#DCE5DD';
-// Existing screens share the same primary token.
 export const blue = primary;
 export const S = StyleSheet.create({
   fill: { flex: 1, backgroundColor: canvas },
   page: {
     padding: 18,
-    paddingBottom: 26,
-    gap: 16,
+    gap: 14,
     maxWidth: 650,
     width: '100%',
     alignSelf: 'center',
@@ -50,9 +49,8 @@ export const S = StyleSheet.create({
   },
   field: {
     borderWidth: 1,
-    backgroundColor: 'white',
     borderColor: line,
-    borderRadius: 14,
+    borderRadius: 22,
     paddingHorizontal: 15,
     minHeight: 48,
     color: ink,
@@ -162,6 +160,18 @@ export function Orb() {
     </Svg>
   );
 }
+export function Logo({ width = 104 }: { width?: number }) {
+  return (
+    <Image
+      accessibilityLabel="SİMBİO₂"
+      accessible
+      source={require('../assets/simbio2.png')}
+      resizeMode="contain"
+      style={{ width, maxWidth: '100%', aspectRatio: 1282 / 380, alignSelf: 'center' }}
+    />
+  );
+}
+
 export function Page({
   title,
   children,
@@ -183,13 +193,15 @@ export function Page({
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={[S.row, { paddingHorizontal: 12, backgroundColor: 'white', minHeight: 58, borderBottomWidth: 1, borderColor: line }]}>
+        <View style={[S.row, { paddingHorizontal: 12 }]}>
           {title ? (
             <B compact icon="chevron-back" label="Geri" on={back} />
           ) : (
-            <I name="git-network" color={blue} size={27} />
+            <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', minHeight: 48, justifyContent: 'center' }}>
+              <View style={{ maxWidth: '100%' }}><Logo /></View>
+            </View>
           )}
-          <Text style={[S.h, { flex: 1 }]}>{title || 'SİMBİYOZ'}</Text>
+          {!!title && <Text style={[S.h, { flex: 1 }]}>{title}</Text>}
           {demo && <Text style={{ color: blue, fontWeight: '600' }}>Demo</Text>}
           <B
             compact
@@ -213,19 +225,19 @@ export function Page({
           <View
             style={[
               S.row,
-              { borderTopWidth: 1, borderColor: line, backgroundColor: 'white', paddingTop: 8, gap: 0 },
+              { borderTopWidth: 1, borderColor: ice, paddingTop: 6, gap: 0 },
             ]}
           >
             {(
               [
                 ['', 'Ana Sayfa', 'home'],
-                ['directory', 'Firmalar', 'business-outline'],
-                ['chat', 'SİM', 'sparkles'],
+                ['network', 'Keşfet', 'search'],
+                ['voice', 'Ses', 'mic'],
                 ['offers', 'Mesajlar', 'chatbox-ellipses-outline'],
-                ['more', 'Menü', 'grid-outline'],
+                ['profile', 'Profil', 'person-outline'],
               ] as const
             ).map(([path, label, icon]) =>
-              path === 'chat' ? (
+              path === 'voice' ? (
                 <B
                   key={path}
                   compact

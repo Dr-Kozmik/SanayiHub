@@ -37,3 +37,6 @@ SDK 58 mobil kodu codex/research-relations dalına alındı. Önceki mobil giri�
 ## 2026-12-20 • Expo Go 58 phone update
 Expo ~58.1.4, RN 0.88.2, React 19.3, TypeScript 6. Use Node 22.13+ on 22.x via apps/mobile/.nvmrc. From apps/mobile run nvm use then npx expo start --lan --clear on trusted Wi-Fi. No server started for this update. Physical device not tested. Local demo works without backend configuration by design. Native voice still needs a native build.
 Verified frozen pnpm install, typecheck, lint and 7 tests. Current desktop npm install also passed Expo Doctor 20/20, expo install --check and Android/iOS export. Önceki native auth engeli SİM V1 endpoint’iyle giderildi; fiziksel cihaz testi bekliyor.
+
+## 2026-12-20 · Mobil marka boyutu
+SİMBİO₂ logosu üst çubukta 132→104, girişte 222→168 px küçültüldü; dar ekranlarda başlık alanı küçülebilir. Mobil lint ve typecheck geçti. Fiziksel cihaz görünümü bu değişiklik için doğrulanmadı.

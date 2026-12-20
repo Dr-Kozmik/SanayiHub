@@ -60,3 +60,11 @@ Yalnız yedek ve geri yükleme provası sonrasında, SQL farkları incelenince `
 ### Geri dönüş
 
 SHA, imaj kimlikleri, ortam sürümü, migration listesi, yedek ve prova sonucunu secretsız kaydedin. Eski release ve imajları koruyun. Şema geriye uyumluysa önceki release dizininde önceki ortam dosyasıyla aynı proje ve volume'u doğrulayıp `stack up -d --no-build --wait api web` kullanın. Sağlığı ve proxy akışını yeniden sınayın. Şema uyumsuzsa yazmaları durdurun, yeni kayıtları koruyun ve ileri düzeltmeyi inceleyin. Geri yükleme veri kaybı doğurabilecekse açık yetki alın. Ayrı DB'ye restore ve fark incelemesinden önce trafik aktarmayın. Migration reset, otomatik geri alma ve volume silme uygulanmaz.
+
+## Açık değerlendirme ortamı: üç tek tık hesap
+
+Yalnız açık yayın onayıyla `DEMO_LOGIN_ENABLED=true` ve `PUBLIC_DEMO_ENABLED=true` birlikte açılır. Varsayılanlar kapalıdır. Bu modda `pnpm --filter @sanayihub/api seed:demo --showcase --catalog` yalnız `sanayihub-demo` adlı ayrı test bölgesini oluşturur; tüm örnek şirket ve işlemler `DEMO` kökenlidir. Üç hesap firma yetkilisi, alıcı ve test bölgesi yöneticisidir; platform yöneticisi açık girişe dahil değildir. Gerçek şirket üyeliği bulunan demo hesapları da açık girişte reddedilir.
+
+`/login` sayfasında üç ortak hesap butonu parola istemeden Secure/HttpOnly oturum açar. Bu hesapların şirket görünürlüğü test bölgesindeki DEMO kayıtlarıyla sınırlıdır. Gerçek bölge yönetimi ve şirketleri, ortak hesapların güvenlik/ekip ayarları ve gerçek ilanlara teklif gönderimi kapalıdır. Test alanındaki ticari işlemler çalışır; yazma ve giriş istekleri sınırlanır. `PUBLIC_DEMO_ENABLED=false` mevcut açık test oturumlarını da geçersiz kılar. Üretim e-posta doğrulama ve özel belge saklama kapıları bu ayarla aşılmaz.
+
+Server 2'de aktif işletim Coolify projesi `SanayiHub`, servis `klhtrzfytb1zxe0veklx3v5i` üzerinden yapılır. `/opt/sanayihub/dc` aktif Compose'a yönlenir; eski manuel Compose'u tekrar başlatmayın. PostgreSQL aynı external volume'ü kullanır. Anahtarlar yalnız server/Coolify secrets içinde kalır. Build en fazla 1400 MiB RAM ve 1.5 CPU ile tek tek yapılır. Mevcut 4 GiB swap kalıcıdır; düşük disk boşluğunda swap büyütülmez. Uygulama limitleri API 384 MiB, web ve PostgreSQL ayrı ayrı 512 MiB olarak korunur.

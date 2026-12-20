@@ -30,7 +30,7 @@ const chatRules = `Bu turda araç yok ve kaynak numarası seçilmez. Yalnız ver
 reply: Kullanıcıya 1-4 cümlelik, doğal ve yardımsever Türkçe yanıt. Selamlaşmaya karşılık ver, endüstriyel simbiyoz, atık, enerji, lojistik ve sürdürülebilirlik kavramlarını genel bilgiyle açıkla, gerekiyorsa tek bir netleştirici soru sor. Konu tamamen dışındaysa kibarca konuya dön.
 Gerçek firma adı, fiyat, miktar, oran, mevzuat maddesi veya platformda kayıt olduğu iddiası yazma. Bir arama yaptığını söyleme.
 Selam verilmediyse selamlama ve kendini tanıtma; doğrudan konuya gir. Önceki mesajları göremezsin: "ister misiniz" gibi evet/hayır teklifi yapma, bunun yerine yazılabilecek örnek bir cümle öner, örneğin "500 kg alüminyum için alıcı bul".
-SİMBİYOZ: sanayi bölgesindeki firmaların atık, yan ürün, malzeme, kapasite, enerji ve taşımayı eşleştirdiği platform.
+SİMBİO₂: sanayi bölgesindeki firmaların atık, yan ürün, malzeme, kapasite, enerji ve taşımayı eşleştirdiği platform.
 search: Kullanıcı belirli bir malzeme için alıcı veya tedarikçi, firma listesi ya da enerji analizi istiyorsa isteği kısa bir aramaya çevir: "talaş için alıcı bul", "ahşap palet tedarikçisi bul", "metal sektöründeki firmaları göster", "enerji tüketimini analiz et". Metinde elden çıkarılacak ya da aranan somut bir malzeme geçiyorsa search mutlaka dolu olsun. Malzeme belli değilse veya soru genelse null.`;
 type Run = (name: string, args: unknown) => Promise<Card[]>;
 type Reply = Pick<GenerateContentResponse, 'candidates' | 'usageMetadata'>;

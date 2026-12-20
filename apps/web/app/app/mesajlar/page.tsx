@@ -1,4 +1,5 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import { SectionTitle } from '@/components/detail-ui';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -143,11 +144,14 @@ function Threads() {
               )}
             </>
           ) : (
+            <>
             <Empty>
               {q.search
                 ? 'Eşleşen görüşme yok.'
                 : 'Teklifleriniz burada listelenecek.'}
             </Empty>
+            {!q.search && <ActivityPreview section="messages" />}
+            </>
           )
         }
       </Async>
@@ -238,7 +242,7 @@ export default function Messages() {
                   </Button>
                 )}
                 {d.items.length === 0 ? (
-                  <Empty>Bildirim yok.</Empty>
+                  <><Empty>Bildirim yok.</Empty><ActivityPreview section="notifications" /></>
                 ) : (
                   <ul className="divide-y divide-line">
                     {d.items.map((n) => (

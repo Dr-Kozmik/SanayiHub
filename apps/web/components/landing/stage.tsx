@@ -55,16 +55,16 @@ export function Story({ hero, chart, end }: { hero: ReactNode; chart: ReactNode;
   }, [pair]);
   const labels = scene === 2 ? (pair === 'pomace' ? (['juice', 'feed'] as CastKey[]) : (['alu', 'foundry'] as CastKey[])) : LABELS[scene] ?? NONE;
   return (
-    <section className="lp-story" ref={track} aria-label="SİMBİYOZ'un hikâyesi">
+    <section className="lp-story" ref={track} aria-label="SİMBİO₂’nin hikâyesi">
       <div className="lp-sticky"><Viewport slot="story" labels={labels} poster={`/landing/poster-${scene}.webp`}>
         <p className="lp-note">Örnek senaryo, kurgusal tesisler. Bina tabanları ve yollar: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap katkıcıları</a></p>
       </Viewport></div>
       <div className="lp-steps">
         <div data-step className="lp-hero" id="basla">{hero}</div>
         <div data-step className="lp-step" id="hikaye"><div className="lp-sheet"><h2>Yan yana üretiyorlar, birbirlerini görmüyorlar.</h2><p>Bir tesisin attığı kırpık, birkaç sokak ötede ham madde olarak satın alınıyor. Tezgâhlar boş bekliyor, kamyonlar yarım yükle dönüyor. Kayıp, bilgi paylaşılmadığı için oluşuyor.</p><p className="lp-key"><i style={{ background: '#e8b15c' }} />Değerlendirilmeyen kaynağı olan örnek tesis</p></div></div>
-        <div data-step className="lp-step"><div className="lp-sheet"><h2>SİMBİYOZ aradaki bağı bulur.</h2>
+        <div data-step className="lp-step"><div className="lp-sheet"><h2>SİMBİO₂ aradaki bağı bulur.</h2>
           <div className="lp-pair" role="group" aria-label="Örnek eşleşme"><button type="button" aria-pressed={pair === 'pomace'} onClick={() => setPair('pomace')}>Meyve posası</button><button type="button" aria-pressed={pair === 'alu'} onClick={() => setPair('alu')}>Alüminyum kırpık</button></div>
-          {pair === 'pomace' ? <p>Meyve suyu tesisinin posası, kurutulup analiz edilirse yem üreticisinin girdisi olabilir. SİMBİYOZ önce gereken ön işlemi ve izni, sonra alıcıyı gösterir.</p> : <p>Doğrama atölyesinin alüminyum kırpığı, alaşımına göre ayrılıp temizlenirse dökümhanede yeniden ergitilebilir. Alaşım bilinmiyorsa eşleşme kesin sayılmaz.</p>}
+          {pair === 'pomace' ? <p>Meyve suyu tesisinin posası, kurutulup analiz edilirse yem üreticisinin girdisi olabilir. SİMBİO₂ önce gereken ön işlemi ve izni, sonra alıcıyı gösterir.</p> : <p>Doğrama atölyesinin alüminyum kırpığı, alaşımına göre ayrılıp temizlenirse dökümhanede yeniden ergitilebilir. Alaşım bilinmiyorsa eşleşme kesin sayılmaz.</p>}
           <p className="lp-key"><i style={{ background: '#0c6b48' }} />Veren<i style={{ background: '#12a06a' }} />Alabilecek tesis</p></div></div>
         <div data-step className="lp-step"><div className="lp-sheet"><h2>Malzeme yola çıkar, yükler birleşir.</h2><p>Aynı alıcıya giden iki yük tek araçta birleşir: iki yükleme, bir teslim. Kamyon, gerçek yol ağı üzerinde hesaplanmış rotayı izliyor.</p><p className="lp-key"><i style={{ background: '#12a06a' }} />Ortak rota</p></div></div>
         <div data-step className="lp-step"><div className="lp-sheet lp-sheet-w"><h2>Enerjinin nereye gittiği görünür olur.</h2><p>Renk koyulaştıkça örnek tüketim artar. Aşağıdaki tesiste gece üretim yok ama yük düşmüyor; tasarruf için bakılacak ilk yer orası. Güneş panelli çatılar da aynı haritada.</p>{chart}</div></div>
