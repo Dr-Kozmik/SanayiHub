@@ -2,9 +2,17 @@
 import './env.js';
 import { hashPassword, newToken } from '../auth/password.js';
 import { DbService } from '../db.service.js';
+import { seedShowcase, showcaseListings } from './demo-showcase.js';
 import { MatchingService } from '../matching/matching.service.js';
 import { CAPACITIES, CARRIERS, center, COMPANIES, DEMO_ZONE, demoReadings, footprint, LISTINGS, MATERIALS, RULES, USERS } from './demo-data.js';
 
+const showcase = process.argv.includes('--showcase');
+if (showcase) {
+  const dbHost = new URL(process.env.DATABASE_URL ?? '').hostname;
+  if (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost)) {
+    throw Error('Genişletilmiş örnek veriler yalnız yerel geliştirme veritabanında oluşturulabilir');
+  }
+}
 const db = new DbService();
 const origin = 'DEMO' as const;
 try {
@@ -25,7 +33,11 @@ try {
       data: demoReadings(c).map((r) => ({ ...r, companyId: row.id, minutes: 60, origin, sourceNote: 'Sentetik demo serisi' })), skipDuplicates: true,
     });
   }
-  for (const m of MATERIALS) {
+  const materials = showcase ? [...MATERIALS,
+    { key:'al-profil', name:'Alüminyum profil (demo)', category:'Metal', factor:'4.0000' },
+    { key:'pe-granul', name:'PE granül (demo)', category:'Plastik', factor:null },
+  ] : MATERIALS;
+  for (const m of materials) {
     const externalId = `demo-${m.key}`;
     const row = await db.material.upsert({ where: { externalId }, create: { externalId, name: m.name, category: m.category, origin }, update: {} });
     material.set(m.key, row.id);
@@ -39,12 +51,13 @@ try {
     await db.compatibilityRule.upsert({ where: { fromMaterialId_toMaterialId: key }, create: { ...key, note: r.note, origin }, update: {} });
   }
   const listings: string[] = [];
-  for (const l of LISTINGS) {
+  const fixtureListings = showcase ? [...LISTINGS, ...showcaseListings] : LISTINGS;
+  for (const l of fixtureListings) {
     const externalId = `demo-${l.key}`;
     const row = await db.listing.upsert({
       where: { externalId }, update: {},
       create: {
-        externalId, companyId: company.get(l.company)!, materialId: material.get(l.material)!, kind: l.kind, title: l.title, grade: l.grade ?? null,
+        externalId, companyId: company.get(l.company)!, resourceType: l.resourceType, materialId: material.get(l.material)!, kind: l.kind, title: l.title, grade: l.grade ?? null,
         acceptedGrades: l.accepted ?? [], quantity: l.quantity, unit: l.unit, unitPriceMinor: l.price ?? null, legalClass: l.legal ?? 'UNKNOWN',
         availableFrom: l.noDates ? null : new Date('2026-12-01'), availableUntil: l.noDates ? null : new Date('2027-06-30'), status: 'ACTIVE', origin,
         description: 'Sentetik demo ilanı.',
@@ -79,5 +92,6 @@ try {
   }
   const matching = new MatchingService(db);
   for (const id of listings) await matching.recompute(id);
-  console.log(`Demo hazır: ${COMPANIES.length} firma, ${LISTINGS.length} ilan, ${await db.match.count()} eşleşme kaydı, ${await db.energyReading.count({ where: { origin } })} enerji ölçümü`);
+  if (showcase) await seedShowcase(db, matching, zone.id, company);
+  console.log(`Demo hazır: ${COMPANIES.length} firma, ${fixtureListings.length} ilan, ${await db.match.count()} eşleşme kaydı, ${await db.energyReading.count({ where: { origin } })} enerji ölçümü`);
 } finally { await db.$disconnect(); }

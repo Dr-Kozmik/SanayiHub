@@ -137,8 +137,8 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
           const id = hit(e.point); if (!id) { tip.remove(); shown = undefined; m.getCanvas().style.cursor = ''; return; }
           tip.setLngLat(e.lngLat); if (id === shown) return; shown = id;
           const place = live.current.owners.get(id); m.getCanvas().style.cursor = place ? 'pointer' : '';
-          const el = document.createElement('div'); el.className = 'font-sans text-sm text-ink'; const name = document.createElement('p'); name.className = 'font-bold'; name.textContent = place?.company.name ?? (id.startsWith('temsili') ? 'Temsili bina' : 'Firması henüz eşleştirilmedi'); el.append(name);
-          if (place) { const note = document.createElement('p'); note.textContent = place.schematic ? 'Temsili konum, doğrulanmadı' : LOCATION_LABEL[place.company.location]; el.append(note); }
+          const el = document.createElement('div'); el.className = 'font-sans text-sm text-ink'; const name = document.createElement('p'); name.className = 'font-bold'; name.textContent = place?.company.name ?? (id.startsWith('temsili') ? 'Şematik bina' : 'Firması henüz eşleştirilmedi'); el.append(name);
+          if (place) { const note = document.createElement('p'); note.textContent = place.schematic ? 'Bina konumu doğrulanmadı' : LOCATION_LABEL[place.company.location]; el.append(note); }
           tip.setDOMContent(el).addTo(m);
         });
       });
@@ -199,7 +199,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       if (stop) return;
       const label = (p: Place, role: Role | undefined) => {
         const el = document.createElement('button'); el.type = 'button'; const on = p.company.id === selected;
-        el.className = `map-label ${on ? 'map-label-on' : ''}`; el.title = `${p.company.name}${p.schematic ? ' (temsili konum)' : ''}`;
+        el.className = `map-label ${on ? 'map-label-on' : ''}`; el.title = `${p.company.name}${p.schematic ? ' (şematik nokta)' : ''}`;
         const text = document.createElement('span'); text.textContent = p.company.name.length > 24 ? `${p.company.name.slice(0, 22).trimEnd()}…` : p.company.name; el.append(text);
         if (role) text.style.setProperty('--dot', ROLE_COLOR[role]); if (role) text.dataset.role = role;
         el.addEventListener('click', (e) => { e.stopPropagation(); live.current.onSelect(p.company.id); });
@@ -254,17 +254,16 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
     <div data-map-ready={scene !== null} data-map-mode={mode} data-placed={places.size} className="relative h-full overflow-hidden bg-[#bdd49b]">
       <div ref={box} data-map-box className="!absolute inset-0" />
       {!scene && <p role="status" className="absolute inset-0 grid place-items-center bg-[#e3ebe6] text-sm font-semibold text-ink">Bölge hazırlanıyor</p>}
-      <div data-map-overlay className="absolute bottom-4 right-3 flex flex-col items-end gap-2 xl:right-[380px]">
+      <div data-map-overlay className="absolute bottom-4 left-3 flex flex-col items-start gap-2 xl:left-4">
         <div role="group" aria-label="Görünüm" className="flex overflow-hidden rounded-xl bg-white text-sm font-bold shadow-md">{[true, false].map((v) => <button key={String(v)} type="button" aria-pressed={is3d === v} onClick={() => tilt(v)} className={`min-h-10 px-3.5 ${is3d === v ? 'bg-ink text-white' : 'hover:bg-canvas'}`}>{v ? '3D' : '2D'}</button>)}</div>
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
           <Control icon="plus" label="Yakınlaştır" onClick={() => map.current?.zoomIn()} /><Control icon="minus" label="Uzaklaştır" onClick={() => map.current?.zoomOut()} />
           <Control icon="pin" label="Bölgeye dön" onClick={whole} /><Control icon="compass" label="Görünümü sıfırla" onClick={() => focus.current('home')} /><Control icon="expand" label="Tam ekran" onClick={fullscreen} />
         </div>
       </div>
-      <div className="pointer-events-none absolute bottom-4 left-3 right-20 flex flex-col items-start gap-2 xl:left-4 xl:right-[460px]">
-        {mode === 'schematic' && <p data-map-overlay role="note" className="rounded-xl bg-amber-300 px-3.5 py-2 text-sm font-bold text-amber-950 shadow-md">Temsili yerleşim: firma konumları doğrulanmamıştır. Boş parsellerde örnek binalar gösterilir.{overflow > 0 && `. ${overflow} firma yalnız listede`}</p>}
+      <div className="pointer-events-none absolute bottom-4 left-[118px] right-3 flex flex-col items-start gap-2 xl:left-[128px] xl:right-[380px]">
         {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#1476ef]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
-        <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Yerleşim © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. Bina yüksekliği, çatı, peyzaj ve araçlar temsilidir.</p>
+        <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Harita © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. <span title="Bina yüksekliği ve sahne ayrıntıları görselleştirme amaçlıdır.">3D görselleştirme</span>{overflow > 0 && ` · ${overflow} firma listede`}</p>
       </div>
       {children}
     </div>

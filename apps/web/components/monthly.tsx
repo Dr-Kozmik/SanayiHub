@@ -1,4 +1,5 @@
 'use client';
+import { SectionTitle } from '@/components/detail-ui';
 import { useState, type FormEvent } from 'react';
 import { api, message, useApi } from '@/lib/api';
 import { num } from '@/lib/format';
@@ -73,12 +74,18 @@ function download(groups: Group[]) {
 }
 function Overview({ g }: { g: Group }) {
   const [metric, setMetric] = useState(g.items[0]!.kind);
-  const rows = g.items.filter((r) => r.kind === metric);
-  const max = Math.max(...rows.map((r) => Number(r.value)));
+  const rows = g.items
+    .filter((r) => r.kind === metric)
+    .sort((a, b) => a.period.localeCompare(b.period));
+  const latest = rows.at(-1);
+  const max = Math.max(...rows.slice(-6).map((r) => Number(r.value)));
   const delta = g.deviationPct;
   return (
-    <Panel title={origins[g.origin]} action={<Badge>Firma geneli</Badge>}>
-      <div className="grid gap-5 md:grid-cols-2">
+    <Panel
+      title={<SectionTitle icon="chart">{origins[g.origin]}</SectionTitle>}
+      action={<Badge>Firma geneli</Badge>}
+    >
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div>
           <select
             aria-label="Grafik göstergesi"
@@ -92,21 +99,54 @@ function Overview({ g }: { g: Group }) {
               </option>
             ))}
           </select>
-          <ul className="mt-3 max-h-72 space-y-2 overflow-auto text-sm">
+          {latest && (
+            <div className="mt-4 rounded-2xl bg-slate-50 p-4">
+              <p className="text-xs text-muted">
+                {latest.period} · {metrics[metric][0]}
+              </p>
+              <p className="mt-1 text-2xl font-extrabold tabular-nums">
+                {num(latest.value, 6)}{' '}
+                <span className="text-sm font-medium text-muted">
+                  {latest.unit}
+                </span>
+              </p>
+              <div className="mt-5 flex h-40 items-stretch gap-1 border-b border-slate-200">
+                {rows.slice(-6).map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                    title={r.period + ' · ' + num(r.value, 6) + ' ' + r.unit}
+                  >
+                    <span className="hidden text-xs font-bold tabular-nums sm:block">
+                      {num(r.value, 2)}
+                    </span>
+                    <span
+                      className={`w-3/5 max-w-12 rounded-t-md ${r === latest ? 'bg-primary' : 'bg-blue-300'}`}
+                      style={{
+                        height: (max ? (Number(r.value) / max) * 80 : 0) + '%',
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 flex gap-1 text-center text-xs text-muted">
+                {rows.slice(-6).map((r) => (
+                  <span key={r.id} className="flex-1">
+                    {new Date(r.period + '-01T12:00:00Z').toLocaleDateString(
+                      'tr-TR',
+                      { month: 'short' },
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <ul className="mt-3 max-h-52 divide-y divide-line overflow-auto text-sm">
             {rows.map((r) => (
               <li key={r.id}>
                 <details>
-                  <summary className="cursor-pointer">
+                  <summary className="cursor-pointer py-2 tabular-nums">
                     <b>{r.period}</b> · {num(r.value, 6)} {r.unit}
-                    <span className="mt-1 block h-2 rounded bg-canvas">
-                      <span
-                        className="block h-full rounded bg-primary"
-                        style={{
-                          width:
-                            (max ? (Number(r.value) / max) * 100 : 0) + '%',
-                        }}
-                      />
-                    </span>
                   </summary>
                   <p className="break-words py-2 text-muted">
                     {r.method} · {r.source} · {r.createdAt.slice(0, 10)}
@@ -120,8 +160,10 @@ function Overview({ g }: { g: Group }) {
             ))}
           </ul>
         </div>
-        <div className="space-y-2 text-sm">
-          <h3 className="font-bold">Elektrik tüketimi</h3>
+        <div className="space-y-4 self-start rounded-2xl border border-blue-100 bg-blue-50/50 p-5 text-sm leading-relaxed">
+          <h3>
+            <SectionTitle icon="bolt">Elektrik tüketimi</SectionTitle>
+          </h3>
           {g.forecastKwh === null ? (
             <p>
               Aynı yöntemle üç ardışık ay girildiğinde sonraki ayın tahmini
@@ -129,9 +171,14 @@ function Overview({ g }: { g: Group }) {
             </p>
           ) : (
             <p>
-              {g.forecastAfter} sonrasındaki ay için{' '}
-              <strong>{num(g.forecastKwh)} kWh</strong> tahmin ediliyor. Son üç
-              ayın ortalaması üretim veya hava koşullarına göre düzeltilmedi.
+              <span className="block text-xs text-muted">
+                {g.forecastAfter} sonrası için aylık tahmin
+              </span>
+              <strong className="mb-3 block text-2xl text-primary">
+                {num(g.forecastKwh)} kWh
+              </strong>
+              Son üç ayın ortalaması üretim veya hava koşullarına göre
+              düzeltilmedi.
             </p>
           )}
           {delta !== null && (
@@ -168,7 +215,7 @@ function Overview({ g }: { g: Group }) {
           Elektrik ve Scope 1 + 2 toplamı aynı kaynak türündeki üretim kütlesine
           bölünür. Eksik girdi veya sıfır üretim varsa sonuç boş kalır.
         </p>
-        <table className="w-full text-left">
+        <table className="w-full text-left tabular-nums [&_td]:py-2 [&_tr]:border-b [&_tr]:border-line">
           <thead>
             <tr>
               <th>Ay</th>
@@ -229,7 +276,9 @@ export function Monthly({ admin, demo }: { admin: boolean; demo: boolean }) {
   return (
     <div className="space-y-4">
       <Panel
-        title="Aylık sürdürülebilirlik"
+        title={
+          <SectionTitle icon="chart">Aylık sürdürülebilirlik</SectionTitle>
+        }
         action={
           report.data?.length ? (
             <Button variant="secondary" onClick={() => download(report.data!)}>
@@ -243,7 +292,7 @@ export function Monthly({ admin, demo }: { admin: boolean; demo: boolean }) {
           tutulur. Her gösterge ve kaynak türü ayda bir kez kaydedilebilir.
           Firma girişleri bağımsız olarak doğrulanmadı.
         </p>
-        <details className="mt-4">
+        <details className="mt-4 rounded-xl bg-slate-50 p-4">
           <summary className="cursor-pointer font-semibold text-primary">
             Aylık kayıt ekle
           </summary>
