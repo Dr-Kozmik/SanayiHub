@@ -1,0 +1,50 @@
+'use client';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
+import { Score } from '@/components/candidates';
+import { useSession } from '@/components/session';
+import { Async, Badge, Button, ButtonLink, Checks, Empty, ErrorBox, inputClass, MatchBadge, OriginBadge, PageHeader, Panel, Tabs } from '@/components/ui';
+import { api, message, useApi } from '@/lib/api';
+import { distance, money, num } from '@/lib/format';
+import type { Listing, Match, Page } from '@/lib/types';
+
+type Tab = 'SUPPLY' | 'NEED' | 'eslesme' | 'benim';
+export default function Market() { return <Suspense><Content /></Suspense>; }
+function Content() {
+  const { me, zone } = useSession();
+  const start = useSearchParams().get('sekme');
+  const [tab, setTab] = useState<Tab>(start === 'eslesme' ? 'eslesme' : 'SUPPLY');
+  return <>
+    <PageHeader title="Kaynak Pazarı">{me.companyId && <ButtonLink href="/app/pazar/yeni">İlan ekle</ButtonLink>}</PageHeader>
+    <Tabs value={tab} onChange={setTab} items={[['SUPPLY', 'Sunulan kaynaklar'], ['NEED', 'Talepler'], ...(me.companyId ? [['eslesme', 'Eşleşmelerim'], ['benim', 'İlanlarım']] as [Tab, string][] : [])]} />
+    {tab === 'eslesme' ? <Matches companyId={me.companyId!} /> : <Listings key={tab + zone.id} query={tab === 'benim' ? 'mine=true' : `kind=${tab}&zoneId=${zone.id}`} mine={tab === 'benim'} />}
+  </>;
+}
+const STATUS = { DRAFT: 'Taslak', ACTIVE: 'Yayında', CLOSED: 'Kapalı' };
+function Listings({ query, mine }: { query: string; mine: boolean }) {
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const list = useApi<Page<Listing>>(`/listings?${query}&page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}`);
+  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setPage(1); setSearch(String(new FormData(e.currentTarget).get('q')).trim()); };
+  return <>
+    <form onSubmit={submit} className="mb-4 flex max-w-xl gap-2"><input name="q" aria-label="İlan ara" placeholder="Malzeme veya başlık" maxLength={100} className={inputClass} /><Button type="submit" variant="secondary">Ara</Button></form>
+    <Async state={list}>{(p) => p.items.length === 0 ? <Panel><Empty>{search ? 'Aramanıza uyan ilan yok.' : 'Bu bölümde ilan yok.'}</Empty></Panel> : <>
+      <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">{p.items.map((l) => <li key={l.id}><Link href={`/app/pazar/${l.id}`} className="flex h-full flex-col rounded-xl border border-line bg-white p-4 hover:border-primary">
+        <span className="font-semibold">{l.title}</span><span className="text-sm text-muted">{l.company.name}</span>
+        <span className="mt-3 text-lg font-bold">{num(Number(l.quantity) - Number(l.reservedQuantity))} {l.unit}</span><span className="text-sm">{l.material.name}{l.grade && `, ${l.grade}`}</span>
+        <span className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span className="mr-auto font-medium">{l.unitPriceMinor !== null ? `${money(l.unitPriceMinor, l.currency)} / ${l.unit}` : 'Fiyat belirtilmedi'}</span>{mine && <Badge tone={l.status === 'ACTIVE' ? 'green' : 'gray'}>{STATUS[l.status]}</Badge>}<OriginBadge origin={l.origin} /></span></Link></li>)}</ul>
+      {p.total > p.pageSize && <div className="mt-4 flex justify-between"><Button variant="secondary" disabled={page === 1} onClick={() => setPage(page - 1)}>Önceki</Button><Button variant="secondary" disabled={page * p.pageSize >= p.total} onClick={() => setPage(page + 1)}>Sonraki</Button></div>}</>}</Async></>;
+}
+function Matches({ companyId }: { companyId: string }) {
+  const matches = useApi<Match[]>('/matches');
+  const [error, setError] = useState('');
+  const rate = async (id: string, useful: boolean) => { setError(''); try { await api(`/matches/${id}/feedback`, { body: { useful } }); matches.reload(); } catch (e) { setError(message(e)); } };
+  return <>{error && <ErrorBox error={error} />}<Async state={matches}>{(list) => list.length === 0 ? <Panel><Empty>Yayındaki ilanlarınız için eşleşme bulunamadı.</Empty></Panel> : (
+    <ul className="space-y-3">{list.map((m) => { const [own, other] = m.supply.companyId === companyId ? [m.supply, m.need] : [m.need, m.supply]; return (
+      <li key={m.id} className="grid gap-4 rounded-xl border border-line bg-white p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_200px]">
+        <div><Link href={`/app/pazar/${other.id}`} className="font-semibold hover:text-primary">{other.title}</Link><p className="text-sm text-muted">{other.company.name}, {distance(m.distanceM)}</p><p className="mt-1 text-sm">{num(other.quantity)} {other.unit}. İlanınız: {own.title}</p><div className="mt-2 flex gap-1.5"><MatchBadge status={m.status} /><OriginBadge origin={other.origin} /></div></div>
+        <Checks checks={m.checks} />
+        <div className="space-y-2">{m.status !== 'REJECTED' && <Score score={m.score} components={m.components} />}<p className="text-sm text-muted">Öneri işinize yaradı mı?</p><div className="flex gap-2"><Button variant={m.feedback?.useful === true ? 'primary' : 'secondary'} aria-pressed={m.feedback?.useful === true} onClick={() => rate(m.id, true)}>Evet</Button><Button variant={m.feedback?.useful === false ? 'primary' : 'secondary'} aria-pressed={m.feedback?.useful === false} onClick={() => rate(m.id, false)}>Hayır</Button></div></div>
+      </li>); })}</ul>)}</Async></>;
+}

@@ -25,7 +25,7 @@ export interface LowPolyCity {
 const CHUNK = 520;
 const DETAIL_ZOOM = 14.6;
 const TREE_ZOOM = 15.3;
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 const rgb = (hex: string) => new THREE.Color(hex);
 const [WALL, PLINTH, SLOPE, VENT, RIM, GLASS, DOOR, UNIT, LIGHT, PANEL, PANEL_EDGE] = ['#e4e8ed', '#a7b4c2', '#d3dbe6', '#c9d2dd', '#fbfcfd', '#263e53', '#64788c', '#d3dae2', '#a9bccd', '#27468c', '#e8edf3'].map(rgb) as [THREE.Color, ...THREE.Color[]] & THREE.Color[];
 const NEUTRAL = ['#ffffff', '#f6f7fa', '#eef2f7', '#f8f4ee'];
@@ -67,7 +67,7 @@ function inset(ring: P2[], d: number): P2[] {
 }
 
 /** Düz yüzeyli üçgen deposu; köşe başına 24 bayt. tint=1 yüzeyler bina rengini alır. */
-class Mesher {
+export class Mesher {
   pos: number[] = []; nor: number[] = []; col: number[] = []; ranges: { id: string; start: number; end: number }[] = [];
   tri(a: P3, b: P3, c: P3, color: THREE.Color, tint: number) {
     const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -90,12 +90,12 @@ class Mesher {
 }
 
 /** Gövde ve çatı 'base', cephe/çatı ayrıntısı 'fine' ağına gider; fine uzakta çizilmez. */
-function building(base: Mesher, fine: Mesher, b: { id: string; ring: P2[]; kind: string; front?: number }): number {
+export function building(base: Mesher, fine: Mesher, b: { id: string; ring: P2[]; kind: string; front?: number }, plainRoof = false): number {
   const ccw = area(b.ring) > 0; const ring = ccw ? b.ring : [...b.ring].reverse();
   const front = b.front === undefined ? -1 : ccw ? b.front : (2 * ring.length - 2 - b.front) % ring.length;
   const a = Math.abs(area(ring)); const f = frame(ring); const r = hash(b.id); const pick = hash(`${b.id}:çatı`);
   const h = b.kind === 'apartments' ? 16 : a < 300 ? 6 + r * 2.5 : a < 2500 ? 9.5 + r * 3.5 : 12 + Math.min(4.5, Math.sqrt(a) * 0.035) + r * 2;
-  const ROOF = ROOF_TONES[Math.floor(hash(`${b.id}:renk`) * ROOF_TONES.length)]!; const ROOF_SHADE = ROOF.clone().multiply(SLOPE!);
+  const ROOF = ROOF_TONES[plainRoof ? 0 : Math.floor(hash(`${b.id}:renk`) * ROOF_TONES.length)]!; const ROOF_SHADE = ROOF.clone().multiply(SLOPE!);
   const top = h + 0.8; const inner = inset(ring, 0.6); const starts = [base.pos.length / 3, fine.pos.length / 3];
   // İkinci yükleme cephesi: varsayılan kameraya (güneydoğu) bakan en uzun kenar
   let second = -1; let longest = 18; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]!; const len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (i !== front && len > longest && ((q[1] - p[1]) * 0.88 + (q[0] - p[0]) * 0.47) / len > 0.45) { longest = len; second = i; } });
@@ -164,7 +164,7 @@ function building(base: Mesher, fine: Mesher, b: { id: string; ring: P2[]; kind:
   return peak;
 }
 
-function treeGeometry(kind: number, fine: boolean) {
+export function treeGeometry(kind: number, fine: boolean) {
   const m = new Mesher(); const [dark, light, bark] = [rgb('#78a94a'), rgb('#b9de7e'), rgb('#9c846b')] as [THREE.Color, THREE.Color, THREE.Color];
   const shade = (z: number) => dark.clone().lerp(light, Math.max(0, Math.min(1, z)));
   if (fine) for (let i = 0; i < 4; i++) { const [p, q] = [i, i + 1].map((k) => [Math.cos((k * Math.PI) / 2) * 0.045, Math.sin((k * Math.PI) / 2) * 0.045] as P2) as [P2, P2]; m.quad([...p, 0], [...q, 0], [...q, 0.3], [...p, 0.3], bark); }
@@ -172,6 +172,15 @@ function treeGeometry(kind: number, fine: boolean) {
   else { const g = new THREE.IcosahedronGeometry(1, fine ? 1 : 0); const a = g.getAttribute('position'); const p = (i: number): P3 => { const [x, y, z] = [a.getX(i), a.getY(i), a.getZ(i)]; const j = 0.9 + hash(`${x.toFixed(2)}${y.toFixed(2)}${z.toFixed(2)}`) * 0.2; return [x * 0.3 * j, y * 0.3 * j, 0.61 + z * 0.39 * j]; };
     for (let i = 0; i < a.count; i += 3) { const t = [p(i), p(i + 1), p(i + 2)] as [P3, P3, P3]; m.tri(...t, shade((t[0][2] + t[1][2] + t[2][2]) / 3 - 0.2 + hash(`${i}`) * 0.2), 1); } g.dispose(); }
   return m.build();
+}
+
+/** Araç gövdesi (Kenney Car Kit, CC0): tabanı z=0'da, ölçüsü metre; yerel +y ileri. */
+export function vehicleGeometry(models: Models, name: string, [w, l, h]: P3) {
+  const src = models.models[name]!; const bytes = (b: string) => Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0)); const pos = new Int16Array(bytes(src.p).buffer); const col = bytes(src.c); const m = new Mesher(); const color = new THREE.Color();
+  const p = (i: number): P3 => [pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!];
+  for (let i = 0; i < pos.length / 3; i += 3) m.tri(p(i), p(i + 1), p(i + 2), color.setRGB(col[i * 3]! / 255, col[i * 3 + 1]! / 255, col[i * 3 + 2]! / 255, THREE.SRGBColorSpace), 0);
+  const g = m.build(); g.computeBoundingBox(); const box = g.boundingBox!; const size = box.getSize(new THREE.Vector3());
+  return g.translate(0, 0, -box.min.z).scale(w / size.x, l / size.y, h / size.z);
 }
 
 export function createCity(scene: Scene, models: Models, demo: { id: string; ring: P2[] }[]): LowPolyCity {

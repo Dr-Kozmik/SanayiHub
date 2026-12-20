@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"lib/*.test.ts\"",
+    "test": "node --test \"lib/**/*.test.ts\"",
     "test:ui": "node e2e/smoke.mjs"
   },
   "dependencies": {

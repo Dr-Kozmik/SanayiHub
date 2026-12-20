@@ -19,7 +19,7 @@ export function CandidateCard({ c, active, onSelect }: { c: Candidate; active: b
       <p className="text-sm text-muted">{distance(c.distanceM)}</p>
       <div className="my-2"><Checks checks={c.checks} onlyIssues /></div>
       {c.status !== 'REJECTED' && <Score score={c.score} components={c.components} />}
-      {c.status !== 'REJECTED' && <Link href={`/pazar/${c.listingId}`} className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-primary">İlanı aç</Link>}
+      {c.status !== 'REJECTED' && <Link href={`/app/pazar/${c.listingId}`} className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-primary">İlanı aç</Link>}
     </li>
   );
 }
@@ -40,7 +40,7 @@ export function Comparison({ items }: { items: Candidate[] }) {
 export const RelationItem = ({ r }: { r: Relation }) => (
   <li className="rounded-xl border border-line p-3 text-sm">
     <p className="font-semibold">{r.material.name}</p>
-    <p className="mt-1"><Link className="text-primary hover:underline" href={`/firmalar/${r.giver.id}`}>{r.giver.name}</Link><span aria-label="alıcısı"> → </span><Link className="text-primary hover:underline" href={`/firmalar/${r.receiver.id}`}>{r.receiver.name}</Link></p>
+    <p className="mt-1"><Link className="text-primary hover:underline" href={`/app/firmalar/${r.giver.id}`}>{r.giver.name}</Link><span aria-label="alıcısı"> → </span><Link className="text-primary hover:underline" href={`/app/firmalar/${r.receiver.id}`}>{r.receiver.name}</Link></p>
     <div className="mt-2 flex flex-wrap gap-1.5"><Badge tone={r.evidence === 'REPORTED' ? 'green' : 'amber'}>{r.status}</Badge><Badge>{r.evidence === 'REPORTED' ? 'Kaynaklı' : 'Teknik çıkarım'}</Badge></div>
     <details className="mt-2"><summary className="min-h-8 font-medium text-primary">Gerekçe ve doğrulanacaklar</summary>
       <div className="space-y-2 text-muted">{r.rationale && <p>{r.rationale}</p>}{r.preprocessing && <p><b>Ön işlem:</b> {r.preprocessing}</p>}{r.toVerify && <p><b>Doğrulanacak:</b> {r.toVerify}</p>}{r.sourceUrl && <a className="text-primary underline" href={r.sourceUrl} target="_blank" rel="noreferrer noopener">Aktarım kaynağı</a>}</div></details>

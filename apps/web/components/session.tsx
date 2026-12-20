@@ -18,7 +18,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const zones = useApi<Zone[]>(me.data ? '/zones' : null);
   const [picked, setPicked] = useState<string | null>(null);
   const unauthorized = me.error instanceof ApiError && me.error.status === 401;
-  useEffect(() => { if (unauthorized) router.replace('/giris'); }, [unauthorized, router]);
+  useEffect(() => { if (unauthorized) router.replace('/login'); }, [unauthorized, router]);
   if (me.error && !unauthorized) return <div className="mx-auto max-w-lg p-8"><ErrorBox error={me.error.message} retry={me.reload} /></div>;
   if (zones.error) return <div className="mx-auto max-w-lg p-8"><ErrorBox error={zones.error.message} retry={zones.reload} /></div>;
   if (!me.data || !zones.data) return <div className="mx-auto max-w-lg p-8"><Loading /></div>;
