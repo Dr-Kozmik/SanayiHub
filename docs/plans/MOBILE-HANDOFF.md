@@ -40,3 +40,6 @@ Verified frozen pnpm install, typecheck, lint and 7 tests. Current desktop npm i
 
 ## 2026-12-20 · Mobil marka boyutu
 SİMBİO₂ logosu üst çubukta 132→104, girişte 222→168 px küçültüldü; dar ekranlarda başlık alanı küçülebilir. Mobil lint ve typecheck geçti. Fiziksel cihaz görünümü bu değişiklik için doğrulanmadı.
+
+## 2026-12-20 · Mobil marka geri alımı
+Kullanıcı isteğiyle mobil SİMBİO₂ marka değişikliği geri alındı: SİMBİYOZ adı, girişte küre ve yazı, üst çubukta önceki ikon/başlık döndü. Mobil lint ve typecheck geçti. Web markası bu kapsamın dışındadır.
