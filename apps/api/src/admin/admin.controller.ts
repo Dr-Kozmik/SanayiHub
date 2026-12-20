@@ -21,7 +21,7 @@ export class AdminController {
   async overview(@CurrentActor() actor: Actor, @ZQuery(zoneSchema) { zoneId }: z.output<typeof zoneSchema>) {
     requireZoneManager(actor, zoneId);
     const inZone = { company: { zoneId } };
-    const [companies, pending, listings, matches, agreements, evidence, withLocation, logs, usage] = await Promise.all([
+    const [companies, pending, listings, matches, agreements, evidence, withLocation, logs, usage, listingCount] = await Promise.all([
       this.db.company.groupBy({ by: ['origin', 'status'], where: { zoneId }, _count: true }),
       this.db.company.findMany({ where: { zoneId, status: { not: 'ACTIVE' } }, select: { id: true, name: true, sector: true, status: true, origin: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.db.listing.findMany({ where: { ...inZone, status: 'ACTIVE' }, select: { id: true, title: true, kind: true, origin: true, legalClass: true, company: { select: { name: true } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
@@ -31,10 +31,11 @@ export class AdminController {
       this.db.company.count({ where: { zoneId, facilities: { some: { lat: { not: null } } } } }),
       this.db.auditLog.findMany({ where: { zoneId }, orderBy: { createdAt: 'desc' }, take: 30, select: { id: true, action: true, entityId: true, createdAt: true } }),
       this.db.aiUsage.findFirst({ where: { scope: 'global' }, orderBy: { day: 'desc' } }),
+      this.db.listing.count({ where: { ...inZone, status: 'ACTIVE' } }),
     ]);
     const count = (rows: { _count: number }[]) => rows.map(({ _count, ...r }) => ({ ...r, count: _count }));
     return {
-      companies: count(companies), pending, listings, matches: count(matches), agreements: count(agreements), evidence: count(evidence), withLocation, logs,
+      companies: count(companies), pending, listings, listingCount, matches: count(matches), agreements: count(agreements), evidence: count(evidence), withLocation, logs,
       ai: { enabled: process.env.GEMINI_ENABLED === 'true' && !!process.env.GEMINI_API_KEY, lastDay: usage?.day ?? null, attempts: usage?.attempts ?? 0 },
     };
   }

@@ -1,5 +1,7 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { Membership, TeamPanel } from '@/components/membership';
+import { Security } from '@/components/account-controls';
 import { MaterialPicker, UNITS } from '@/components/listing-form';
 import { useSession } from '@/components/session';
 import { useLogout } from '@/components/shell';
@@ -11,7 +13,7 @@ import type { Company, Ref } from '@/lib/types';
 export default function Settings() {
   const { me } = useSession();
   const logout = useLogout();
-  return <><PageHeader title="Ayarlar" /><div className="space-y-4"><Panel title="Hesap" action={<Button variant="secondary" onClick={logout}>Çıkış yap</Button>}><p className="text-sm">{me.name}<span className="block text-muted">{me.email}</span></p></Panel>{me.companyId && <CompanySettings id={me.companyId} canEdit={me.isCompanyAdmin} />}</div></>;
+  return <><PageHeader title="Ayarlar" /><div className="space-y-4"><Panel title="Hesap" action={<Button variant="secondary" onClick={logout}>Çıkış yap</Button>}><p className="text-sm">{me.name}<span className="block text-muted">{me.email}</span></p></Panel>{!me.companyId && <Membership/>}{me.isCompanyAdmin && <TeamPanel/>}<Security/>{me.companyId && <CompanySettings id={me.companyId} canEdit={me.isCompanyAdmin} />}</div></>;
 }
 const lines = (v: FormDataEntryValue | null) => String(v ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 function CompanySettings({ id, canEdit }: { id: string; canEdit: boolean }) {
