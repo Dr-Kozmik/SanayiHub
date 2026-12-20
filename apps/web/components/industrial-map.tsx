@@ -17,7 +17,9 @@ export interface MapView { roles: Record<string, Role>; links: Link[]; focus: st
 export const ROLE_COLOR: Record<Role, string> = { source: '#0f766e', eligible: '#52b69a', review: '#b7e3d1', rejected: '#9aa6b5', low: '#ffd071', mid: '#ff8a3c', high: '#d12c25', nodata: '#c3ccd8' };
 export const LOCATION_LABEL: Record<LocationStatus, string> = { mapped_footprint: 'Bina konumu OpenStreetMap\'te', address_point_candidate: 'Adresi var, binası doğrulanmadı', address_only: 'Adresi var, binası doğrulanmadı', unknown: 'Konumu bilinmiyor', demo: 'Örnek veri' };
 const MAPPED = '#d9f0e5';
-const VIEW = { pitch: 54, bearing: -62 };
+const VIEW = { pitch: 48, bearing: -62 };
+const ZERO_PAD = {top:0,bottom:0,left:0,right:0};
+const clamp = (value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
 const flat = { pitch: 0, bearing: 0 };
 const HOME: P2 = [-20, 190]; // Adopen ve Accado çevresi, sahne metresi
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +43,7 @@ function placements(data: MapData, scene: Scene, mode: Mode): Map<string, Place>
     const company = companies.get(f.properties.companyId); if (!company) continue;
     const sceneId = f.properties.sceneId ?? f.properties.facilityId; taken.add(sceneId);
     if ((company.origin === 'DEMO') !== (mode === 'demo') || out.has(company.id)) continue;
-    const ring = open(f, scene.origin); out.set(company.id, { sceneId, ring, at: centre(ring), company, schematic: false });
+    const ring = open(f, scene.origin); if(ring.length<3 || ring.some(p=>!p.every(Number.isFinite))) continue; out.set(company.id, { sceneId, ring, at: centre(ring), company, schematic: false });
   }
   if (mode !== 'schematic') return out;
   const slots = [...scene.buildings, ...scene.fill]; const rings = new Map(slots.map((b) => [b.id, b.r])); const waiting = new Map(data.companies.filter((c) => c.origin !== 'DEMO' && !out.has(c.id)).map((c) => [c.recordId ?? c.id, c]));
@@ -69,19 +71,20 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
   useEffect(() => { live.current = { onSelect, owners, mode }; }, [onSelect, owners, mode]);
   const overflow = scene && mode === 'schematic' ? data.companies.filter((c) => c.origin !== 'DEMO').length - places.size : 0;
   // Sağdaki panel haritanın üstünde durur; kamera boş kalan alana ortalanır.
-  const padding = () => { const w = box.current?.clientWidth ?? 0; return framed ? {top: 130, bottom: 80, left: 55, right: 55} : w > 1000 ? { top: 200, bottom: 70, left: 60, right: 410 } : { top: 110, bottom: 70, left: 30, right: 50 }; };
+  const padding = () => { const w = box.current?.clientWidth ?? 0, h=box.current?.clientHeight ?? 0; const desired = framed ? {top: 75, bottom: 65, left: 40, right: 45} : w > 1000 ? { top: 130, bottom: 70, left: 60, right: 350 } : { top: 85, bottom: 65, left: 30, right: 50 }; return {top:Math.min(desired.top,h*.22),bottom:Math.min(desired.bottom,h*.18),left:Math.min(desired.left,w*.12),right:Math.min(desired.right,w*.28)}; };
 
   useEffect(() => {
     let disposed = false;
     let instance: MapLibreMap | undefined;
     let built: LowPolyCity | undefined;
     let resize: ResizeObserver | undefined;
+    let resizeFrame=0;
     (async () => {
       const [gl, [s, models], { createCity }] = await Promise.all([import('maplibre-gl'), loadAssets(), import('@/lib/lowpoly')]);
       if (disposed || !box.current) return;
       gl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
       const drawn = new Set(s.buildings.map((b) => b.id));
-      const demo = data.facilities.features.filter((f) => f.properties.origin === 'DEMO' && !drawn.has(f.properties.sceneId ?? '')).map((f) => ({ id: f.properties.sceneId ?? f.properties.facilityId, ring: open(f, s.origin) }));
+      const demo = data.facilities.features.filter((f) => f.properties.origin === 'DEMO' && !drawn.has(f.properties.sceneId ?? '')).map((f) => ({ id: f.properties.sceneId ?? f.properties.facilityId, ring: open(f, s.origin) })).filter(f=>f.ring.length>=3 && f.ring.every(p=>p.every(Number.isFinite)));
       const c = createCity(s, models, demo);
       built = c;
       const metre = 512 / (40_075_016.7 * Math.cos((s.origin[1] * Math.PI) / 180));
@@ -91,7 +94,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       const geo = (d: ReturnType<typeof collection>) => ({ type: 'geojson' as const, data: d, tolerance: 0.15 });
       const home = toLonLat(s.origin, HOME);
       instance = new gl.Map({
-        container: box.current, attributionControl: false, maxPitch: 68, minZoom: 12.6, maxZoom: 19.5, ...VIEW, center: home, zoom: box.current.clientWidth > 1000 ? 16.3 : 15.7, canvasContextAttributes: { antialias: true },
+        container: box.current, attributionControl: false, maxPitch: 58, minZoom: 13.2, maxZoom: 18.2, ...VIEW, center: home, zoom: box.current.clientWidth > 1000 ? 16.3 : 15.7, canvasContextAttributes: { antialias: true },
         maxBounds: [toLonLat(s.origin, [-9000, -9000]), toLonLat(s.origin, [9000, 9000])], locale: { 'Map.Title': 'Bölge haritası' },
         style: {
           version: 8,
@@ -125,8 +128,9 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       });
       const m = instance;
       map.current = m;
-      resize = new ResizeObserver(()=>{ if (!disposed) m.resize(); }); resize.observe(box.current);
-      m.on('load', () => { if (disposed) return; const pad = padding(); m.easeTo({ center: home, offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2], duration: 0 }); m.addLayer(c.layer); city.current = c; setScene(s); });
+      let size = [box.current.clientWidth,box.current.clientHeight];
+      resize = new ResizeObserver(()=>{ cancelAnimationFrame(resizeFrame); resizeFrame=requestAnimationFrame(()=>{const el=box.current;if(disposed||!el||el.clientWidth===0||el.clientHeight===0)return;const next=[el.clientWidth,el.clientHeight];if(next[0]===size[0]&&next[1]===size[1])return;size=next;m.resize();}); }); resize.observe(box.current);
+      m.on('load', () => { if (disposed) return; m.jumpTo({ center: home, padding: ZERO_PAD, zoom: box.current!.clientWidth > 1000 ? 16.1 : 15.5 }); m.addLayer(c.layer); city.current = c; setScene(s); });
       m.on('idle', () => { if (box.current) { const { calls, triangles } = c.stats(); box.current.dataset.draws = `${calls}/${triangles}`; } });
       const hit = (point: Parameters<MapLibreMap['queryRenderedFeatures']>[0]) => m.queryRenderedFeatures(point as never, { layers: ['pick'] }).find((f) => !f.properties.only || f.properties.only === live.current.mode)?.properties.id as string | undefined;
       const tip = new gl.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: '270px' });
@@ -147,7 +151,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       m.on('mouseout', () => { cancelAnimationFrame(frame); tip.remove(); shown = undefined; });
       m.on('click', (e) => { const id = hit(e.point); live.current.onSelect((id && live.current.owners.get(id)?.company.id) || null); });
     })().catch((e: unknown) => { if (!disposed) { console.warn('Harita başlatılamadı', e); setFailed(true); } });
-    return () => { disposed = true; resize?.disconnect(); map.current = null; city.current = null; instance?.remove(); built?.dispose(); setScene(null); };
+    return () => { disposed = true; resize?.disconnect(); cancelAnimationFrame(resizeFrame); map.current = null; city.current = null; instance?.remove(); built?.dispose(); setScene(null); };
   }, [data, framed]);
 
   // Renk: yalnız ilgili binalar boyanır, çevre nötr kalır.
@@ -174,13 +178,20 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
   useEffect(() => {
     focus.current = (to) => {
       const m = map.current; if (!m || !scene) return;
-      const base = { pitch: m.getPitch(), bearing: m.getBearing(), duration: still() ? 0 : 1300 }; const pad = padding();
+      if (!box.current?.clientWidth || !box.current.clientHeight) return;
+      m.stop();
+      const base = { pitch: is3d ? clamp(m.getPitch(),0,58) : 0, bearing: m.getBearing(), duration: still() ? 0 : 700, padding: ZERO_PAD };
+      const pad = padding();
+      if(to==='home') {m.easeTo({...base,...(is3d?VIEW:flat),center:toLonLat(scene.origin,HOME),zoom:framed?15.5:16.1});return;}
       const one = selected ? places.get(selected) : undefined;
-      const group = one && to !== 'home' ? [] : view.focus.flatMap((id) => places.get(id)?.ring ?? []);
-      const points = group.length ? group : !one && mode === 'demo' ? [...places.values()].flatMap((p) => p.ring) : [];
-      if (points.length) { const [a, b] = extent(points); m.fitBounds([toLonLat(scene.origin, a), toLonLat(scene.origin, b)], { ...base, padding: pad, maxZoom: 17 }); }
-      else if (one && to !== 'home') m.easeTo({ ...base, center: toLonLat(scene.origin, one.at), zoom: Math.max(16.6, Math.min(17.6, m.getZoom())), offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2] });
-      else if (to === 'home') m.easeTo({ ...base, ...(is3d ? VIEW : flat), center: toLonLat(scene.origin, HOME), zoom: pad.right > 100 ? 16.3 : 15.7, offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2] });
+      if(one) {m.easeTo({...base,center:toLonLat(scene.origin,one.at),zoom:clamp(m.getZoom(),15.6,17.2)});return;}
+      const group = view.focus.flatMap(id=>places.get(id)?.ring??[]);
+      const points = group.length ? group : mode==='demo' ? [...places.values()].flatMap(p=>p.ring) : [];
+      if(points.length) {
+        const [a,b]=extent(points);
+        const target=m.cameraForBounds([toLonLat(scene.origin,a),toLonLat(scene.origin,b)],{padding:pad,bearing:base.bearing,maxZoom:16.7});
+        if(target?.center && Number.isFinite(target.zoom)) m.easeTo({...base,center:target.center,zoom:clamp(target.zoom!,13.2,16.7)});
+      }
     };
   });
   useEffect(() => {
@@ -188,8 +199,8 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
     // Aynı hedefe ikinci kez gidilmez; ilk açılışta yalnız odak varsa hareket edilir.
     const spot = selected ? places.get(selected)?.sceneId ?? '' : ''; const group = view.focus.filter((id) => places.has(id)).join(); const key = `${mode}|${spot}|${group}`;
     const before = camera.current; camera.current = key;
-    if (before === key || (!spot && !group && mode !== 'demo' && (before === '' || !before.startsWith('demo')))) return;
-    focus.current(!spot && !group && mode !== 'demo' ? 'home' : undefined);
+    if (before === key || (!spot && !group && mode !== 'demo')) return;
+    focus.current();
   }, [scene, places, view, selected, mode]);
 
   // Etiketler: seçili, sonuç ve yakındaki birkaç firma; uzakta temsili firmalar kümelenir.
@@ -210,7 +221,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       const settle = () => { // çatı yüksekliğine otur, çakışanı gizle
         const host = box.current?.getBoundingClientRect(); if (!host) return;
         const ppm = (512 * 2 ** m.getZoom()) / (40_075_016.7 * Math.cos((scene.origin[1] * Math.PI) / 180)); const lift = ppm * Math.sin((m.getPitch() * Math.PI) / 180);
-        const taken = [...document.querySelectorAll('[data-map-overlay]')].map((e) => e.getBoundingClientRect());
+        const taken = [...(box.current?.parentElement?.querySelectorAll('[data-map-overlay]') ?? [])].map((e) => e.getBoundingClientRect());
         const boxes = [...items.values()].filter((i) => !i.group).map(({ marker, height }) => { const el = marker.getElement(); const p = m.project(marker.getLngLat()); return { marker, el, y: -height * lift, r: new DOMRect(host.left + p.x - el.offsetWidth / 2, host.top + p.y - height * lift - el.offsetHeight, el.offsetWidth, el.offsetHeight) }; });
         for (const i of items.values()) if (i.group) taken.push(i.marker.getElement().getBoundingClientRect());
         for (const { marker, el, y, r } of boxes) { marker.setOffset([0, y]); const hidden = taken.some((t) => r.left < t.right + 3 && r.right > t.left - 3 && r.top < t.bottom + 2 && r.bottom > t.top - 2); el.style.visibility = hidden ? 'hidden' : 'visible'; if (!hidden) taken.push(r); }
@@ -225,9 +236,9 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
         const next = new Map<string, () => { marker: Marker; height: number; group?: boolean }>(named.map((p) => [`${p.company.id}|${rank(p)}`, () => ({ marker: label(p, view.roles[p.company.id]), height: c.heightOf(p.sceneId) })]));
         if (clustered) { // ekranda 58 pikselden yakın firmalar tek balonda; hiçbir kayıt gizlenmez
           const groups: { x: number; y: number; list: Place[] }[] = [];
-          for (const p of all) { if (!p.schematic || p.company.id === selected) continue; const { x, y } = m.project(toLonLat(scene.origin, p.at)); const g = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 58); if (g) g.list.push(p); else groups.push({ x, y, list: [p] }); }
-          for (const { x, y, list } of groups) next.set(`c${zoom.toFixed(1)}|${list[0]!.company.id}|${list.length}`, () => {
-            const el = document.createElement('button'); el.type = 'button'; el.className = 'map-cluster'; el.textContent = String(list.length); el.setAttribute('aria-label', `${list.length} firma, yakınlaştır`); const at = m.unproject([x, y]);
+          for (const p of visible) { if (!p.schematic || p.company.id === selected) continue; const { x, y } = m.project(toLonLat(scene.origin, p.at)); const g = groups.find((q) => Math.hypot(q.x - x, q.y - y) < 58); if (g) g.list.push(p); else groups.push({ x, y, list: [p] }); }
+          for (const { list } of groups) next.set(`c${zoom.toFixed(1)}|${list[0]!.company.id}|${list.length}`, () => {
+            const el = document.createElement('button'); el.type = 'button'; el.className = 'map-cluster'; el.textContent = String(list.length); el.setAttribute('aria-label', `${list.length} firma, yakınlaştır`); const at = toLonLat(scene.origin,centre(list.map(p=>p.at)));
             el.addEventListener('click', (e) => { e.stopPropagation(); m.easeTo({ center: toLonLat(scene.origin, centre(list.map((p) => p.at))), zoom: Math.min(16.4, zoom + 1.4), duration: still() ? 0 : 900 }); }); return { marker: new gl.Marker({ element: el, anchor: 'center' }).setLngLat(at), height: 0, group: true }; });
         }
         const now = [...next.keys()].join(); if (now !== key) { key = now; items.forEach((i) => i.marker.remove()); items.clear(); for (const [k, make] of next) { const item = make(); item.marker.addTo(m); items.set(k, item); } }
@@ -241,10 +252,10 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
     return () => { stop = true; cancelAnimationFrame(frame); cleanup(); items.forEach((i) => i.marker.remove()); };
   }, [scene, places, view, selected, own, mode]);
 
-  const tilt = (next: boolean) => { set3d(next); map.current?.easeTo({ ...(next ? VIEW : flat), duration: still() ? 0 : 800 }); };
+  const tilt = (next: boolean) => { set3d(next); map.current?.stop(); map.current?.easeTo({ ...(next ? VIEW : flat), padding:ZERO_PAD, duration: still() ? 0 : 550 }); };
   const whole = () => {
     const m = map.current; if (!m || !scene) return; const [a, b] = extent(scene.zone); const look = is3d ? { pitch: 48, bearing: -62 } : flat;
-    const c = m.cameraForBounds([toLonLat(scene.origin, a), toLonLat(scene.origin, b)], { padding: padding(), ...look }); if (c) m.easeTo({ ...c, ...look, zoom: (c.zoom ?? 13) + (is3d ? 0.45 : 0.1), duration: still() ? 0 : 1200 });
+    m.stop(); const c = m.cameraForBounds([toLonLat(scene.origin, a), toLonLat(scene.origin, b)], { padding: padding(), bearing:look.bearing,maxZoom:16.7 }); if (c?.center && Number.isFinite(c.zoom)) m.easeTo({center:c.center, ...look, padding:ZERO_PAD, zoom:clamp(c.zoom!,13.2,16.7), duration: still() ? 0 : 700 });
   };
   const fullscreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.parentElement?.requestFullscreen?.(); };
 
@@ -259,7 +270,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
       <div data-map-overlay className={framed ? "absolute right-3 top-3 flex flex-col items-end gap-2" : "absolute bottom-4 left-3 flex flex-col items-start gap-2 xl:left-4"}>
         <div role="group" aria-label="Görünüm" className="flex overflow-hidden rounded-xl bg-white text-sm font-bold shadow-md">{[true, false].map((v) => <button key={String(v)} type="button" aria-pressed={is3d === v} onClick={() => tilt(v)} className={`min-h-10 px-3.5 ${is3d === v ? 'bg-ink text-white' : 'hover:bg-canvas'}`}>{v ? '3D' : '2D'}</button>)}</div>
         <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-md">
-          <Control icon="plus" label="Yakınlaştır" onClick={() => map.current?.zoomIn()} /><Control icon="minus" label="Uzaklaştır" onClick={() => map.current?.zoomOut()} />
+          <Control icon="plus" label="Yakınlaştır" onClick={() => {const m=map.current;if(m){m.stop();m.easeTo({zoom:clamp(m.getZoom()+.6,13.2,18.2),duration:still()?0:250,padding:ZERO_PAD});}}} /><Control icon="minus" label="Uzaklaştır" onClick={() => {const m=map.current;if(m){m.stop();m.easeTo({zoom:clamp(m.getZoom()-.6,13.2,18.2),duration:still()?0:250,padding:ZERO_PAD});}}} />
           <Control icon="pin" label="Bölgeye dön" onClick={whole} /><Control icon="compass" label="Görünümü sıfırla" onClick={() => focus.current('home')} /><Control icon="expand" label="Tam ekran" onClick={fullscreen} />
         </div>
       </div>

@@ -10,7 +10,7 @@ import {
   type Thread,
 } from '@/lib/assistant';
 import type { AssistantResult } from '@/lib/types';
-import { dateTime } from '@/lib/format';
+import { dateTime, num } from '@/lib/format';
 import { Async, Badge, Button, Dialog, Empty } from './ui';
 import { EnergyChart } from './energy-chart';
 
@@ -182,6 +182,7 @@ export function Results({
         </div>
         <h3 className="break-words font-bold">{c.title}</h3>
         <p className="whitespace-pre-line break-words">{c.detail}</p>
+        {!!c.metrics?.length && <div className="mt-2 grid grid-cols-2 gap-2">{c.metrics.map((m,i)=><div key={i} className="rounded-lg bg-blue-50 p-2"><p className="text-xs text-muted">{m.label}</p><p className="font-bold text-primary">{m.value===null?'Veri yok':num(m.value,2)+' '+m.unit}</p></div>)}</div>}
         {c.type === 'energy' &&
           !r.energy &&
           (c.daily?.some((d) => d.kwh !== null) ? (

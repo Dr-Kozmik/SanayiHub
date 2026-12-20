@@ -7,8 +7,8 @@ const label = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('tr-T
 /** Günlük toplam (MWh), sıfır tabanlı. Ölçümsüz gün boş bırakılır; sıfır çizilmez. */
 export function EnergyChart({ daily }: { daily: Energy['daily'] }) {
   const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(...daily.map((d) => d.kwh ?? 0));
-  if (!max) return null;
+  if (!daily.some(d=>d.kwh!==null)) return <p className="py-4 text-sm text-muted">Bu dönemde ölçüm yok.</p>;
+  const max = Math.max(1,...daily.map((d) => d.kwh ?? 0));
   const step = 10 ** Math.floor(Math.log10(max / 1000));
   const top = [1, 2, 2.5, 5, 10].map((k) => k * step).find((v) => v >= max / 1000)!;
   const [w, h, left, bottom] = [420, 230, 38, 28];

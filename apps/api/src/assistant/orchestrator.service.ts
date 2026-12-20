@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Actor } from '../auth/actor.js';
+import { visibleCompanies, type Actor } from '../auth/actor.js';
 import { fold, parseQuantity } from './intent.js';
 import type { Memory } from './conversation.service.js';
 import { GeminiService } from './gemini.js';
@@ -17,7 +17,7 @@ function localTool(t: string) {
     if (/tuketimim|firmamin|enerjim/.test(t)) return 'get_my_energy_summary';
   }
   if (/rezervasyon/.test(t)) return 'get_my_reservations';
-  if (/kapasite|cnc/.test(t)) return 'search_available_capacity';
+  if (/kapasite|cnc|makine|tezgah|lazer kesim/.test(t)) return 'search_available_capacity';
   if (/karbon|emisyon|cevre(sel)? etki/.test(t)) return 'get_impact_estimates';
   if (/sevkiyat|lojistik/.test(t)) return 'get_my_shipments';
   if (/anlasma/.test(t)) return 'get_my_agreements';
@@ -92,7 +92,9 @@ export class OrchestratorService {
     });
     if (unsafe(text)) return generic('unsupported', [], 'Yalnızca yetkili platform verileriyle yardımcı olabilirim.');
     if ((/simbiyoz/.test(t) && /harita|potansiyel|firsat|iliski|baglanti|aginda/.test(t)) || (/firma|sirket|tesis/.test(t) && /iliski|baglanti/.test(t) && !/konum|nerede/.test(t))) {
-      const graph = await this.tools.directory.opportunities(actor, {zoneId,page:1,pageSize:12});
+      const named = await this.tools.db.company.findMany({where:{AND:[visibleCompanies(actor),{zoneId,status:'ACTIVE',origin:{not:'DEMO'}}]},select:{id:true,name:true},take:1500,orderBy:{name:'asc'}});
+      const mention = named.filter(c=>fold(c.name).length>=5 && (' '+t+' ').includes(' '+fold(c.name)+' ')).sort((a,b)=>b.name.length-a.name.length)[0];
+      const graph = await this.tools.directory.opportunities(actor, {zoneId,page:1,pageSize:12,...(mention?{companyId:mention.id}:{})});
       const cards: Card[] = graph.items.map(r => ({
         type: 'match', companyId: r.giver.id, title: r.giver.name,
         detail: r.material.name + ' → ' + r.receiver.name + ' · ' + (r.receiverMaterial?.name ?? 'Bilinmiyor') + ' · ' + r.status,
@@ -102,7 +104,7 @@ export class OrchestratorService {
       return {
         ...generic('symbiosis', cards, graph.total ? graph.total + ' aday ilişki bulundu. İlk ' + cards.length +
           ' ilişki gösteriliyor. Güncel ticari işlem doğrulanmadı.' : missing),
-        research: graph.items, researchTotal: graph.total, title: 'Simbiyoz ağı',
+        research: graph.items, researchTotal: graph.total, title: mention ? mention.name+' · Aday ilişkiler' : 'Simbiyoz ağı',
         authorizedEntityIds: [...new Set(graph.items.flatMap(r => [r.giver.id,r.receiver.id]))],
       };
     }
@@ -173,6 +175,8 @@ export class OrchestratorService {
     const name = localTool(t);
     const base = await this.tools.rules.query(actor, { ...q, text: resolved });
     const traditional = baseline(base);
+    // A general authorized zone energy query already contains chart-ready data; never replace it with text-only cards.
+    if (!name && 'energy' in base && base.energy && !/yuksek|en cok/.test(t)) return {...base,cards:traditional};
     if ('energy' in base && base.energy && /yuksek|en cok/.test(t) && /firma|tesis/.test(t)) {
       const energy = base.energy;
       const cards: Card[] = energy.perCompany.slice(0, 10).map(c => ({
@@ -229,6 +233,7 @@ export class OrchestratorService {
       if (result?.length) {
         const answer = generic(name ?? 'tools', result, undefined, 'gemini');
         if ('operations' in base && base.operations) return { ...answer, operations: base.operations };
+        if (name === 'get_my_energy_summary' && 'energy' in base && base.energy && base.energy.perCompany.every(c=>c.companyId===actor.companyId)) return {...answer,energy:base.energy};
         if ('draft' in base && base.draft && result.some((c) => c.type === 'draft' && !c.listingId))
           return { ...answer, draft: base.draft };
         return answer;

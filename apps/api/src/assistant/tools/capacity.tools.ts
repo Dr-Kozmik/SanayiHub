@@ -26,6 +26,7 @@ async function capacity(s: Scope, id?: string, mine = false) {
             src,
             c.origin,
           ),
+          metrics: [{label:'Onaylı rezervasyon',value:c.reservations.filter(r=>r.status==='APPROVED').length,unit:'adet'},{label:'Saatlik ücret',value:c.hourlyPriceMinor===null?null:c.hourlyPriceMinor/100,unit:c.currency+'/saat'}],
           id: c.id,
           companyId: c.company.id,
           action: 'FOCUS_MAP' as const,

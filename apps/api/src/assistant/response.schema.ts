@@ -28,6 +28,7 @@ export const card = z.object({
   action: action.optional(),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
+  metrics: z.array(z.object({label:z.string().max(100),value:z.number().finite().nullable(),unit:z.string().max(24)})).max(8).optional(),
   daily: z
     .array(z.object({ date: z.string(), kwh: z.number().nullable() }))
     .max(31)

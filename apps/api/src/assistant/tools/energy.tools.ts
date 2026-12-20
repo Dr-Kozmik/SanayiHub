@@ -13,14 +13,14 @@ export const energyTools = [
     const src = 'energy/summary?zoneId=' + s.zoneId + '&days=' + days;
     if (aggregate)
       return r.aggregate && !r.aggregate.suppressed && 'kwh' in r.aggregate
-        ? [fact('Bölge toplamı', r.aggregate.kwh + ' kWh', src)]
+        ? [{...fact('Bölge toplamı', r.aggregate.kwh + ' kWh', src),metrics:[{label:'Toplam tüketim',value:r.aggregate.kwh,unit:'kWh'}]}]
         : [];
     if (r.totalKwh === null) return [];
     const origin = r.origins.join(', ');
     if (name === 'get_energy_anomalies') return r.anomalies.map((a) => fact(a.name, a.detail, src, origin));
     if (name === 'compare_energy_periods')
       return r.perCompany.flatMap((c) =>
-        c.changePct === null ? [] : [fact(c.name, 'Önceki döneme göre %' + c.changePct, src, origin)],
+        c.changePct === null ? [] : [{...fact(c.name, 'Önceki döneme göre %' + c.changePct, src, origin),companyId:c.companyId,metrics:[{label:'Önceki döneme göre değişim',value:c.changePct,unit:'%'}]}],
       );
     return [
       {
@@ -30,6 +30,7 @@ export const energyTools = [
         origin,
         source: src,
         daily: r.daily,
+        metrics:[{label:'Toplam elektrik',value:r.totalKwh,unit:'kWh'},{label:'Ölçülen tesis',value:r.measuredCount,unit:'adet'}],
         action: 'SHOW_ENERGY_CHART',
       },
     ];

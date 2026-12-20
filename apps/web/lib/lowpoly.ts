@@ -238,7 +238,7 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
 
   // ---- Simbiyoz yayları: mavi gövde, beyaz dış çizgi, hedefte ok
   const arcGroup = new THREE.Group(); world.add(arcGroup);
-  let shownArcs: Arc[] = []; let arcZoom = 16; let arcStarted = 0;
+  let shownArcs: Arc[] = []; let arcZoom = 16; let arcStarted = 0; let arcSignature='';
   let pulses: {mesh: THREE.Mesh; curve: THREE.CubicBezierCurve3; offset: number}[] = [];
   const clear = () => { arcGroup.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); arcGroup.clear(); pulses = []; };
   let map: MapLibreMap | null = null; let renderer: THREE.WebGLRenderer | null = null; let shadow = { x: Infinity, y: 0, span: 0 }; let last = { calls: 0, triangles: 0 };
@@ -276,14 +276,14 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
   return {
     paint, heightOf: (id) => heights.get(id) ?? 10, stats: () => last,
     show(group, on) { if (groups[group].visible === on) return; groups[group].visible = on; shadow.x = Infinity; map?.triggerRepaint(); },
-    arcs(list) { shownArcs = list; arcStarted = performance.now(); weave(map?.getZoom() ?? arcZoom); map?.triggerRepaint(); },
+    arcs(list) { const signature=JSON.stringify(list); if(signature===arcSignature)return;arcSignature=signature;shownArcs = list; arcStarted = performance.now(); weave(map?.getZoom() ?? arcZoom); map?.triggerRepaint(); },
     dispose() { clear(); trash.forEach((x) => x.dispose()); sun.shadow.map?.dispose(); renderer?.dispose(); map = null; },
     layer: {
       id: 'city', type: 'custom', renderingMode: '3d',
       onAdd(m, gl) { map = m; renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl as WebGL2RenderingContext, antialias: true }); renderer.autoClear = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; },
       render(_gl, args) {
         if (!renderer || !map) return;
-        const zoom = map.getZoom(); if (shownArcs.length && Math.abs(zoom - arcZoom) > 0.3) weave(zoom); const fine = zoom >= DETAIL_ZOOM, trees = zoom >= TREE_ZOOM;
+        const zoom = map.getZoom(); if (shownArcs.length && !map.isMoving() && Math.abs(zoom - arcZoom) > 0.5) weave(zoom); const fine = zoom >= DETAIL_ZOOM, trees = zoom >= TREE_ZOOM;
         for (const o of details) o.visible = fine; for (const o of near) o.visible = trees; for (const o of far) o.visible = !trees;
         // Gölge haritası bakılan alana oturur ve yalnız kamera belirgin kayınca yenilenir.
         const c = map.getCenter(); const [x, y] = [(c.lng - scene.origin[0]) * M * Math.cos(lat), (c.lat - scene.origin[1]) * M]; const span = Math.max(650, Math.min(3400, 900 * 2 ** (16 - zoom)));
@@ -294,7 +294,8 @@ export function createCity(scene: Scene, models: Models, demo: { id: string; rin
         const elapsed = performance.now() - arcStarted;
         for (const pulse of pulses) { pulse.mesh.visible = elapsed < 9000 && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (pulse.mesh.visible) pulse.mesh.position.copy(pulse.curve.getPointAt((elapsed/2100+pulse.offset)%1)); }
         if (pulses.some(p=>p.mesh.visible)) map.triggerRepaint();
-        renderer.resetState(); renderer.render(world, camera); last = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.resetState();
+        // MapLibre owns the canvas size; sync Three's viewport with the actual drawing buffer after resize.
+        renderer.resetState(); renderer.setViewport(0,0,_gl.drawingBufferWidth,_gl.drawingBufferHeight); renderer.setScissorTest(false); renderer.render(world, camera); last = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.resetState();
       },
     },
   };

@@ -31,6 +31,7 @@ export interface Card {
   action?: Action;
   origin?: string;
   daily?: { date: string; kwh: number | null }[];
+  metrics?: {label:string;value:number|null;unit:string}[];
 }
 export interface Thread {
   id: string;
@@ -67,6 +68,7 @@ export function validCard(value: unknown): value is Card {
     ) &&
     [c.companyId, c.id, c.listingId].every((v) => v === undefined || isId(v)) &&
     (c.origin === undefined || typeof c.origin === 'string') &&
+    (c.metrics === undefined || (Array.isArray(c.metrics) && c.metrics.length <= 8 && c.metrics.every(m=>m && typeof m.label==='string' && m.label.length<=100 && typeof m.unit==='string' && m.unit.length<=24 && (m.value===null || Number.isFinite(m.value))))) &&
     (c.daily === undefined ||
       (Array.isArray(c.daily) &&
         c.daily.length <= 31 &&

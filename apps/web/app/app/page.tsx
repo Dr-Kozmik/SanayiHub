@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CandidateCard, Comparison, RelationItem } from '@/components/candidates';
 import { CommandBar } from '@/components/command-bar';
-import { EnergyChart } from '@/components/energy-chart';
+import { EnergyDashboard } from '@/components/energy-dashboard';
+import { SelectedCompany, SimVisuals } from '@/components/sim-visuals';
 import { Icon } from '@/components/icons';
 import { CompanyList } from '@/components/company-list';
 import { IndustrialMap, LOCATION_LABEL, type MapView, type Mode, type Role } from '@/components/industrial-map';
@@ -14,14 +15,14 @@ import { History, Results, Source } from '@/components/assistant';
 import { isId, readResult, type Thread } from '@/lib/assistant';
 import { ApiError, api, message, useApi } from '@/lib/api';
 import { num } from '@/lib/format';
-import type { AssistantResult, MapData, Match, Page, Origin, Relation } from '@/lib/types';
+import type { AssistantResult, Company, MapData, Match, Page, Origin, Relation } from '@/lib/types';
 
 /** Aday ilişkilerden en öncelikli beşi: verici koyu yeşil, alıcı açık yeşil. */
 function relationView(relations: Relation[], legend = true): MapView {
   const pairs = [...new Map(relations.map((r) => [`${r.giver.id}>${r.receiver.id}`, r])).values()].slice(0, 5); const roles: Record<string, Role> = {};
   for (const r of pairs) roles[r.receiver.id] = 'eligible';
   for (const r of pairs) roles[r.giver.id] = 'source';
-  return { roles, links: pairs.map((r) => ({ id: r.id, from: r.giver.id, to: r.receiver.id, review: false })), focus: Object.keys(roles), legend: legend && pairs.length ? [['source', 'Olası verici'], ['eligible', 'Olası alıcı']] : [] };
+  return { roles, links: pairs.map((r) => ({ id: r.id, from: r.giver.id, to: r.receiver.id, review: true })), focus: Object.keys(roles), legend: legend && pairs.length ? [['source', 'Olası verici'], ['eligible', 'Olası alıcı']] : [] };
 }
 function buildView(data: MapData, result: AssistantResult | null, mode: Mode, selected: string | null, relations: Relation[]): MapView {
   const links = data.connections.features.map(({ properties: p }) => ({ id: p.matchId, from: p.sourceId, to: p.targetId, review: p.status !== 'ELIGIBLE' }));
@@ -44,7 +45,7 @@ function buildView(data: MapData, result: AssistantResult | null, mode: Mode, se
     const who = result.direction === 'find_buyers' ? 'alıcı' : 'tedarikçi';
     return { roles, links: out.slice(-5), focus: [...(source ? [source] : []), ...result.authorizedEntityIds.filter(id=>visible.has(id))], legend: [['source', 'Firmam'], ['eligible', `Uygun ${who}`], ['review', 'İnceleme gerekli'], ['rejected', 'Elendi']] };
   }
-  if (result?.intent === 'energy_analysis') {
+  if (result?.energy) {
     const list = result.energy?.perCompany ?? [];
     const max = Math.max(1, ...list.map((c) => c.kwh));
     const roles: Record<string, Role> = mode === 'demo' ? Object.fromEntries(data.companies.filter((c) => c.origin === 'DEMO').map((c) => [c.id, 'nodata'])) : {};
@@ -119,7 +120,7 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
       setShowLinks(true); setComparing(false);
       setResult(r); setSelected(null);
       setTurns(v=>v.map((turn,i)=>i===v.length-1?{...turn,answer:r.message}:turn));
-      setSurface(r.intent==='symbiosis' || r.intent==='energy_analysis' || r.intent==='ecosystem_query' || (r.intent==='resource_match' && /harita|ilişki/i.test(text)) || r.intent==='search_available_capacity' ? 'map' : 'results');
+      setSurface(r.intent==='symbiosis' || !!r.energy || r.intent==='energy_analysis' || r.intent==='ecosystem_query' || (r.intent==='resource_match' && /harita|ilişki/i.test(text)) || r.intent==='search_available_capacity' ? 'map' : 'results');
       // İlan ve ölçümler yalnız örnek firmalardaysa örnek senaryo, değilse bütün firmaların göründüğü temsili yerleşim açılır.
       const main = r.candidates?.length ? r.candidates.map((c) => c.companyId) : (r.energy?.perCompany.map((c) => c.companyId) ?? []);
       const origins = new Map(map.data?.companies.map((c) => [c.id, c.origin]));
@@ -132,9 +133,9 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
       else setError(message(e));
     } finally { if (abort.current === current) setBusy(false); }
   };
-  const energy = result?.intent === 'energy_analysis' ? result.energy : undefined;
+  const energy = result?.energy;
   const picked = map.data?.companies.find((c) => c.id === selected);
-  const profile = useApi<{ relations: Relation[] }>(picked && picked.origin !== 'DEMO' ? `/companies/${picked.id}` : null);
+  const profile = useApi<Company>(picked ? `/companies/${picked.id}` : null);
   const relations = useMemo(() => (picked && profile.data ? profile.data.relations : []), [picked, profile.data]);
   const view = useMemo(() => (map.data ? buildView(map.data, result, mode, selected, relations) : null), [map.data, result, mode, selected, relations]);
   const firms = useMemo(() => map.data?.companies.filter((c) => c.origin !== 'DEMO') ?? [], [map.data]);
@@ -163,10 +164,10 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
   const quickButtons=<div className="flex flex-wrap gap-2">{quick.map(([q,icon,label])=><button key={label} disabled={busy||conflict} type="button" onClick={()=>ask(q)} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-primary hover:bg-blue-50 disabled:opacity-50"><Icon name={icon} size={15}/>{label}</button>)}</div>;
   const mapFrame=<section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white">
     <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3"><h2 className="flex items-center gap-2 font-bold"><Icon name="network" size={19}/> Endüstriyel Ağ</h2><span className="max-w-[50%] truncate text-xs text-muted">{zone.name}</span></div>
-    <div className="h-[54dvh] min-h-[390px] flex-1 overflow-hidden">
+    <div className="relative h-[clamp(380px,58dvh,700px)] shrink-0 overflow-hidden">
         <Async state={map}>{(data) => data.zone.demoScene !== 'aosb' || !view ? <NoGeometry data={data} result={result} /> : (
           <IndustrialMap data={data} mode={mode} view={view} selected={selected} own={companyId} onSelect={choose} showLinks={showLinks} framed>
-            <div data-map-overlay className="absolute left-3 top-3 w-64 rounded-2xl bg-white p-3.5 shadow-md sm:w-64">
+            <div data-map-overlay className="absolute left-3 top-3 w-[min(220px,62%)] max-h-[45%] overflow-y-auto rounded-xl bg-white p-2.5 shadow-md">
               <div role="group" aria-label="Harita modu" className="mb-3 flex rounded-xl bg-canvas p-1 text-xs font-bold">{([['geo', 'Gerçek'], ['schematic', 'Ağ'], ...(hasDemo ? [['demo', 'Örnek']] : [])] as [Mode, string][]).map(([m, label]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); if (picked && (picked.origin === 'DEMO') !== (m === 'demo')) setSelected(null); }} className={`min-h-8 flex-1 rounded-lg ${mode === m ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>)}</div>
               {picked ? <>
                 <div className="flex items-start justify-between gap-2"><p className="font-bold leading-snug">{picked.name}</p><button type="button" aria-label="Seçimi kapat" onClick={() => setSelected(null)} className="-mr-1 grid size-7 shrink-0 place-items-center rounded hover:bg-canvas"><Icon name="close" size={16} /></button></div>
@@ -197,11 +198,11 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
       {!chatActive ? <>
         <section className="space-y-3 rounded-xl border border-line bg-white p-3">{command}{quickButtons}</section>
         {error && <ErrorBox error={error}/>}
-        <div className="grid min-w-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
           {mapFrame}
-          <aside className="min-w-0 rounded-xl border border-line bg-white p-4">
+          <aside className="min-w-0 max-h-[calc(clamp(380px,58dvh,700px)+55px)] overflow-y-auto rounded-xl border border-line bg-white p-4">
             {firms.length > 0 && <div role="group" aria-label="Panel" className="mb-4 flex rounded-lg bg-canvas p-1 text-sm font-bold">{([['you', 'Senin için'], ['firms', `Firmalar (${firms.length})`]] as const).map(([t,label])=><button key={t} type="button" aria-pressed={tab===t} onClick={()=>setTab(t)} className={`min-h-9 flex-1 rounded-md ${tab===t?'bg-white text-ink shadow-sm':'text-muted'}`}>{label}</button>)}</div>}
-            {tab==='firms' && firms.length>0 ? <CompanyList companies={firms} selected={selected} onSelect={choose}/> : <><ForYou companyId={companyId}/><div className="mt-5 space-y-2 border-t border-line pt-4">{([['/app/ortak-satin-alma','layers','Ortak satın alma'],['/app/operasyonlar?sekme=kapasite','gear','Makine ve kapasite'],['/app/operasyonlar','truck','Operasyonlar']] as const).map(([href,icon,label])=><Link key={href} href={href} className="flex w-full items-center gap-3 rounded-lg border border-line p-3 text-left text-sm font-semibold hover:bg-blue-50"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-primary"><Icon name={icon}/></span><span className="flex-1">{label}</span><Icon name="right" size={16}/></Link>)}</div></>}
+            {picked ? <><div className="mb-2 flex justify-end"><button type="button" className="text-xs font-semibold text-primary" onClick={()=>setSelected(null)}>Seçimi kapat</button></div><SelectedCompany picked={picked} company={profile.data} loading={profile.loading} select={choose}/>{profile.error&&<ErrorBox error={profile.error.message} retry={profile.reload}/>}</> : tab==='firms' && firms.length>0 ? <CompanyList companies={firms} selected={selected} onSelect={choose}/> : <><ForYou companyId={companyId}/><div className="mt-5 space-y-2 border-t border-line pt-4">{([['/app/ortak-satin-alma','layers','Ortak satın alma'],['/app/operasyonlar?sekme=kapasite','gear','Makine ve kapasite'],['/app/operasyonlar','truck','Operasyonlar']] as const).map(([href,icon,label])=><Link key={href} href={href} className="flex w-full items-center gap-3 rounded-lg border border-line p-3 text-left text-sm font-semibold hover:bg-blue-50"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-primary"><Icon name={icon}/></span><span className="flex-1">{label}</span><Icon name="right" size={16}/></Link>)}</div></>}
           </aside>
         </div>
         {map.data && <div className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-3">{[['network',firms.length,'Araştırma ve firma kayıtları'],['pin',mapped,'Kaynaklı bina konumu'],['layers',map.data.companies.length-firms.length,'Örnek firma']] .map(([icon,value,label])=><div key={String(label)} className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-primary"><Icon name={icon as 'network'|'pin'|'layers'}/></span><div><p className="text-xl font-extrabold">{num(Number(value),0)}</p><p className="text-xs text-muted">{label}</p></div></div>)}</div>}
@@ -219,19 +220,14 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
         </section>
         <section className="min-w-0 rounded-xl border border-line bg-white p-3 sm:p-4">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line"><div role="group" aria-label="Sonuç görünümü" className="flex gap-2">{([['map','Harita'],['results','Sonuçlar']] as const).map(([key,label])=><button key={key} type="button" aria-pressed={surface===key} onClick={()=>setSurface(key)} className={`border-b-2 px-3 py-3 text-sm font-bold ${surface===key?'border-primary text-primary':'border-transparent text-muted'}`}>{label}</button>)}</div><button type="button" onClick={goHome} className="text-xs font-semibold text-primary">Genel görünüme dön</button></div>
-          {surface==='map' && mapFrame}
-          {result && <div className="mt-4 space-y-3" aria-live="polite" aria-busy={busy}>
+          {surface==='map' && <div className="grid min-w-0 items-start gap-3 2xl:grid-cols-[minmax(0,1fr)_300px]">{mapFrame}<aside className="min-w-0 space-y-3 2xl:max-h-[calc(clamp(380px,58dvh,700px)+55px)] 2xl:overflow-y-auto">{picked && <SelectedCompany picked={picked} company={profile.data} loading={profile.loading} select={mapSelect}/>} {result && <><div className="rounded-xl border border-line p-3"><h2 className="font-bold">{result.title}</h2><p className="mt-1 text-sm text-muted">{result.summary}</p><button type="button" className="mt-2 text-sm font-semibold text-primary" onClick={()=>setSurface('results')}>Tüm analiz ve sonuçlar →</button></div><SimVisuals result={result} select={mapSelect}/>{!result.energy&&!result.candidates?.length&&!result.research?.length&&!result.companies?.length&&<Results result={result} select={mapSelect}/>}</>}</aside></div>}
+          {result && surface==='results' && <div className="mt-4 space-y-3" aria-live="polite" aria-busy={busy}>
             <h2 className="text-xl font-bold">{studied ? `${result.material?.name.replace(' (demo)', '') ?? 'Malzeme'}: olası bağlantılar` : result.title}</h2>
             <p className="mt-2 text-sm text-muted">{studied ? 'Ekip araştırmasından gelen, doğrulanmamış aday ilişkiler. Haritada öncelikli beşi gösteriliyor.' : result.summary}</p>
             <Results result={result} select={mapSelect}/>{result.intent==='symbiosis' && <ButtonLink href="/app/simbiyoz">Tüm adayları incele</ButtonLink>}
             {energy && energy.totalKwh===null && <Empty>Bu dönemde ölçüm yok.</Empty>}
-            {energy && energy.totalKwh!==null ? <div className="mb-4">
-              <div className="flex items-end justify-between gap-2"><p className="text-4xl font-extrabold tracking-tight">{num(energy.totalKwh / 1000, 1)} <span className="text-lg">MWh</span></p>{energy.origins.map((o) => <OriginBadge key={o} origin={o} />)}</div>
-              <p className="mb-3 text-sm text-muted">Toplam elektrik, {energy.days} gün</p>
-              <EnergyChart daily={energy.daily} />
-              <p className="mt-2 text-xs text-muted">{energy.companyCount} firmanın {energy.measuredCount} tanesinde ölçüm var.</p>
-              {energy.anomalies.length > 0 && <div className="mt-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-950"><p className="font-bold">Dikkat gerektirenler</p><ul className="mt-1 space-y-1.5">{energy.anomalies.map((a) => <li key={a.companyId + a.type}><button type="button" className="text-left hover:underline" onClick={() => mapSelect(a.companyId)}><b>{a.name}:</b> {a.detail}</button></li>)}</ul></div>}
-            </div> : null}
+            {energy && energy.totalKwh!==null ? <EnergyDashboard e={energy}/> : <SimVisuals result={result} select={mapSelect}/>}
+
             {!studied && !!result.missingFields?.length && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Eksik bilgi: {result.missingFields.join(', ')}. Bu bilgiler tamamlanmadan eşleşme kesinleşmez.</p>}
             {studied && !!result.candidates?.some(c=>c.origin==='DEMO') && <div className="mb-3 [&>*]:w-full"><Button variant="secondary" onClick={() => setMode('demo')}>Örnek ilan sonuçlarını göster</Button></div>}
             {!studied && !!result.candidates?.length && <ul className="space-y-3">{result.candidates.map((c) => <CandidateCard key={c.listingId} c={c} active={c.companyId === selected} onSelect={() => mapSelect(c.companyId)} wide />)}</ul>}
