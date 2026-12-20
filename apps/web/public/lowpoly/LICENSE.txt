@@ -1,2 +1,2 @@
-models.json  : Kenney (https://kenney.nl) City Kit Industrial 2.0, Nature Kit 2.1, Car Kit 3.1. CC0 1.0. Renkler uyarlanmıştır.
-aosb.json    : © OpenStreetMap katkıcıları, ODbL 1.0 (https://www.openstreetmap.org/copyright). Erişim: 2026-12-20. Ağaç noktaları temsilidir.
+models.json  : Kenney (https://kenney.nl) Car Kit 3.1. CC0 1.0. Renkler uyarlanmıştır.
+aosb.json    : © OpenStreetMap katkıcıları, ODbL 1.0 (https://www.openstreetmap.org/copyright). Erişim: 2026-12-20. Kaldırım, çim, yaya geçidi, ağaç ve araçlar temsilidir.

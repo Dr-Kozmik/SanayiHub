@@ -8,7 +8,10 @@ export interface Me {
 export interface Zone { id: string; name: string; slug: string; demoScene: string | null; companies: { origin: Origin; count: number }[] }
 export interface Page<T> { total: number; page: number; pageSize: number; items: T[] }
 export interface FacilityProps { facilityId: string; sceneId: string | null; companyId: string; name: string; sector: string | null; origin: Origin; height: number | null; lat: number; lon: number; geoSource: string | null }
+export type LocationStatus = 'mapped_footprint' | 'address_point_candidate' | 'address_only' | 'unknown' | 'demo';
+export interface MapCompany { id: string; recordId: string | null; name: string; sector: string | null; origin: Origin; location: LocationStatus; addresses: { address: string; source: string; note: string }[] }
 export interface MapData {
+  companies: MapCompany[];
   zone: { id: string; name: string; demoScene: string | null }; missingLocation: number;
   facilities: { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: { type: 'Polygon'; coordinates: [number, number][][] }; properties: FacilityProps }[] };
   connections: { features: { geometry: { coordinates: [number, number][] }; properties: { matchId: string; sourceId: string; targetId: string; status: MatchStatus; material: string } }[] };

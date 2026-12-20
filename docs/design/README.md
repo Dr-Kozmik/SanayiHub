@@ -1,6 +1,6 @@
 # SİMBİYOZ design brief — web first
 
-> 2026-12-20, kullanıcı kararı: 3D harita renkli low-poly tarzda ve gerçek Antalya OSB yerleşimiyle yapılır; bunun için Three.js kullanılır. Renkler: lacivert menü, kırık beyaz zemin, mercan vurgu. Aşağıdaki Three.js ve soluk mavi-gri palet maddeleri bu kararla değişti. Ayrıntı: [lowpoly.md](lowpoly.md).
+> 2026-12-20, kullanıcı kararı: 3D harita gerçek Antalya OSB yerleşimiyle low-poly yapılır; bunun için Three.js kullanılır. Sahne renkleri ve firma konum kuralları için [lowpoly-map-v2.md](lowpoly-map-v2.md) geçerlidir. Renkler: lacivert menü, kırık beyaz zemin, mercan vurgu. Aşağıdaki Three.js ve soluk mavi-gri palet maddeleri bu kararla değişti. Ayrıntı: [lowpoly.md](lowpoly.md).
 
 ## Reference images (concepts, not data)
 

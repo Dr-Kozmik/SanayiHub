@@ -13,3 +13,13 @@
 body { margin: 0; background: var(--color-canvas); color: var(--color-ink); }
 button, select, summary { cursor: pointer; }
 :focus-visible { outline: 3px solid #7aa5ff; outline-offset: 2px; }
+
+/* Harita etiketleri: beyaz kutu ve çatıya inen kısa çizgi */
+.map-label { display: flex; flex-direction: column; align-items: center; font-family: var(--font-sans); color: var(--color-ink); cursor: pointer; }
+.map-label span { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 10px; background: #fff; box-shadow: 0 2px 8px rgb(20 32 74 / 0.22); font-size: 13px; font-weight: 800; line-height: 18px; white-space: nowrap; }
+.map-label span[data-role]::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--dot); }
+.map-label::after { content: ''; width: 2px; height: 16px; background: #fff; box-shadow: 0 0 2px rgb(20 32 74 / 0.5); }
+.map-label-on { z-index: 2; }
+.map-label-on span { background: var(--color-ink); color: #fff; }
+.map-cluster { display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 8px; border: 3px solid #fff; border-radius: 19px; background: #0766ef; box-shadow: 0 2px 8px rgb(20 32 74 / 0.3); color: #fff; font-family: var(--font-sans); font-size: 14px; font-weight: 800; cursor: pointer; }
+.map-label:focus-visible span, .map-cluster:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }

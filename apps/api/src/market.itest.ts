@@ -24,6 +24,8 @@ test('harita yalnız koordinatlı tesisleri ve görünür bağlantıları dönd�
   const { body } = await seller('GET', `/zones/${zoneId}/map`);
   assert.equal(body.facilities.features.length, 8);
   assert.ok(body.connections.features.length >= 2);
+  assert.equal(body.companies.length, (await seller('GET', `/companies?zoneId=${zoneId}`)).body.total, 'haritadaki liste bütün görünür firmaları içerir');
+  assert.ok(body.companies.every((c: any) => c.location === 'demo')); // eslint-disable-line @typescript-eslint/no-explicit-any
   assert.ok(body.facilities.features.every((f: any) => f.properties.origin === 'DEMO')); // eslint-disable-line @typescript-eslint/no-explicit-any
 });
 test('onaysız firma görünmez ve yayın yapamaz, taslak kaydedebilir', async () => {
