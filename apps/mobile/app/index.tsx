@@ -19,7 +19,7 @@ export default function Home() {
           style={{ flex: 1, justifyContent: 'center', minHeight: 46 }}
           onPress={() => go('chat')}
         >
-          <Text style={S.sub}>SİMBİO₂’ye sor</Text>
+          <Text style={S.sub}>SİMBİYOZ’a sor</Text>
         </Pressable>
         <B
           label="Sesli asistan"

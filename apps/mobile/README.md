@@ -1,4 +1,4 @@
-# SİMBİO₂ • Expo SDK 58
+# SİMBİYOZ • Expo SDK 58
 From repo root use Node 22.13+ (22.x) or 24.3+ (24.x) and pnpm 10.30.3. Run `pnpm install --filter @sanayihub/mobile`, then in apps/mobile run `nvm use` and `npx expo start --lan --clear`. On a trusted Wi-Fi network, connect both devices and scan the QR code with Expo Go 58 (Android) or Camera (iOS). The demo needs no .env file. To use an API copy .env.example to .env first. For Android emulator replace localhost with 10.0.2.2. For a phone use a reachable trusted LAN host in development or HTTPS staging. Keep /api/v1. Production requires HTTPS. Never put credentials in public config.
 
 ## Verification

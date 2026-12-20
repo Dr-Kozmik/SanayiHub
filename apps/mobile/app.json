@@ -1,7 +1,6 @@
 {
   "expo": {
-    "name": "SİMBİO₂",
-    "icon": "./assets/icon.png",
+    "name": "SİMBİYOZ",
     "slug": "sanayihub",
     "scheme": "sanayihub",
     "plugins": [

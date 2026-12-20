@@ -156,7 +156,7 @@ export function Chat() {
           <TextInput
             style={[S.field, { flex: 1 }]}
             maxLength={500}
-            placeholder="SİMBİO₂’ye yaz…"
+            placeholder="SİMBİYOZ’a yaz…"
             value={input}
             onChangeText={edit}
             onSubmitEditing={submit}
