@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Actor } from '../auth/actor.js';
-import { fold } from './intent.js';
+import { fold, parseQuantity } from './intent.js';
 import type { Memory } from './conversation.service.js';
 import { GeminiService } from './gemini.js';
 import { ToolRegistry } from './tool-registry.js';
@@ -24,7 +24,7 @@ function localTool(t: string) {
   if (/bekleyen/.test(t)) return 'get_pending_operations';
   if (/teklif/.test(t)) return 'get_my_offers';
   if (/harita/.test(t)) return 'get_zone_map_entities';
-  if (/ilan/.test(t)) return /taslak/.test(t) ? 'prepare_listing_draft' : /ilanim/.test(t) ? 'get_my_listings' : 'search_listings';
+  if (/ilan/.test(t)) return /tasla[kg]/.test(t) ? 'prepare_listing_draft' : /ilanim/.test(t) ? 'get_my_listings' : 'search_listings';
   return null;
 }
 export const unsafe = (text: string) =>
@@ -55,10 +55,21 @@ export class OrchestratorService {
     private gemini: GeminiService,
   ) {}
   async answer(actor: Actor, q: Query, memory?: Memory) {
+    const state = { attempted: false };
+    const result = await this.resolve(actor, q, state, memory);
+    const providerState = result.provider === 'gemini' ? 'gemini' : !q.allowExternalAI ? 'local'
+      : state.attempted ? 'fallback' : !this.gemini.enabled ? 'disabled' : 'deterministic';
+    return { ...result, providerState };
+  }
+  private async resolve(actor: Actor, q: Query, state: {attempted: boolean}, memory?: Memory) {
     const { text, zoneId } = q;
     const t = fold(text);
     // Only resolve references locally. Never append saved company data to the prompt.
-    const resolved = memory?.material && /bu malzeme|ayni malzeme|bu kaynak/.test(t) ? memory.material + ' ' + text : text;
+    const followUp = memory?.material && /bu malzeme|ayni malzeme|bu kaynak/.test(t);
+    const resolved = followUp ? [
+      memory.material, parseQuantity(text).quantity ? '' : memory.amount,
+      memory.direction === 'find_suppliers' ? 'tedarikçi' : '', text
+    ].join(' ') : text;
     const scope = { actor, text: resolved, zoneId };
     const run = (name: string, args: unknown = {}) => this.tools.run(scope, name, args);
     const generic = (intent: string, cards: Card[], summary?: string, provider = 'rules') => ({
@@ -80,6 +91,21 @@ export class OrchestratorService {
       query: text,
     });
     if (unsafe(text)) return generic('unsupported', [], 'Yalnızca yetkili platform verileriyle yardımcı olabilirim.');
+    if (/simbiyoz/.test(t) && /harita|potansiyel|firsat|iliski|baglanti|aginda/.test(t)) {
+      const graph = await this.tools.directory.opportunities(actor, {zoneId,page:1,pageSize:12});
+      const cards: Card[] = graph.items.map(r => ({
+        type: 'match', companyId: r.giver.id, title: r.giver.name,
+        detail: r.material.name + ' → ' + r.receiver.name + ' · ' + (r.receiverMaterial?.name ?? 'Bilinmiyor') + ' · ' + r.status,
+        action: 'FOCUS_MAP', origin: r.origin,
+        source: r.sourceUrl ?? r.giverSourceUrl ?? r.receiverSourceUrl ?? 'symbiosis/opportunities?zoneId=' + zoneId,
+      }));
+      return {
+        ...generic('symbiosis', cards, graph.total ? graph.total + ' aday ilişki bulundu. İlk ' + cards.length +
+          ' ilişki gösteriliyor. Güncel ticari işlem doğrulanmadı.' : missing),
+        research: graph.items, researchTotal: graph.total, title: 'Simbiyoz ağı',
+        authorizedEntityIds: [...new Set(graph.items.flatMap(r => [r.giver.id,r.receiver.id]))],
+      };
+    }
     const previous = memory?.selections ?? [];
     const ordinal = ['birinci', 'ikinci', 'ucuncu', 'dorduncu', 'besinci'].findIndex((x) => t.includes(x));
     const select = ordinal >= 0 ? ordinal : 0;
@@ -87,12 +113,23 @@ export class OrchestratorService {
       if (previous[select]?.companyId !== actor.companyId) return generic('energy_private', [], missing);
       return generic('get_my_energy_summary', await run('get_my_energy_summary'));
     }
-    if (/rezervasyon/.test(t) && /taslak|hazirla/.test(t)) {
+    if (/rezervasyon/.test(t) && /tasla[kg]|hazirla/.test(t)) {
       const choices = await run('search_available_capacity');
       const choice = choices[select];
       if (!choice?.id || (ordinal < 0 && choices.length > 1))
         return generic('capacity', choices, 'Önce kapasiteyi seçin. Örneğin “İkinci kapasite için rezervasyon taslağı hazırla”.');
       return generic('reservation_draft', await run('prepare_reservation_draft', { id: choice.id }));
+    }
+    if (/karsilastir/.test(t) && /firma|bunlar|lojistik|nakliye|tasima/.test(t) && !/enerji|tuketim/.test(t)) {
+      const ids = [...new Set(previous.map(c => c.companyId))].slice(0,5);
+      if (ids.length < 2) return generic('comparison', [], 'Önce en az iki firma seçin.');
+      const cards = await run('compare_companies', {ids});
+      const logistics = /lojistik|nakliye|tasima/.test(t);
+      return {
+        ...generic('comparison', cards.map(c => ({...c,listingId: previous.find(p => p.companyId === c.companyId)?.listingId})),
+          logistics ? 'Doğrulanmış taşıma fiyatı bulunmadığı için maliyet sıralaması yapılamadı. Firma sırası korundu.' : undefined),
+        missingFields: logistics ? ['Taşıyıcı fiyatı', 'Rota', 'Teslim zamanı'] : [],
+      };
     }
     if (/bunlardan|en uygun (uc|3)|ilk (uc|3)/.test(t)) {
       const cards: Card[] = [];
@@ -136,7 +173,28 @@ export class OrchestratorService {
     const name = localTool(t);
     const base = await this.tools.rules.query(actor, { ...q, text: resolved });
     const traditional = baseline(base);
+    if ('energy' in base && base.energy && /yuksek|en cok/.test(t) && /firma|tesis/.test(t)) {
+      const energy = base.energy;
+      const cards: Card[] = energy.perCompany.slice(0, 10).map(c => ({
+        type:'energy', companyId:c.companyId, title:c.name, detail:c.kwh.toLocaleString('tr-TR')+' kWh',
+        source:'energy/summary?zoneId='+zoneId+'&days='+energy.days, origin:energy.origins.join(', '), action:'SHOW_ENERGY_CHART',
+      }));
+      return {...base, cards, summary: cards.length ? 'Yalnızca erişilebilir ölçümler tüketim sırasıyla gösteriliyor.' : missing};
+    }
+    if (name === 'prepare_listing_draft' && actor.isCompanyAdmin && actor.companyZoneId === zoneId &&
+      'material' in base && base.material && base.quantity && parseQuantity(resolved).quantity) {
+      const supply = base.direction !== 'find_suppliers';
+      const draft = {
+        kind:supply?'SUPPLY':'NEED', materialId:base.material.id,materialName:base.material.name,
+        quantity:String(base.quantity), unit:base.unit, title:base.material.name+(supply?' arzı':' ihtiyacı'),
+      };
+      const cards:Card[] = [{type:'draft',title:draft.title,detail:draft.quantity+' '+draft.unit+' · Yayınlanmadı',
+        source:'materials/'+draft.materialId, action:'PREPARE_DRAFT'}];
+      return {...generic('listing_draft',cards),draft,material:base.material,
+        missingFields:['Kalite', 'Tarih aralığı', ...(supply?['Yasal sınıf']:[])]};
+    }
     if (q.allowExternalAI && this.gemini.enabled && (!traditional.length || name)) {
+      state.attempted = true;
       const result = await this.gemini.consult(actor, zoneId, text, { intent: memory?.intent, count: previous.length }, run);
       if (result?.length) {
         const answer = generic(name ?? 'tools', result, undefined, 'gemini');

@@ -1,3 +1,4 @@
+import { mappedPoint } from '../../directory/location.js';
 import { visibleCompanies } from '../../auth/actor.js';
 import { tool, company, byId, empty, companyCard } from './shared.js';
 import type { Card } from '../response.schema.js';
@@ -7,7 +8,7 @@ export const mapTools = [
     if (!c) return [];
     return c.facilities
       .flatMap((f): Card[] =>
-        f.lat === null || f.lon === null
+        f.lat === null || f.lon === null || (c.origin !== 'DEMO' && !mappedPoint(f))
           ? []
           : [
               {
