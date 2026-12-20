@@ -42,7 +42,7 @@ try {
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     const email=randomUUID()+'@example.test', password=randomUUID();
     await p.goto(base+'/login');
-    await p.getByRole('button',{name:/Kaydolun/}).click();
+    await p.getByRole('link',{name:/Kaydolun/}).click(); await p.waitForURL(/register/); await p.getByRole('heading',{name:'Yeni firma kaydı'}).waitFor();
     await p.locator('input[name=name]').fill('Test Kullanıcısı');
     await p.locator('input[name=companyName]').fill('Test '+randomUUID());
     await p.locator('select[name=zoneId]').selectOption({label:'Antalya Organize Sanayi Bölgesi'});

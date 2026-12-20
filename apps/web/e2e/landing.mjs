@@ -61,7 +61,7 @@ try {
   });
   await step('eski adresler sorgusuyla /app altına yönlenir, giriş ve kayıt açılır', async () => {
     for (const [from, to] of [['/giris', '/login'], ['/pazar?sekme=eslesme', '/app/pazar?sekme=eslesme'], ['/operasyonlar/teklif/x', '/app/operasyonlar/teklif/x'], ['/simbiyoz', '/app/simbiyoz']]) { const r = await page.request.get(base + from, { maxRedirects: 0 }); assert.equal(r.status(), 307, from); assert.equal(new URL(r.headers().location, base).href, base + to); }
-    const other = await page.context().newPage(); await other.goto(`${base}/app`); await other.waitForURL('**/login'); await other.getByRole('link', { name: /Kaydolun/ }).click(); await other.getByRole('heading', { name: 'Firma kaydı' }).waitFor(); await other.close();
+    const other = await page.context().newPage(); await other.goto(`${base}/app`); await other.waitForURL('**/login'); await other.getByRole('link', { name: /Kaydolun/ }).click(); await other.getByRole('heading', { name: 'Yeni firma kaydı' }).waitFor(); await other.close();
   });
   const phone = await visit(browser, 390, 844, { hasTouch: true, isMobile: true });
   await step('mobil menü açılır, Esc ile kapanır, bağlantı bölüme götürür', async () => {
