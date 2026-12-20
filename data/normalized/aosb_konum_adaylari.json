@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-12-20",
+  "region": "Antalya Organize Sanayi Bölgesi, Döşemealtı, Türkiye",
+  "note": "Araştırma kuyruğu; Facility importuna girmez. Harita adres adayları üçüncü taraf kaynaktan, gerçek bina doğrulanmadı. Üretimde kullanmadan sağlayıcı koşullarını ve bağımsız açık veri geometrisini doğrula. WGS84 [longitude, latitude].",
+  "candidates": [
+    {
+      "recordId": "AOSB-266",
+      "company": "Levent Kimya",
+      "status": "address_point_candidate",
+      "officialAddress": "Antalya OSB 1. Kısım 1. Cadde No:12",
+      "officialSource": "https://www.leventkimya.com/iletisim",
+      "researchPoint": [
+        30.611187,
+        37.076232
+      ],
+      "pointSources": [
+        "https://www.buldum.tr/antalya/dosemealti/levent-kimya",
+        "https://tesekkurvar.com/firma/levent-kimya"
+      ],
+      "inAosbBoundary": true,
+      "matchedOsmWayId": null,
+      "evidence": "Resmi adres ile üçüncü taraf işletme kaydı tutarlı; nokta mevcut OSM footprint'lerden hiçbirine düşmüyor. Tesis sınırı bilinmiyor.",
+      "confidence": "address-candidate"
+    },
+    {
+      "recordId": "AOSB-432",
+      "company": "Yörükoğlu Süt",
+      "status": "address_point_candidate",
+      "officialAddress": "Antalya OSB 3. Kısım 30. Cadde No:2",
+      "officialSource": "https://www.yorukoglusut.com.tr/tr/iletisim.html",
+      "researchPoint": [
+        30.622643,
+        37.065452
+      ],
+      "pointSources": [
+        "https://yandex.com.tr/maps/115733/dosemealti/house/30_cad_2/Z0kYcAViT0EEQF1tfXx3dHhmZg%3D%3D/"
+      ],
+      "inAosbBoundary": true,
+      "matchedOsmWayId": null,
+      "evidence": "Resmi adresle eşleşen adres noktası; şirket bina adı doğrulanmadı. Nokta hiçbir mevcut OSM footprint içine düşmüyor; 2/1 adresini kullanma.",
+      "confidence": "address-candidate"
+    },
+    {
+      "recordId": "AOSB-139",
+      "company": "CW Enerji",
+      "status": "address_only",
+      "officialAddress": "Antalya OSB 1. Kısım Atatürk Bulvarı No:20",
+      "officialSource": "https://erp.cw-enerji.com/files/CW-Enerji_05-05-2024.pdf#page=6",
+      "researchPoint": null,
+      "matchedOsmWayId": null,
+      "evidence": "Şirketin 2024 dokümanında belirtilen AOSB tesis adresi; güncel bina noktası doğrulanmadı.",
+      "confidence": "official-address"
+    },
+    {
+      "recordId": "AOSB-139",
+      "company": "CW Enerji",
+      "status": "address_only",
+      "officialAddress": "Antalya OSB 3. Kısım 33. Cadde No:7",
+      "officialSource": "https://erp.cw-enerji.com/files/CW-Enerji_05-05-2024.pdf#page=6",
+      "researchPoint": null,
+      "matchedOsmWayId": null,
+      "evidence": "Aynı firmanın ayrı AOSB tesis adresi; ASBAŞ tesisi dahil değil. Bina noktası doğrulanmadı.",
+      "confidence": "official-address"
+    }
+  ]
+}
