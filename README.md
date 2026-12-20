@@ -2,6 +2,10 @@
 
 # SİMBİYOZ · SanayiHub
 
+**Canlı web:** [sanayi.koraycalap.com](https://sanayi.koraycalap.com)  
+**Şifresiz deneme:** [Üç test hesabıyla giriş yap](https://sanayi.koraycalap.com/login)  
+**Android APK:** Yakında. APK yayımlandığında indirme bağlantısı burada paylaşılacak.
+
 ### Sanayi bölgeleri için akıllı endüstriyel iş birliği platformu
 
 **Kaynak paylaşımı · Yapay zekâ · Endüstriyel ağ · Lojistik · Sürdürülebilirlik**
