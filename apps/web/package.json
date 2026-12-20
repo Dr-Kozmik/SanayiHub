@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ui": "node e2e/smoke.mjs"
   },
   "dependencies": {
     "maplibre-gl": "6.23.0",
@@ -22,6 +23,7 @@
     "@types/react-dom": "19.2.5",
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.3",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3"
   }

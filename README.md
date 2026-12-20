@@ -266,14 +266,14 @@ SanayiHub/
 | Sıra | Teslimat | Durum |
 | --- | --- | --- |
 | P0 | Repo, pnpm, API/web iskeleti, Prisma/Compose, CI ve skill'ler | Temel kuruldu |
-| P1 | Veri inceleme/import, kimlik, firma yönetimi ve onboarding | Planlandı |
-| P2 | Kaynak pazaryeri, talep, bilgi grafı, Kaan'ın eşleştirme motoru | Planlandı |
-| P3 | Teklif, görüşme, lojistik ve etki hesaplama | Planlandı |
-| P4 | Dashboard, harita/ağ, genel AI asistanı, web tasarımı, güvenlik ve demo | Planlandı |
+| P1 | Veri inceleme/import, kimlik, firma yönetimi ve onboarding | Web V1 çalışıyor |
+| P2 | Kaynak pazaryeri, talep, bilgi grafı, Kaan'ın eşleştirme motoru | Web V1 çalışıyor |
+| P3 | Teklif, görüşme, lojistik ve etki hesaplama | Web V1 çalışıyor |
+| P4 | Dashboard, harita/ağ, genel AI asistanı, web tasarımı, güvenlik ve demo | Web V1 çalışıyor; güvenlik eksikleri HANDOFF'ta |
 | P5 | Expo mobil ve sesli asistana geçiş | Planlandı |
-| P6 | Enerji, kapasite, ortak satın alma, ısı/su simbiyozu | Planlandı |
+| P6 | Enerji analizi (V1 çalışıyor); kapasite, ortak satın alma, ısı/su simbiyozu | Kısmen |
 
-**Bir sonraki çalışma: UI/UX tasarımının kesinleştirilmesi.** Web portalı, ana kontrol paneli, endüstriyel ağ, pazaryeri ve AI deneyimi için ekran tasarımları üzerinde çalışılacak. Mobil deneyim web ile tutarlı, ancak mobil kullanıma özel olacak.
+Güncel durum ve sonraki adım: [HANDOFF](docs/plans/HANDOFF.md).
 
 ## Kurulum
 
@@ -287,13 +287,15 @@ cp .env.example .env
 corepack enable
 pnpm install --frozen-lockfile
 
-docker compose up -d postgres
-pnpm prisma:validate
-pnpm prisma:generate
-pnpm prisma:deploy
+# Demo girişini açmak için .env içinde DEMO_LOGIN_ENABLED=true yapın (yalnız yerel/sunum)
+pnpm setup:demo                  # PostgreSQL + migration + sentetik demo verisi (yinelenebilir)
+pnpm import:research             # araştırma CSV kontrolü; veritabanına yazmaz
+pnpm import:research --apply     # 454 Antalya OSB firmasını ayrı bölgeye aktarır
 
 pnpm dev
 ```
+
+Tarayıcıda `http://localhost:3000` adresini açın (oturum çerezi için `127.0.0.1` değil `localhost`). Demo verisi tamamen sentetiktir; 3D bölge gerçek ASBAŞ yerleşimi değildir.
 
 Mevcut sunucuda kurulum yaparken veritabanı, web ve API portlarının diğer projelerle çakışmadığını kontrol edin. Üretimde örnek parolaları değiştirin, API ve veritabanı erişimini kısıtlayın.
 
@@ -328,7 +330,7 @@ GEMINI_MAX_OUTPUT_TOKENS=1024
 GEMINI_MAX_INPUT_CHARS=12000
 ```
 
-Gerçek değerler yalnızca yerel `.env` veya sunucu secret yönetiminde tutulur. Gemini değişkenleri planlanan entegrasyon içindir; şu an çağrı yapacak sağlayıcı henüz geliştirilmemiştir.
+Gerçek değerler yalnızca yerel `.env` veya sunucu secret yönetiminde tutulur. Gemini yalnız `GEMINI_ENABLED=true`, anahtar ve model birlikte tanımlıysa ve kural tabanlı asistan isteği anlayamadıysa çağrılır; kapalıyken bütün akışlar çalışır. Canlı sağlayıcıyla henüz denenmemiştir.
 
 ### Kalite kontrolleri
 
@@ -336,11 +338,14 @@ Gerçek değerler yalnızca yerel `.env` veya sunucu secret yönetiminde tutulur
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:integration   # ayrı sanayihub_test veritabanını kullanır
 pnpm build
 pnpm prisma:validate
 ```
 
-P0'da bağımlılık kurulumu, Prisma validate/generate, lint, typecheck, iki API sağlık testi ve web/API production build doğrulandı. Docker ile gerçek PostgreSQL migration/ready testi ve VPS deployment henüz doğrulanmadı.
+Tarayıcı duman testi (`pnpm --filter @sanayihub/web test:ui`) kayıt oluşturur; API'yi adı `_test` ile biten bir veritabanına bağlayarak çalıştırın.
+
+Son doğrulama sonuçları HANDOFF dosyasındadır. VPS kurulumu henüz doğrulanmadı.
 
 ## Geliştirici ve AI ajan çalışma düzeni
 

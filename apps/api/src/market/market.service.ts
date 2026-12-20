@@ -25,7 +25,7 @@ export class MarketService {
   async listings(actor: Actor, q: { zoneId?: string; kind?: 'SUPPLY' | 'NEED'; search?: string; materialId?: string; mine?: boolean; page: number; pageSize: number }) {
     const where: Prisma.ListingWhereInput = {
       AND: [
-        q.mine ? { companyId: requireCompany(actor) } : { status: 'ACTIVE', company: { AND: [visibleCompanies(actor), q.zoneId ? { zoneId: q.zoneId } : {}] } },
+        q.mine ? { companyId: requireCompany(actor) } : { status: 'ACTIVE', reservedQuantity: { lt: this.db.listing.fields.quantity }, company: { AND: [visibleCompanies(actor), q.zoneId ? { zoneId: q.zoneId } : {}] } },
         q.kind ? { kind: q.kind } : {},
         q.materialId ? { materialId: q.materialId } : {},
         q.search ? { OR: [{ title: { contains: q.search, mode: 'insensitive' } }, { material: { name: { contains: q.search, mode: 'insensitive' } } }] } : {},
@@ -55,8 +55,10 @@ export class MarketService {
     const companyId = requireCompany(actor);
     if (publish) await this.assertPublishable(companyId);
     if (!(await this.db.material.findUnique({ where: { id: data.materialId } }))) throw new NotFoundException('Malzeme bulunamadı');
+    // Sentetik firmanın kaydı da sentetiktir; demo etiketi kaybolmaz.
+    const { origin } = await this.db.company.findUniqueOrThrow({ where: { id: companyId }, select: { origin: true } });
     const row = await this.db.$transaction(async (tx) => {
-      const created = await tx.listing.create({ data: { ...data, companyId, origin: 'USER', status: publish ? 'ACTIVE' : 'DRAFT' } });
+      const created = await tx.listing.create({ data: { ...data, companyId, origin: origin === 'DEMO' ? 'DEMO' : 'USER', status: publish ? 'ACTIVE' : 'DRAFT' } });
       await audit(tx, actor, 'listing.create', created.id);
       return created;
     });
