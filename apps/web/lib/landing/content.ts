@@ -39,7 +39,7 @@ export const DEMO: Record<DemoKey, DemoAnswer> = {
   route: {
     question: 'Ortak lojistik rotası oluştur.', say: 'Aynı alıcıya giden iki yükü tek araçta topladım. Rota OpenStreetMap yol ağında hesaplandı.',
     rows: [{ name: '1. Alüminyum doğrama', note: 'Kırpık, 500 kg', tag: 'Yükleme', ok: true }, { name: '2. Talaşlı imalat', note: 'Talaş, 300 kg', tag: 'Yükleme', ok: true }, { name: '3. Alüminyum döküm', note: 'Toplam 800 kg', tag: 'Teslim', ok: true }],
-    missing: 'Trafik, araç ölçüsü ve tek yönler hesaba katılmadı.', next: 'Bugünkü uygulama taşıyıcıyı kapasite ve tarifeye göre önerir. Çok duraklı rota planı geliştirme aşamasında.',
+    missing: 'Trafik, araç ölçüsü ve tek yönler hesaba katılmadı.', next: 'Uygulama birleşebilecek sevkiyatları kapasite ve saat aralığına göre önerir. Mesafeyi şimdilik kuş uçuşu hesaplar.',
   },
 };
 export const DEMO_ORDER: DemoKey[] = ['supply', 'buyers', 'energy', 'network', 'route'];
@@ -49,8 +49,8 @@ export const FAQ: [string, string][] = [
   ['Geleneksel atık pazaryerlerinden farkı nedir?', 'Pazaryerinde birinin ilan açmasını beklersiniz. SİMBİYOZ, firmaların girdi, çıktı ve üretim süreçlerinden bir bilgi grafı kurar ve ilan açılmamış ilişkileri de aday olarak gösterir.'],
   ['Yapay zekâ firmaları nasıl eşleştiriyor?', 'Uyum kararını denetlenebilir kurallar verir: malzeme, kalite, miktar, tarih ve yasal sınıf. Dil modeli yalnız sorunuzu anlamak ve sonucu açıklamak için kullanılır; kapalı olduğunda da temel sorgular çalışır.'],
   ['Hangi şirketler sisteme katılabilir?', 'Tanımlı bir sanayi bölgesinde faaliyet gösteren üreticiler kayıt olabilir. Kaydı bölge yönetimi onaylar.'],
-  ['Firma bilgilerim güvende mi?', 'Yetkiler sunucuda denetlenir ve teklifleriniz yalnız taraflara açıktır. E-posta doğrulama, parola sıfırlama ve iki adımlı giriş henüz yok. Bu yüzden gizli üretim verilerinizi şimdilik yüklemenizi önermiyoruz.'],
-  ['Lojistik organizasyonu nasıl çalışıyor?', 'Anlaşmadan sonra sevkiyat açılır, yüke uygun taşıyıcılar kapasite ve tarifeyle listelenir, yükleme ve teslim onayla kaydedilir. SİMBİYOZ taşıma yapmaz. Çok duraklı ortak rota geliştirme aşamasında.'],
+  ['Firma bilgilerim güvende mi?', 'Yetkiler sunucuda denetlenir ve teklifleriniz yalnız taraflara açıktır. Parola sıfırlama ve iki adımlı girişin web ekranları henüz tamamlanmadı. Bu yüzden gizli üretim verilerinizi şimdilik yüklemenizi önermiyoruz.'],
+  ['Lojistik organizasyonu nasıl çalışıyor?', 'Anlaşmadan sonra sevkiyat açılır, yüke uygun taşıyıcılar kapasite ve tarifeyle listelenir, yükleme ve teslim onayla kaydedilir. Aynı saatlere denk gelen yükler için ortak sevkiyat önerilir. SİMBİYOZ taşıma yapmaz, mesafeler şimdilik kuş uçuşudur.'],
   ['Enerji tüketim verileri nereden geliyor?', 'Firmanın yüklediği CSV dosyasından veya elle girdiği kayıtlardan. Canlı sayaç bağlantısı yok. Bu sayfadaki enerji grafikleri örnek senaryodur.'],
   ['Antalya OSB verileri gerçek mi?', 'Firma listesi, malzeme akışları ve bina tabanları açık kaynaklardan derlendi ve kaynaklarıyla saklanıyor. Akışların çoğu teknik çıkarımdır. Bu çalışma bölge yönetimiyle yapılmış bir anlaşma anlamına gelmez.'],
   ['Önerilen simbiyoz ilişkileri doğrulanmış mı?', 'Hayır, neredeyse tamamı araştırma adayıdır. Kullanılmadan önce firma onayı, malzeme analizi ve gerekiyorsa yasal izin ister.'],

@@ -8,7 +8,7 @@ const ITEMS: [string, string, string, string][] = [
   ['pazar', 'Kaynak pazaryeri', 'Fazla stok, yan ürün ve ihtiyaç aynı yerde.', 'İlan miktarı, kalitesi, tarihi ve yasal sınıfıyla açılır. Teklif ve karşı teklif platformda yürür.'],
   ['firma', 'Firma ve üretim ekosistemi', 'Her firmanın ne ürettiği, ne aldığı, ne verebildiği.', 'Profiller ürün, süreç, girdi ve çıktıdan oluşur. Örnek, araştırma ve firma kaydı birbirinden ayrı etiketlenir.'],
   ['harita', '3D dijital sanayi haritası', 'Bölgenin gerçek yolları ve bina tabanları üzerinde.', 'Firmaları, bağları ve enerjiyi aynı haritada görürsünüz. Konumu doğrulanmamış firma temsili olarak işaretlenir.'],
-  ['lojistik', 'Lojistik organizasyonu', 'Anlaşmadan teslim onayına kadar sevkiyat takibi.', 'Yüke uygun taşıyıcı, kapasite ve tahmini ücretle listelenir. Yükleme ve teslim iki tarafın onayıyla kapanır.'],
+  ['lojistik', 'Ortak lojistik organizasyonu', 'Anlaşmadan teslim onayına kadar sevkiyat takibi.', 'Yüke uygun taşıyıcı, kapasite ve tahmini ücretle listelenir. Saatleri ve yönü uyan yükler için ortak sevkiyat önerilir.'],
   ['enerji', 'Enerji ve karbon analizi', 'Tüketim, tepe yük ve üretim dışı tüketim.', 'Kayıtlar CSV ile veya elle girilir. Karbon hesabı hangi katsayıyı kullandığını söyler; katsayı yoksa sonuç üretmez.'],
   ['yonetim', 'Bölge yönetim paneli', 'Başvurular, görünürlük ve veri güveni tek ekranda.', 'Yönetim firmaları onaylar ve toplu göstergeleri izler. Firmaların özel tekliflerini görmez.'],
 ];

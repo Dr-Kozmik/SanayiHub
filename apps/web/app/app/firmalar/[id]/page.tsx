@@ -12,7 +12,7 @@ export default function CompanyPage({ params }: { params: Promise<{ id: string }
   const { id } = use(params);
   const company = useApi<Company>(`/companies/${id}`);
   return <Async state={company}>{(c) => <>
-    <PageHeader title={c.name}>{c.canEdit && <ButtonLink href="/app/ayarlar">Profili düzenle</ButtonLink>}</PageHeader>
+    <PageHeader title={c.name}>{<ButtonLink variant="secondary" href={`/app/simbiyoz?firma=${c.id}`}>Simbiyoz ağı</ButtonLink>}{c.canEdit && <ButtonLink href="/app/ayarlar">Profili düzenle</ButtonLink>}</PageHeader>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-4">
         <Panel title="Kaynak akışları">{c.flows.length ? [['OUTPUT', 'Çıktılar'], ['INPUT', 'Girdiler']].map(([dir, title]) => { const flows = c.flows.filter((f) => f.direction === dir); return flows.length > 0 && (

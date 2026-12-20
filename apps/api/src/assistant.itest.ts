@@ -194,3 +194,89 @@ test('araç döngüsü yetkiyi yeniden kontrol eder, kaynaksız cevabı ve beşi
     process.env = prior;
   }
 });
+
+test('geçmiş kapsamı, revizyon yarışması, miktar belleği ve yayınsız taslak', async () => {
+  const text = 'Elimde 500 kg alüminyum var, kimlere satabilirim?';
+  const first = responseSchema.parse((await ask(text)).body);
+  const conversationId = first.conversationId;
+  assert.equal(first.revision, 1);
+  assert.equal(first.providerState,'local');
+  assert.ok(first.cards.length >= 2);
+  const list = '/assistant/conversations?zoneId='+zoneId;
+  const detail = '/assistant/conversations/'+conversationId+'?zoneId='+zoneId;
+  assert.ok((await seller('GET',list)).body.some((c:{id:string;title:string})=>c.id===conversationId && c.title===text));
+  assert.equal((await other('GET',detail)).status,404);
+  assert.equal((await seller('GET',detail.replace(zoneId,randomUUID()))).status,404);
+  assert.equal((await seller('GET',list+'&userId='+randomUUID())).status,400);
+  const follow = () => seller('POST','/assistant/query',{zoneId, conversationId, expectedRevision:1,text:'İkinciyi göster'});
+  const responses = await Promise.all([follow(),follow()]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+  assert.equal(responses.find(r=>r.status===200)?.body.cards[0].companyId,first.cards[1]?.companyId);
+  assert.equal((await follow()).status,409);
+  const history = (await seller('GET',detail)).body;
+  assert.equal(history.revision,2);
+  assert.deepEqual(history.messages.map((m:{turn:number})=>m.turn),[1,2]);
+  assert.deepEqual(history.messages[0].sources,first.sources);
+  const draft = (await ask('Bu malzeme için ilan taslağı oluştur.', conversationId)).body;
+  assert.equal(draft.status,'draft');
+  assert.equal(draft.draft.quantity,'500');
+  assert.equal(draft.draft.unit,'kg');
+  assert.ok(draft.actions.includes('PREPARE_DRAFT'));
+  const fresh = (await seller('POST','/assistant/query',{zoneId,text:'İkinciyi göster',allowExternalAI:true})).body;
+  assert.notEqual(fresh.conversationId,conversationId);
+  assert.equal(fresh.providerState,'disabled');
+  assert.equal(fresh.cards.length,0);
+  const costs = (await ask('Bu firmaları lojistik maliyetlerine göre karşılaştır.',(await ask(text)).body.conversationId)).body;
+  assert.equal(costs.intent,'comparison');
+  assert.ok(costs.missingFields.includes('Taşıyıcı fiyatı'));
+});
+
+test('ilan gerektirmeyen ağda bağımsız kanıtlar, gizli akış, eski alıcı ve sayfalama', async () => {
+  const zone = await t.db.industrialZone.create({data:{slug:randomUUID(),name:'Ağ'}});
+  const company = (name:string, visibility:'PRIVATE'|'PUBLIC'='PUBLIC') => t.db.company.create({
+    data:{zoneId:zone.id,name,status:'ACTIVE',visibility,origin:'USER'},
+  });
+  const giver = await company('G');
+  const receiver = await company('R');
+  const hidden = await company('H','PRIVATE');
+  const material = (name:string) => t.db.material.create({data:{name,externalId:randomUUID(),category:'test',origin:'USER'}});
+  const a = await material('A');
+  const b = await material('B');
+  const edge = {giverId:giver.id,receiverId:receiver.id,giverMaterialId:a.id,evidence:'INFERRED' as const,
+    status:'İnceleme',priority:'1',giverEvidence:'REPORTED' as const,receiverEvidence:'UNKNOWN' as const,
+    giverForm:'katı',receiverForm:'toz',intermediaryFacilityStatus:'İnceleme gerekli'};
+  await t.db.researchRelation.createMany({data:[
+    {...edge,externalId:randomUUID(),receiverMaterialId:b.id},
+    {...edge,externalId:randomUUID(),priority:'2'},
+    {...edge,externalId:randomUUID(),receiverId:hidden.id},
+  ]});
+  const input = {materialId:a.id,companyId:receiver.id,origin:'USER' as const,evidence:'REPORTED' as const,
+    direction:'INPUT' as const,flowType:'ANA_HAMMADDE'};
+  await t.db.resourceFlow.createMany({data:[
+    {...input,companyId:giver.id,direction:'OUTPUT',flowType:'YAN_URUN'},
+    {...input,companyId:giver.id},input,{...input,visibility:'PRIVATE'},{...input,companyId:hidden.id},
+  ]});
+  const url = '/symbiosis/opportunities?zoneId='+zone.id;
+  const graph = (await seller('GET',url)).body;
+  assert.equal(graph.total,3);
+  assert.ok(!JSON.stringify(graph).includes(hidden.id));
+  const [research, legacy, flow] = graph.items;
+  assert.equal(research.giverMaterial.id,a.id);
+  assert.equal(research.receiverMaterial.id,b.id);
+  assert.equal(research.giverEvidence,'REPORTED');
+  assert.equal(research.receiverEvidence,'UNKNOWN');
+  assert.equal(legacy.receiverMaterial,null);
+  assert.equal(flow.origin,'FLOW');
+  assert.equal(flow.evidence,'INFERRED');
+  assert.equal(flow.distanceM,null);
+  assert.equal(flow.economics,null);
+  assert.equal(flow.impact,null);
+  assert.equal((await seller('GET',url+'&materialId='+b.id)).body.total,1);
+  assert.equal((await seller('GET',url+'&page=3&pageSize=1')).body.items[0].id,flow.id);
+  assert.equal((await seller('GET',url+'&companyId='+hidden.id)).body.total,0);
+  const answer = (await seller('POST','/assistant/query',{zoneId:zone.id,text:'Bölgedeki potansiyel simbiyoz ilişkilerini haritada göster.'})).body;
+  assert.equal(answer.intent,'symbiosis');
+  assert.deepEqual(answer.authorizedEntityIds,[giver.id,receiver.id]);
+  assert.deepEqual(answer.actions,['FOCUS_MAP']);
+  assert.equal(answer.research.length,3);
+});

@@ -1,4 +1,8 @@
-# Web V1
+# Web V1.1
+
+[Çalışma listesi](V1.1-REMAINING.md) · [Doğrulama ve devralma](HANDOFF.md). Öncelik web ve ortak API. Üretime dağıtım, ücretli model çağrısı ve yeni V2 modülleri kapsam dışı.
+
+## Önceki Web V1
 Kapsam: [implementation.md](implementation.md) A–H. Durum, test sonuçları ve sonraki adım: [HANDOFF.md](HANDOFF.md).
 Kapsam dışı: üretim kurulumu, ücretli Gemini çağrısı, Expo.
 

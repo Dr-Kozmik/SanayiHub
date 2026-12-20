@@ -1,38 +1,41 @@
-import { ConflictException, HttpException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { consume, demoAllowed, issue, limit } from './security.js';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { DbService } from '../db.service.js';
 import type { Actor } from './actor.js';
 import { hashPassword, hashToken, newToken, verifyPassword } from './password.js';
 
 export const SESSION_MS = 12 * 60 * 60 * 1000;
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_FAILURES = 8;
-
 @Injectable()
 export class AuthService {
-  private readonly failures = new Map<string, { count: number; until: number }>();
   constructor(private readonly db: DbService) {}
 
-  async login(email: string, password: string, ip: string) {
-    const key = `${ip}|${email}`;
-    const now = Date.now();
-    const failed = this.failures.get(key);
-    if (failed && failed.until > now && failed.count >= MAX_FAILURES)
-      throw new HttpException('Çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.', 429);
+  async login(email: string, password: string, ip: string, code?:string) {
+    await limit(this.db,'login',email,ip,12);
     const user = await this.db.user.findUnique({ where: { email } });
     // Kullanıcı yoksa da hash hesaplanır; yanıt süresi e-posta varlığını sızdırmaz.
     const valid = await verifyPassword(password, user?.passwordHash ?? 'AAAA.AAAA');
-    if (!user || !valid) {
-      if (this.failures.size > 5000) this.failures.clear();
-      this.failures.set(key, { count: failed && failed.until > now ? failed.count + 1 : 1, until: now + WINDOW_MS });
-      throw new UnauthorizedException('E-posta veya parola hatalı');
+    if (!user || !valid) throw new UnauthorizedException('E-posta veya parola hatalı');
+    if (user.mfaEnabled) {
+      if (!code) {
+        await this.db.$transaction(tx=>issue(tx,'MFA',email));
+        throw new UnauthorizedException('E-posta koduyla tekrar giriş yapın.');
+      }
+      await this.db.$transaction(tx=>consume(tx,code.startsWith('R-')?'RECOVERY':'MFA',code,email));
     }
-    this.failures.delete(key);
-    return this.createSession(user.id);
+    return this.createSession(user.id,user.passwordHash);
+  }
+
+  async join(input:{name:string;email:string;password:string}) {
+    const passwordHash=await hashPassword(input.password);
+    const created=await this.db.user.createMany({data:{name:input.name,email:input.email,passwordHash},skipDuplicates:true});
+    if(!created.count) throw new ConflictException('Bu e-posta zaten kayıtlı');
+    const user=await this.db.user.findUniqueOrThrow({where:{email:input.email}});
+    return this.createSession(user.id,passwordHash);
   }
 
   /** Parolasız demo oturumu; yalnız DEMO_LOGIN_ENABLED=true iken ve yalnız isDemo hesaplar için. */
   async demoLogin(email: string) {
-    if (process.env.DEMO_LOGIN_ENABLED !== 'true') throw new NotFoundException();
+    if (!demoAllowed()) throw new NotFoundException();
     const user = await this.db.user.findFirst({ where: { email, isDemo: true } });
     if (!user) throw new NotFoundException('Demo hesabı bulunamadı');
     return this.createSession(user.id);
@@ -40,6 +43,8 @@ export class AuthService {
 
   async register(input: { name: string; email: string; password: string; companyName: string; sector?: string; zoneId: string }) {
     if (!(await this.db.industrialZone.findUnique({ where: { id: input.zoneId } }))) throw new NotFoundException('Bölge bulunamadı');
+    if (await this.db.company.findFirst({where:{zoneId:input.zoneId,name:{equals:input.companyName,mode:'insensitive'},origin:'RESEARCH'}}))
+      throw new ConflictException('Firma kayıtlı. Mevcut firma hesabı açıp yetki talep edin.');
     if (await this.db.user.findUnique({ where: { email: input.email } })) throw new ConflictException('Bu e-posta zaten kayıtlı');
     const passwordHash = await hashPassword(input.password);
     const user = await this.db.user.create({
@@ -56,10 +61,14 @@ export class AuthService {
     return this.createSession(user.id);
   }
 
-  private async createSession(userId: string) {
+  private async createSession(userId: string,passwordHash?:string) {
     const token = newToken();
     await this.db.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
-    await this.db.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + SESSION_MS) } });
+    await this.db.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
+      if(passwordHash && !await tx.user.findFirst({where:{id:userId,passwordHash}})) throw new UnauthorizedException();
+      await tx.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + SESSION_MS) } });
+    });
     return token;
   }
   async logout(token: string | null) {
@@ -78,6 +87,7 @@ export class AuthService {
     const member = user.memberships.find((m) => m.companyId);
     return {
       userId: user.id, name: user.name, email: user.email, isPlatformAdmin: user.isPlatformAdmin,
+      specialty:member?.specialty,
       companyId: member?.companyId ?? null,
       companyZoneId: member?.company?.zoneId ?? null,
       isCompanyAdmin: member?.role === 'COMPANY_ADMIN',

@@ -35,6 +35,7 @@ export class AssistantService {
     if ('draft' in result && result.draft) actions.push('PREPARE_DRAFT');
     const output = responseSchema.omit({ conversationId: true }).parse({
       ...result,
+      revision: state.revision + 1,
       summary,
       message: summary,
       status,
@@ -55,6 +56,8 @@ export class AssistantService {
       input,
       {
         selections,
+        amount: 'quantity' in result && 'unit' in result ? result.quantity ? String(result.quantity).replace('.', ',') + ' ' + result.unit : undefined : state.context?.amount,
+        direction: 'direction' in result ? result.direction === 'find_suppliers' ? 'find_suppliers' : 'find_buyers' : state.context?.direction,
         material:
           'material' in result && result.material
             ? z.object({ name: z.string() }).parse(result.material).name

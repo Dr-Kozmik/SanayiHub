@@ -23,6 +23,11 @@ export interface Candidate {
   grade: string | null; acceptedGrades: string[]; distanceM: number | null; status: MatchStatus; score: number; checks: Check[]; components: Component[];
 }
 export interface Relation {
+  giverMaterial?: Ref; receiverMaterial?: Ref | null; giverEvidence?: string | null; receiverEvidence?: string | null;
+  giverForm?: string | null; receiverForm?: string | null; giverScope?: string | null; receiverScope?: string | null;
+  giverFlowType?: string | null; receiverFlowType?: string | null; giverSourceUrl?: string | null; receiverSourceUrl?: string | null;
+  intermediaryFacilityStatus?: string | null; distanceM?: number | null; origin?: 'RESEARCH' | 'FLOW';
+  review?: string[]; economics?: string | null; impact?: string | null;
   id: string; giver: Ref; receiver: Ref; material: Ref; status: string; priority: string; preprocessing: string | null; rationale: string | null; toVerify: string | null; evidence: string; sourceUrl: string | null;
 }
 export interface Energy {
@@ -33,7 +38,10 @@ export interface Energy {
   aggregate: { suppressed: boolean; minimum?: number; companies?: number; kwh?: number } | null;
 }
 export interface AssistantResult {
-  intent: 'overview' | 'resource_match' | 'energy_analysis' | 'ecosystem_query' | 'operations' | 'unsupported'; provider: 'rules' | 'gemini'; query: string; zoneId: string;
+  conversationId: string; revision: number; providerState: 'local'|'disabled'|'deterministic'|'fallback'|'gemini';
+  status: 'ok'|'missing_data'|'unsupported'|'draft'; message: string; sources: string[];
+  cards: import('./assistant').Card[]; actions: import('./assistant').Action[];
+  intent: string; provider: 'rules' | 'gemini'; query: string; zoneId: string;
   title: string; summary: string; suggestions: string[]; authorizedEntityIds: string[]; missingFields?: string[];
   candidates?: Candidate[]; research?: Relation[]; sourceCompanyId?: string | null; sourceListingId?: string | null; direction?: 'find_buyers' | 'find_suppliers'; quantity?: number | null; unit?: string; material?: Ref;
   draft?: { kind: 'SUPPLY' | 'NEED'; materialId: string; materialName: string; quantity: string; unit: string; title: string } | null;

@@ -3,7 +3,7 @@ import { visibleCompanies, type Actor } from '../auth/actor.js';
 import type { Unit } from '../common/units.js';
 import { DbService } from '../db.service.js';
 import { EnergyService } from '../energy/energy.service.js';
-import { MatchingService, type Candidate, type ListingFull } from '../matching/matching.service.js';
+import { facilitySelection, MatchingService, type Candidate, type ListingFull } from '../matching/matching.service.js';
 import type { SupplySide } from '../matching/engine.js';
 import { detectIntent, findMaterials, fold, type Intent } from './intent.js';
 
@@ -23,7 +23,7 @@ const listingInclude = {
       zoneId: true,
       origin: true,
       status: true,
-      facilities: { select: { lat: true, lon: true }, take: 1 },
+      facilities: facilitySelection,
     },
   },
 } as const;
@@ -159,7 +159,7 @@ export class RulesService {
                 name: '',
                 zoneId,
                 facilities: actor.companyId
-                  ? await this.db.facility.findMany({ where: { companyId }, select: { lat: true, lon: true }, take: 1 })
+                  ? await this.db.facility.findMany({ where: { companyId }, ...facilitySelection })
                   : [],
               },
             } as unknown as ListingFull);
@@ -218,7 +218,10 @@ export class RulesService {
       sourceCompanyId: actor.companyId,
       sourceListingId: own?.id ?? null,
       missingFields,
-      authorizedEntityIds: [...new Set(candidates.filter((c) => c.result.status !== 'REJECTED').map((c) => c.listing.companyId))],
+      authorizedEntityIds: [...new Set([
+        ...candidates.filter((c) => c.result.status !== 'REJECTED').map((c) => c.listing.companyId),
+        ...research.flatMap(r => [r.giver.id, r.receiver.id]),
+      ])],
       candidates: candidates.slice(0, 20).map((c) => ({
         listingId: c.listing.id,
         companyId: c.listing.companyId,

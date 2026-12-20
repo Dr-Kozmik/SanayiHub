@@ -3,6 +3,7 @@ export const querySchema = z.strictObject({
   zoneId: z.uuid(),
   text: z.string().trim().min(1).max(500),
   conversationId: z.uuid().optional(),
+  expectedRevision: z.number().int().nonnegative().optional(),
   allowExternalAI: z.boolean().default(false),
 });
 export type Query = z.infer<typeof querySchema>;
@@ -37,6 +38,8 @@ export const missing = 'Bu bilgi mevcut verilerimizde bulunmuyor';
 export const responseSchema = z
   .object({
     conversationId: z.uuid(),
+    revision: z.number().int().positive(),
+    providerState: z.enum(['local','disabled','deterministic','fallback','gemini']),
     status: z.enum(['ok', 'missing_data', 'unsupported', 'draft']),
     message: z.string(),
     summary: z.string(),

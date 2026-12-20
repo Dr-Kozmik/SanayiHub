@@ -17,7 +17,7 @@ function List({ zoneId }: { zoneId: string }) {
   const list = useApi<Page<Row>>(`/companies?${query}`);
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setQ({ ...q, search: String(new FormData(e.currentTarget).get('search')).trim(), page: 1 }); };
   return <>
-    <PageHeader title="Firma Ağı" />
+    <PageHeader title="Firma Ağı"><Link className="font-semibold text-primary" href="/app/simbiyoz">Simbiyoz ağını incele</Link></PageHeader>
     <Panel>
       <form onSubmit={submit} className="mb-4 flex flex-col gap-2 sm:flex-row">
         <input name="search" aria-label="Firma ara" placeholder="Firma adı" maxLength={100} className={inputClass} />

@@ -17,6 +17,13 @@ export class AuthGuard implements CanActivate {
     if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [ctx.getHandler(), ctx.getClass()])) return true;
     const actor = await this.auth.resolve(readToken(request));
     if (!actor) throw new UnauthorizedException('Oturum açmanız gerekiyor');
+    const resource = request.path.split('/')[3]?.toLowerCase();
+    if (!actor.isCompanyAdmin && actor.specialty) {
+      if ((resource==='shipments' && actor.specialty!=='LOGISTICS') ||
+          (resource==='energy' && actor.specialty!=='ENERGY') ||
+          ((resource==='offers' || (resource==='listings' && request.method!=='GET')) && actor.specialty!=='PROCUREMENT'))
+        throw new ForbiddenException('Görev kapsamınız dışında.');
+    }
     request.actor = actor;
     return true;
   }

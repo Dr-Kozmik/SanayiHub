@@ -9,6 +9,7 @@ export interface Actor {
   isPlatformAdmin: boolean;
   companyId: string | null;
   companyZoneId: string | null;
+  specialty?: 'PROCUREMENT'|'LOGISTICS'|'ENERGY'|null;
   isCompanyAdmin: boolean;
   managedZoneIds: string[];
 }
