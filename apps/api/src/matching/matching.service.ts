@@ -1,15 +1,21 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { managesZone, visibleCompanies, type Actor } from '../auth/actor.js';
+import { mappedPoint } from '../directory/location.js';
 import { distanceM } from '../common/geo.js';
 import { DbService } from '../db.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { evaluate, RULES_VERSION, type MatchResult, type SupplySide } from './engine.js';
 
+export const facilitySelection = { select: { lat: true, lon: true, geoSource: true, footprint: true }, take: 2 } as const;
 const include = {
   material: { select: { id: true, name: true } },
-  company: { select: { id: true, name: true, zoneId: true, origin: true, status: true, facilities: { select: { lat: true, lon: true }, take: 1 } } },
+  company: { select: { id: true, name: true, zoneId: true, origin: true, status: true, facilities: facilitySelection } },
 } as const;
 export type ListingFull = Prisma.ListingGetPayload<{ include: typeof include }>;
+function anchor(facilities: ListingFull['company']['facilities'], demo: boolean) {
+  const f = facilities.length === 1 ? facilities[0] : undefined;
+  return f && (demo || mappedPoint(f)) ? f : undefined;
+}
 export interface Candidate { listing: ListingFull; result: MatchResult; distanceM: number | null }
 
 const listingRef = {
@@ -32,7 +38,7 @@ export class MatchingService {
   }
   private pair(supply: ListingFull | SupplySide, need: ListingFull, from: { lat: number | null; lon: number | null } | undefined, rules: Map<string, string>) {
     const s = 'company' in supply ? this.toSupply(supply) : supply;
-    const to = need.company.facilities[0];
+    const to = anchor(need.company.facilities, need.company.origin === 'DEMO');
     const distance = from?.lat != null && from.lon != null && to?.lat != null && to.lon != null
       ? distanceM({ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }) : null;
     const result = evaluate(s, {
@@ -70,7 +76,7 @@ export class MatchingService {
     const keep: string[] = [];
     for (const other of others) {
       const [s, n] = supply ? [listing, other] : [other, listing];
-      const { result, distance } = this.pair(s, n, s.company.facilities[0], map);
+      const { result, distance } = this.pair(s, n, anchor(s.company.facilities, s.company.origin === 'DEMO'), map);
       keep.push(other.id);
       const data = {
         status: result.status, score: result.score, checks: result.checks as unknown as Prisma.InputJsonValue,
@@ -87,7 +93,8 @@ export class MatchingService {
   async findBuyers(actor: Actor, supply: SupplySide, zoneId: string): Promise<Candidate[]> {
     const { rows, map } = await this.rules([supply.materialId]);
     const ids = [supply.materialId, ...rows.filter((r) => r.fromMaterialId === supply.materialId).map((r) => r.toMaterialId)];
-    const from = (await this.db.facility.findFirst({ where: { companyId: supply.companyId }, select: { lat: true, lon: true } })) ?? undefined;
+    const source = await this.db.company.findUnique({ where: { id: supply.companyId }, select: { origin: true, facilities: facilitySelection } });
+    const from = source ? anchor(source.facilities, source.origin === 'DEMO') : undefined;
     const needs = await this.counterparts('NEED', ids, supply.companyId, { company: { AND: [visibleCompanies(actor), { zoneId }] } });
     return this.rank(needs.map((n) => { const p = this.pair(supply, n, from, map); return { listing: n, result: p.result, distanceM: p.distance }; }));
   }
@@ -97,7 +104,7 @@ export class MatchingService {
     const ids = [need.materialId, ...rows.filter((r) => r.toMaterialId === need.materialId).map((r) => r.fromMaterialId)];
     const supplies = await this.counterparts('SUPPLY', ids, need.companyId, { company: { AND: [visibleCompanies(actor), { zoneId }] } });
     return this.rank(supplies.filter((s) => s.reservedQuantity.lt(s.quantity)).map((s) => {
-      const p = this.pair(s, need, s.company.facilities[0], map);
+      const p = this.pair(s, need, anchor(s.company.facilities, s.company.origin === 'DEMO'), map);
       return { listing: s, result: p.result, distanceM: p.distance };
     }));
   }

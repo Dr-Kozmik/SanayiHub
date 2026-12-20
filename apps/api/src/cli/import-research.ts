@@ -1,5 +1,7 @@
 /** Araştırma CSV aktarımı. Varsayılan: yalnız doğrulama (dry-run). Yazmak için --apply. Kaynak dosyalar değiştirilmez. */
 import './env.js';
+import { mappedPoint } from '../directory/location.js';
+import { z } from 'zod';
 import { relationData } from './relation.js';
 import { readFile } from 'node:fs/promises';
 import { repoPath } from './env.js';
@@ -12,7 +14,8 @@ const INPUTS = ['ANA_HAMMADDE', 'YARDIMCI_MALZEME', 'POTANSIYEL_IKINCIL_HAMMADDE
 const OUTPUTS = ['URUN', 'YAN_URUN', 'ATIK'];
 const EVIDENCE: Record<string, Evidence> = { 'DOĞRUDAN DOĞRULANMIŞ': 'REPORTED', 'TEKNİK ÇIKARIM': 'INFERRED', BİLİNMİYOR: 'UNKNOWN' };
 const known = (v?: string) => (v && !/^(bilinmiyor|yok|-)$/i.test(v) ? v : null);
-const url = (v?: string) => (v && /^https?:\/\//.test(v) ? v : null);
+const http = z.url({ protocol: /^https?$/ });
+const url = (v?: string) => http.safeParse(v).success ? v! : null;
 const list = (v?: string) => (known(v) ? v!.split('|').map((x) => x.trim()).filter((x) => known(x)) : []);
 const load = async (name: string) => parseCsv(await readFile(repoPath(`data/${name}.csv`), 'utf8'));
 
@@ -44,6 +47,8 @@ const materialIds = new Set(okMaterials.map((r) => r.Malzeme_ID!));
 const flowKey = (r: Record<string, string>) => `${r.Kayit_ID}|${r.Malzeme_ID}|${r.Akis_Turu}`;
 const okFlows = unique(flows, flowKey, 'akış').filter((r) => {
   const valid = companyIds.has(r.Kayit_ID!) && materialIds.has(r.Malzeme_ID!) && [...INPUTS, ...OUTPUTS].includes(r.Akis_Turu!) && EVIDENCE[r.Kanit_Durumu!];
+  if (known(r.Kaynak_URL) && !url(r.Kaynak_URL)) errors.push(`akış ${flowKey(r)}: geçersiz URL`);
+  if (known(r.Erisim_Tarihi) && !z.iso.date().safeParse(r.Erisim_Tarihi).success) errors.push(`akış ${flowKey(r)}: geçersiz tarih`);
   if (!valid) errors.push(`akış ${flowKey(r)}: geçersiz başvuru veya değer`);
   return valid;
 });
@@ -51,10 +56,18 @@ const okRelations = unique(relations, (r) => r.iliski_id!, 'ilişki').flatMap(r=
   try { return [relationData(r, companyIds, materialIds)]; }
   catch(e){ errors.push(`ilişki ${r.iliski_id}: geçersiz alan ${(e as Error).message}`); return []; }
 });
-if (errors.length) process.exitCode = 1;
-
 const named = new Map(okCompanies.map((r) => [r['Firma Adı'], r.Kayit_ID!]));
-const okLocations = locations.filter((l) => named.has(l.company) || (errors.push(`konum ${l.osmWayId}: firma bulunamadı (${l.company})`), false));
+const ways = new Set<number>();
+const okLocations = locations.filter((l) => {
+  const matches = okCompanies.filter(r => r['Firma Adı'] === l.company);
+  const valid = matches.length === 1 && Number.isSafeInteger(l.osmWayId) && l.osmWayId > 0 && !ways.has(l.osmWayId)
+    && mappedPoint({lat:l.footprint[0]?.[1] ?? null,lon:l.footprint[0]?.[0] ?? null,
+      geoSource:l.evidence, footprint:{type:'Polygon',coordinates:[l.footprint]}});
+  if (!valid) errors.push(`konum ${l.osmWayId}: firma, kaynak veya geometriyi inceleyin`);
+  ways.add(l.osmWayId);
+  return valid;
+});
+if (errors.length) process.exitCode = 1;
 console.log(`Haritada adı yazan ve firmayla eşleşen bina: ${okLocations.length}`);
 console.log(`Geçerli: ${okCompanies.length} firma, ${okMaterials.length} malzeme, ${okFlows.length} akış, ${okRelations.length} aday ilişki`);
 console.log(`Olası mükerrer notu olan firma: ${okCompanies.filter((r) => known(r.Olasi_Mukerrer_Kayit)).length}; kaynak URL'si olmayan akış: ${okFlows.filter((r) => !url(r.Kaynak_URL)).length}`);
@@ -66,6 +79,8 @@ if (!apply) {
   const db = new DbService();
   try {
     const zone = await db.industrialZone.upsert({ where: { slug: ZONE.slug }, create: ZONE, update: {} });
+    const conflicts = await db.company.count({ where: { externalId:{in:[...companyIds]},zoneId:{not:zone.id} } });
+    if (conflicts) throw Error('Firma kimlikleri başka bir bölgede kayıtlı. Aktarım durduruldu.');
     // Üyesi olan (sahiplenilmiş) firma profili araştırma verisiyle ezilmez.
     const claimed = new Set((await db.company.findMany({ where: { externalId: { startsWith: 'AOSB-' }, memberships: { some: {} } }, select: { externalId: true } })).map((c) => c.externalId));
     await chunked(okCompanies.filter((r) => !claimed.has(r.Kayit_ID!)), (r) => {
