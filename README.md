@@ -10,13 +10,79 @@
 
 **Kaynak paylaşımı · Yapay zekâ · Endüstriyel ağ · Lojistik · Sürdürülebilirlik**
 
-[Proje vizyonu](#proje-vizyonu) · [Modüller](#modüller) · [Yapay zekâ](#yapay-zekâ-mimarisi) · [Teknik mimari](#teknik-mimari) · [Kurulum](#kurulum)
+[Ekran görüntüleri](#ekran-görüntüleri) · [Proje vizyonu](#proje-vizyonu) · [Modüller](#modüller) · [Yapay zekâ](#yapay-zekâ-mimarisi) · [Teknik mimari](#teknik-mimari) · [Kurulum](#kurulum)
+
+<br>
+
+<img src="docs/screenshots/web/01-ana-sayfa-harita.webp" alt="SİMBİO₂ ana sayfası: yapay zekâ komut çubuğu, Antalya OSB 3B endüstriyel haritası ve sana özel eşleşmeler" width="92%">
+
+<sub>SİMBİO₂ ana sayfası · AI komut çubuğu, Antalya OSB için 3B/2B endüstriyel harita ve sana özel eşleşme önerileri</sub>
 
 </div>
 
 > **Web V1.1 geliştirme dalı** · Aktif pilot Antalya Organize Sanayi Bölgesi (AOSB). ASBAŞ ayrı bir bölgedir. 454 araştırma firması ve 634 kaynak aktarımı adayı bulunuyor. Dört firmanın bina geometrisi kaynakla eşleşiyor. Diğer yerleşimler yalnız temsili görünümde gösterilir.
 >
 > [Kurulum ve API sözleşmeleri](docs/architecture/v1.1.md) · [Doğrulanan kapsam ve açık işler](docs/plans/HANDOFF.md) · [Server 2 hazırlığı](docs/architecture/deployment.md)
+
+## Bir bakışta
+
+Aynı sanayi bölgesindeki fabrikalar birbirinin fazla stokunu, yan ürününü, boş makine kapasitesini ve enerji fırsatını çoğu zaman bilmez. SİMBİO₂ bu bilgiyi tek ağda toplar, kanıtıyla birlikte sunar ve tarafları anlaşmaya kadar götürür.
+
+| | Ne sunar? |
+| --- | --- |
+| 🗺️ **Canlı endüstriyel harita** | Antalya OSB'de firmaları ve aralarındaki kaynak akışlarını 2B/3B haritada gösterir. Kaynaklı bina geometrisi ile temsili yerleşim ayrı etiketlenir. |
+| 🤖 **SİM Asistan** | "Yakınımda 500 kg 6061 alüminyum levha arayan var mı?" gibi cümleleri anlar; sonucu harita, aday kartı ve gerekçeyle birlikte getirir. Yazma işlemleri önizleme ve onay ister. |
+| ♻️ **Kaynak pazarı ve eşleşme** | Fazla stok, yan ürün ve ihtiyaçlar için ilan/talep açılır. Simbiyoz motoru ilan açılmadan da aday önerir; puan açıklanabilir bir sıralamadır. |
+| 🤝 **Teklif ve lojistik** | Görüşme, teklif ve karşı teklif; ardından taşıyıcı seçimi, rota ve teslim takibi tek akışta ilerler. |
+| ⚡ **Enerji ve etki** | Tüketim, pik güç ve karbon etkisi kaynağı ve kapsamı belli şekilde izlenir. Ölçüm yoksa uydurma değer gösterilmez, "ölçüm yok" yazılır. |
+| 🏭 **Ortak kapasite ve satın alma** | Boştaki CNC, lazer, boya hattı gibi kapasite rezerve edilir; benzer talepler toplu alım adaylarına dönüşür. |
+| 🏛️ **Bölge yönetimi** | Bölge yönetimi üyelikleri, ağ kapsamını ve toplulaştırılmış göstergeleri izler; firmaların özel verilerine otomatik erişim kazanmaz. |
+| 📱 **Mobil uygulama** | Aynı API'yi kullanan Expo istemcisi: pazar, eşleşme, mesaj, enerji ve lojistik. Çevrimdışı yerel demo moduyla denenebilir. |
+
+## Ekran görüntüleri
+
+### Web
+
+Ekranlar demo hesabıyla, örnek ve araştırma verisi üzerinde alınmıştır. Örnek ilanlar, enerji değerleri ve fotoğraflar arayüzde "örnek/demo" olarak işaretlidir. Gerçek bir işlem veya ölçüm değildir.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web/02-sim-asistan.webp" alt="SİM Asistan: sohbet ve harita üzerinde sonuç kümeleri"><br><b>SİM Asistan</b><br><sub>Sohbet ve harita yan yana. Sorgunun sonucu haritada kümelenir, adaylar gerekçesiyle listelenir.</sub></td>
+    <td width="50%"><img src="docs/screenshots/web/03-firma-agi.webp" alt="Firma ağı: firmalar ve ilişkilerin etkileşimli bağlantı grafı"><br><b>Firma ağı</b><br><sub>Firmalar ve olası kaynak ilişkileri etkileşimli bağlantı grafında. Düğüme tıklayınca iki tarafın kanıtı açılır.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web/04-firma-detay.webp" alt="Firma detayı: kaynak akışları ve profil"><br><b>Firma profili</b><br><sub>Çıktılar, girdiler ve profil bilgileri kaynağıyla birlikte. Bilinmeyen miktar "bilinmiyor" olarak kalır.</sub></td>
+    <td width="50%"><img src="docs/screenshots/web/05-kaynak-pazari.webp" alt="Kaynak pazarı: ilan kartları, filtreler ve arama"><br><b>Kaynak pazarı</b><br><sub>Fazla stok, yan ürün ve ekipman ilanları. Arama, filtre, kayıtlı ilanlar ve eşleşmeler.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/web/06-operasyonlar-lojistik.webp" alt="Operasyonlar: lojistik talepleri ve sevkiyat adımları"><br><b>Operasyonlar · Lojistik</b><br><sub>Sevkiyat planı, taşıyıcı seçimi, yükleme, teslim ve teslim belgeleri tek kartta.</sub></td>
+    <td width="50%"><img src="docs/screenshots/web/07-enerji-analitik.webp" alt="Analitik: enerji tüketimi, dağılım ve uyarılar"><br><b>Enerji ve etki</b><br><sub>Günlük tüketim, tesis bazlı dağılım ve anomali uyarıları. Kaynak ve dönem her zaman görünür.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/web/08-bolge-yonetimi.webp" alt="Bölge yönetimi: firma kayıtları, yetki başvuruları ve açık ilanlar"><br><b>Bölge yönetimi</b><br><sub>Üyelikler, araştırma kapsamı, yetki başvuruları ve açık ilanlar. Yönetim toplulaştırılmış veriyi görür.</sub></td>
+  </tr>
+</table>
+
+### Mobil
+
+Expo SDK 58 istemcisi, web ile aynı yeşil görsel dili ve aynı REST API'yi kullanır. Aşağıdaki ekranlar uygulamanın **yerel demo modundan** (örnek veri, sunucu gerekmez) alınmıştır. Görüntüler Expo'nun web çıktısı üzerinden 390×844 telefon görünümünde üretildi. Fiziksel cihaz doğrulaması hâlâ açıktır, ayrıntı için [MOBILE-HANDOFF](docs/plans/MOBILE-HANDOFF.md) dosyasına bakın.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/01-ana-sayfa.webp" alt="Mobil ana sayfa"><br><sub><b>Ana sayfa</b><br>SİM'e sor, hızlı eylemler, modül kısayolları</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/02-sim-asistan.webp" alt="Mobil SİM Asistan sohbeti"><br><sub><b>SİM Asistan</b><br>Aday kartları, puan ve gerekçe</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/03-eslesmeler.webp" alt="Mobil eşleşmeler listesi"><br><sub><b>Eşleşmeler</b><br>Arz/talep, kalite ve uygunluk durumu</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/04-harita.webp" alt="Mobil göreli konum haritası"><br><sub><b>Harita</b><br>Göreli tesis konumları, ölçeksiz</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/05-kaynak-pazari.webp" alt="Mobil kaynak pazarı"><br><sub><b>Kaynak pazarı</b><br>İlan arama, filtre ve taslak</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/06-enerji.webp" alt="Mobil enerji yönetimi"><br><sub><b>Enerji</b><br>Günlük tüketim, ölçümsüz günler açıkça işaretli</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/07-lojistik.webp" alt="Mobil lojistik ve sevkiyat takibi"><br><sub><b>Lojistik</b><br>Sevkiyat takibi ve teslimat etkisi</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/mobile/08-mesajlar.webp" alt="Mobil mesajlar ve teklif görüşmeleri"><br><sub><b>Mesajlar</b><br>Bildirimler ve teklif görüşmeleri</sub></td>
+  </tr>
+</table>
+
+> Mobil harita, web'deki 3B sahnenin karşılığı değildir; ölçeksiz göreli konumlar gösterir. Sesli komut için yerel (native) derleme gerekir, Expo Go'da kullanılamaz.
 
 ## Proje vizyonu
 
