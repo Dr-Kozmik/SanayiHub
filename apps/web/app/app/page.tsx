@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CandidateCard, Comparison, RelationItem } from '@/components/candidates';
 import { CommandBar } from '@/components/command-bar';
 import { EnergyChart } from '@/components/energy-chart';
@@ -62,7 +63,12 @@ function buildView(data: MapData, result: AssistantResult | null, mode: Mode, se
 }
 
 export default function Home() {
+  return <Suspense><HomeContent /></Suspense>;
+}
+function HomeContent() {
   const { zone, me } = useSession();
+  const sim = useSearchParams().get('panel') === 'sim';
+  useEffect(() => { if (sim) document.getElementById('sim-command-input')?.focus(); }, [sim]);
   // Bölge değişince sorgu ve seçim sıfırlanır.
   return <Workspace key={[zone.id,me.userId,me.companyId].join('/')} zoneId={zone.id} companyId={me.companyId} />;
 }

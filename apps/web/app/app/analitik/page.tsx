@@ -2,7 +2,8 @@
 import { SectionTitle } from '@/components/detail-ui';
 import { Overview } from '@/components/overview';
 import Link from 'next/link';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Monthly } from '@/components/monthly';
 import { EnergyDashboard } from '@/components/energy-dashboard';
 import { useSession } from '@/components/session';
@@ -23,15 +24,21 @@ import { money, num, toMinor } from '@/lib/format';
 import type { Energy, Origin } from '@/lib/types';
 
 export default function Analytics() {
+  return <Suspense><AnalyticsContent /></Suspense>;
+}
+function AnalyticsContent() {
   const { me, zone } = useSession();
+  const router = useRouter();
+  const start = useSearchParams().get('sekme');
   type Tab = 'enerji' | 'etki' | 'aktar' | 'aylik';
-  const [tab, setTab] = useState<Tab>('enerji');
   const canReport =
     !!me.companyId && (me.isCompanyAdmin || me.specialty === 'ENERGY');
   const items: [Tab, string][] = [['enerji', 'Enerji']];
   if (me.companyId) items.push(['etki', 'Karbon ve kaynak etkisi']);
   if (canReport)
     items.push(['aylik', 'Aylık göstergeler'], ['aktar', 'Sayaç verisi aktar']);
+  const tab: Tab = items.some(([key]) => key === start) ? start as Tab : 'enerji';
+  const setTab = (value: Tab) => router.replace('/app/analitik?sekme=' + value);
   return (
     <>
       <PageHeader title="Analitik" />

@@ -12,3 +12,6 @@ Kapsam dışı: üretim kurulumu, ücretli Gemini çağrısı, Expo.
 
 ## SİM V1 ve araştırma ilişkileri
 2026-12-20 tarihli mobil entegrasyon görevi Expo SDK 58 istemcisini kapsar. [Karar ve doğrulama](../decisions/0002-research-sim.md). Üretim kurulumu ve ücretli model testleri kapsam dışıdır.
+
+## Modül navigasyonu ve V2 keşif ekranları
+Kapsam: mevcut modüllerin doğrudan erişimi, ortak satın alma adayları (görünür açık talepler) ve ısı/su simbiyozu için araştırma keşfi. Ticari grup üyeliği, bağlayıcı toplu teklif, prosese özel ölçüm ve mühendislik onayı henüz kapsam dışı. Gerçek ve demo kayıtları ayrı gösterilir. Mevcut API, role ve tema korunur.

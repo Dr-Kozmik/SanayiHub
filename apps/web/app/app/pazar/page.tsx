@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/icons';
 import { ListingPhoto } from '@/components/listing-photo';
@@ -37,9 +37,9 @@ export default function Market() {
 function Content() {
   const { me, zone } = useSession();
   const start = useSearchParams().get('sekme');
-  const [tab, setTab] = useState<Tab>(
-    start === 'eslesme' ? 'eslesme' : 'SUPPLY',
-  );
+  const router = useRouter();
+  const tab: Tab = start === 'NEED' || start === 'favori' || (me.companyId && (start === 'eslesme' || start === 'benim')) ? start : 'SUPPLY';
+  const setTab = (value: Tab) => router.replace('/app/pazar?sekme=' + value);
   return (
     <>
       <PageHeader title="Kaynak Pazarı">

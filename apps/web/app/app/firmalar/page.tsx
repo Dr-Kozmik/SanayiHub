@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/icons';
 import { CompanyGraph } from '@/components/company-graph';
@@ -35,9 +35,9 @@ export default function Companies() {
 }
 function List({ zoneId }: { zoneId: string }) {
   const params = useSearchParams();
-  const [view, setView] = useState<'graph' | 'list'>(
-    params.has('sektor') ? 'list' : 'graph',
-  );
+  const router = useRouter();
+  const view = params.has('sektor') || params.get('gorunum') === 'liste' ? 'list' : 'graph';
+  const setView = (next: 'graph' | 'list') => router.replace(next === 'list' ? '/app/firmalar?gorunum=liste' : '/app/firmalar');
   const [q, setQ] = useState({
     search: '',
     sector: params.get('sektor') ?? '',
