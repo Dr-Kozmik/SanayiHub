@@ -1,6 +1,32 @@
 {
-  "name":"@sanayihub/web","version":"0.1.0","private":true,
-  "scripts":{"dev":"next dev","build":"next build","start":"next start","lint":"eslint . --max-warnings=0","typecheck":"tsc --noEmit"},
-  "dependencies":{"next":"16.3.3","react":"19.2.8","react-dom":"19.2.8"},
-  "devDependencies":{"@tailwindcss/postcss":"4.3.3","tailwindcss":"4.3.3","typescript":"6.0.3","@types/node":"26.4.0","@types/react":"19.2.18","@types/react-dom":"19.2.5","eslint":"9.39.5","eslint-config-next":"16.3.3"}
+  "name": "@sanayihub/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test:ui": "node e2e/smoke.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.23.0",
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "26.4.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@types/three": "0.187.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.3",
+    "playwright-core": "1.66.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3"
+  }
 }
