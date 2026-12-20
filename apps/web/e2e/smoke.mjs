@@ -83,7 +83,7 @@ try {
     for (const n of ['Demo Alüminyum İşleme', 'Demo Cephe Sistemleri']) assert.ok(await seller.locator('.maplibregl-marker', { hasText: n }).isVisible(), n);
     await seller.waitForTimeout(1200); await shot(seller, '03-malzeme');
     await seller.getByRole('button', { name: 'Adayları karşılaştır' }).click(); await seller.getByRole('dialog').waitFor(); await shot(seller, '04-karsilastirma');
-    await seller.getByRole('button', { name: 'Kapat' }).click();
+    await seller.getByRole('dialog').getByRole('button', { name: 'Kapat', exact: true }).click();
   });
   await step('SİM bağlamı, geçmiş ve tek mesajlık izin', async () => {
     const consent=seller.getByRole('checkbox',{name:/Gemini/});
