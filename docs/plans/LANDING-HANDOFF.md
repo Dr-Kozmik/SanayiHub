@@ -19,6 +19,8 @@
 ## Doğruluk sınırları
 - Tesis rolleri, bağlantılar, enerji sınıfları, fiyat farkı ve katsayı kurgudur ve sayfada böyle yazar. Kamyon rotası OSM yol ağında hesaplanır; trafik ve tek yön yok.
 - Araştırma sayıları müşteri veya işlem sayısı diye sunulmaz. Gerçek firma adı kullanılmaz.
+- Sunum bölümleri (20 Aralık 2026, `feat/landing-sunum`): 3D hikâyenin kamera ve animasyon kodu main ile aynı; yalnız paragraf metinleri sadeleştirildi. Bilgi grafı bölümü kaldırıldı; menüdeki "Nasıl Çalışır?" `#nasil-calisir` (veriden çözüme) bölümüne gider. `#ihtiyac` araştırma verisinden dört bulgu ve verinin sınırını, `#rakipler` Kalundborg, NISP, EME, Materials Marketplace, İZKA, BEBKA ve SİMBİO₂ karşılaştırmasını (kamuya açık kaynaklar, Aralık 2026; sayısal kıyas yok), `#surdurulebilirlik` öngörülen → teslim onayı → gerçekleşen etki adımlarını, `#fiyatlandirma` abonelik gelir modelini (paket ve fiyat demo ve ilk gerçek veriden sonra), `#is-modeli` tutarsız maliyet kalemlerini anlatır. Sayılar `research.ts` içinde CSV dosyalarından derlemede hesaplanır.
+- Sunum taslağı etiketleri: 3D hikâyeden sonra 01 Takım Tanıtımı (`#takim`), 02 Proje Tanıtımı (sorun, çıkış noktası, pilot, veriden çözüme), 03 Fonksiyonlar (platform, SİM), 04 Yenilikler (rakip analizi), 05 Kazanımlar (etki, üç taraf), 06 Fiyatlandırma Analizi (`#fiyatlandirma`), 07 İş Değerlemesi (`#is-modeli`, maliyet kalemleri). Etiketler `.lp-eyebrow` ile h2 içinde durur.
 
 ## Doğrulama
 - `pnpm --filter @sanayihub/web test:landing`: 16 adım; 1920, 1440, 1024, 768, 390 px, menü, 3D etkileşim, SSS, deneme, SEO, yönlendirmeler, hareket azaltma, WebGL yok. CI `browser` işinde uygulama testinden önce koşar. `GPU=1` donanımda kare süresini de denetler.
@@ -26,5 +28,5 @@
 
 ## Açık işler
 - İletişim adresi yok: `NEXT_PUBLIC_CONTACT_EMAIL` derlemede verilirse iletişim düğmeleri çıkar (Dockerfile'a ayrıca build arg eklenmeli).
-- Gizlilik politikası ve kullanım koşulları metni yok; bağlantıları bilerek konmadı. Fiyatlandırma belirsiz.
+- Gizlilik politikası ve kullanım koşulları metni yok; bağlantıları bilerek konmadı. Paket ve fiyat demo sonrasına bırakıldı.
 - Kanonik adres `NEXT_PUBLIC_SITE_URL`; Docker'da `PUBLIC_ORIGIN` değerini alır.
