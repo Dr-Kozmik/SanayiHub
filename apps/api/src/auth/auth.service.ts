@@ -1,4 +1,4 @@
-import { consume, demoAllowed, issue, limit } from './security.js';
+import { consume, demoAllowed, demoUsersWhere, issue, limit } from './security.js';
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { DbService } from '../db.service.js';
 import type { Actor } from './actor.js';
@@ -36,7 +36,7 @@ export class AuthService {
   /** Parolasız demo oturumu; yalnız DEMO_LOGIN_ENABLED=true iken ve yalnız isDemo hesaplar için. */
   async demoLogin(email: string) {
     if (!demoAllowed()) throw new NotFoundException();
-    const user = await this.db.user.findFirst({ where: { email, isDemo: true } });
+    const user = await this.db.user.findFirst({ where: { email, ...demoUsersWhere() } });
     if (!user) throw new NotFoundException('Demo hesabı bulunamadı');
     return this.createSession(user.id);
   }
@@ -75,6 +75,10 @@ export class AuthService {
     if (token) await this.db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
   }
 
+  async limitDemoWrites(userId: string, ip: string) {
+    await limit(this.db, 'public-demo-write', userId, ip, 80);
+  }
+
   /** Üyelikler her istekte yeniden okunur; yetki iptali hemen etkili olur. */
   async resolve(token: string | null): Promise<Actor | null> {
     if (!token) return null;
@@ -84,9 +88,12 @@ export class AuthService {
     });
     if (!session || session.expiresAt < new Date()) return null;
     const { user } = session;
+    const publicDemo = user.isDemo && process.env.NODE_ENV === 'production';
+    if (publicDemo && (!demoAllowed() || !await this.db.user.count({ where: { id: user.id, ...demoUsersWhere() } }))) return null;
     const member = user.memberships.find((m) => m.companyId);
     return {
       userId: user.id, name: user.name, email: user.email, isPlatformAdmin: user.isPlatformAdmin,
+      publicDemo,
       accessScope:member?.accessScope,
       specialty:member?.specialty,
       companyId: member?.companyId ?? null,

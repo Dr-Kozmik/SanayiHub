@@ -10,14 +10,15 @@ const showcase = process.argv.includes('--showcase');
 const catalog = process.argv.includes('--catalog');
 if (showcase) {
   const dbHost = new URL(process.env.DATABASE_URL ?? '').hostname;
-  if (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost)) {
+  const isolatedDemo = process.env.PUBLIC_DEMO_ENABLED === 'true' && DEMO_ZONE.slug === 'sanayihub-demo';
+  if (!isolatedDemo && (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost))) {
     throw Error('Genişletilmiş örnek veriler yalnız yerel geliştirme veritabanında oluşturulabilir');
   }
 }
 const db = new DbService();
 const origin = 'DEMO' as const;
 try {
-  const zone = await db.industrialZone.upsert({ where: { slug: DEMO_ZONE.slug }, create: DEMO_ZONE, update: { demoScene: DEMO_ZONE.demoScene } });
+  const zone = await db.industrialZone.upsert({ where: { slug: DEMO_ZONE.slug }, create: DEMO_ZONE, update: { demoScene: DEMO_ZONE.demoScene, ...(DEMO_ZONE.slug === 'sanayihub-demo' && { name: DEMO_ZONE.name }) } });
   const company = new Map<string, string>();
   const material = new Map<string, string>();
   const brands: Record<string, string> = {

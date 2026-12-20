@@ -1,4 +1,4 @@
-import { demoAllowed, limit } from './security.js';
+import { demoAllowed, demoUsersWhere, limit } from './security.js';
 import { Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -35,7 +35,8 @@ export class AuthController {
     return {token,expiresAt:new Date(Date.now()+SESSION_MS)};
   }
   @Public() @Post('demo') @HttpCode(200) @ApiBody(apiSchema(demoSchema))
-  async demo(@ZBody(demoSchema) body: z.output<typeof demoSchema>, @Res({ passthrough: true }) res: Response) {
+  async demo(@ZBody(demoSchema) body: z.output<typeof demoSchema>, @Res({ passthrough: true }) res: Response, @Req() req: AuthedRequest) {
+    if (process.env.NODE_ENV === 'production' && demoAllowed()) await limit(this.db, 'public-demo-login', body.email, req.ip ?? '', 40);
     this.setCookie(res, await this.auth.demoLogin(body.email));
     return { ok: true };
   }
@@ -61,7 +62,7 @@ export class AuthController {
   async options() {
     const zones = await this.db.industrialZone.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } });
     const demo = demoAllowed();
-    const users = demo ? await this.db.user.findMany({ where: { isDemo: true }, select: { email: true, name: true }, orderBy: { createdAt: 'asc' } }) : [];
+    const users = demo ? await this.db.user.findMany({ where: demoUsersWhere(), select: { email: true, name: true }, orderBy: { createdAt: 'asc' } }) : [];
     return { zones, demoUsers: users };
   }
   @Get('me')

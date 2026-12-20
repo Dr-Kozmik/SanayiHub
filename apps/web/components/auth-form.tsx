@@ -40,6 +40,25 @@ export function AuthForm({ initial }: { initial: 'login' | 'register' }) {
       <Link href="/" aria-label="SİMBİO₂ tanıtım sayfası">
         <Logo width={166} />
       </Link>
+      {!!options.data?.demoUsers.length && (
+        <section className="mt-4 rounded-xl border border-line bg-white p-5">
+          <h2 className="text-sm font-semibold">Şifresiz test et</h2>
+          <p className="mt-2 text-sm text-muted">Üç ortak hesapla tek tıkla giriş yapın. İşlemler ayrı örnek alanda tutulur.</p>
+          <div className="mt-3 space-y-2">
+            {options.data.demoUsers.map((u) => (
+              <Button
+                key={u.email}
+                variant="secondary"
+                disabled={busy}
+                className="w-full"
+                onClick={() => run('/auth/demo', { email: u.email })}
+              >
+                {u.name}
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
       <form
         onSubmit={submit}
         className="mt-6 space-y-4 rounded-xl border border-line bg-white p-6"
@@ -171,24 +190,7 @@ export function AuthForm({ initial }: { initial: 'login' | 'register' }) {
           <ErrorBox error={options.error.message} retry={options.reload} />
         </div>
       )}
-      {!!options.data?.demoUsers.length && (
-        <section className="mt-4 rounded-xl border border-line bg-white p-5">
-          <h2 className="text-sm font-semibold">Uygulamayı keşfet</h2>
-          <div className="mt-3 space-y-2">
-            {options.data.demoUsers.map((u) => (
-              <Button
-                key={u.email}
-                variant="secondary"
-                disabled={busy}
-                className="w-full"
-                onClick={() => run('/auth/demo', { email: u.email })}
-              >
-                {u.name}
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
+
     </main>
   );
 }

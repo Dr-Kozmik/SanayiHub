@@ -7,6 +7,7 @@ export interface Actor {
   name: string;
   email: string;
   isPlatformAdmin: boolean;
+  publicDemo?: boolean;
   companyId: string | null;
   companyZoneId: string | null;
   accessScope?: string | null;
@@ -40,6 +41,7 @@ export function requireZoneManager(actor: Actor, zoneId: string) {
 
 /** Aktörün görebileceği firmalar: her okuma sorgusu bu filtreden geçer. */
 export function visibleCompanies(actor: Actor): Prisma.CompanyWhereInput {
+  if (actor.publicDemo) return { origin: 'DEMO', zoneId: { in: [...actor.managedZoneIds, ...(actor.companyZoneId ? [actor.companyZoneId] : [])] } };
   if (actor.isPlatformAdmin) return {};
   return {
     OR: [
