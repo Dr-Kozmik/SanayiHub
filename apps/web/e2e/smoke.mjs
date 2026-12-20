@@ -219,7 +219,7 @@ try {
     await noOverflow(seller, 'ortak satın alma');
     await nav.getByRole('link', {name:'Isı ve Su Simbiyozu'}).click();
     await seller.getByRole('heading', {name:'Isı ve Su Simbiyozu'}).waitFor();
-    await seller.getByRole('button', {name:'Atık ısı',exact:true}).click();
+    await seller.getByRole('tab', {name:'Atık ısı',exact:true}).click();
     await seller.getByText('Giriş-çıkış sıcaklıkları').waitFor();
     await noOverflow(seller, 'ısı ve su');
     await nav.getByRole('link', {name:'Makine ve Kapasite'}).click();

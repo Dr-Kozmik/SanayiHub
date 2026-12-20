@@ -32,7 +32,7 @@ function Workspace({ zoneId }: { zoneId: string }) {
         <Async state={catalog}>{items => items.length ? <ul className="mb-4 divide-y divide-line">{items.map(item => <li key={item.id}><button type="button" aria-pressed={material?.id === item.id} className={'w-full rounded-md px-3 py-3 text-left text-sm hover:bg-canvas ' + (material?.id === item.id ? 'bg-blue-50 text-primary' : '')} onClick={() => { setMaterial(item); setPage(1); }}><strong>{item.name}</strong><span className="ml-2 text-muted">{item.category}</span></button></li>)}</ul> : <Empty>Bu kaynak türü için katalog kaydı bulunamadı. Yeni saha verisi gerekiyor.</Empty>}</Async>
         {material && <Async state={candidates}>{p => <>
           <p className="mb-3 text-sm font-medium">{material.name} · {p.total} araştırma adayı</p>
-          {p.items.length ? <ul className="grid gap-3 md:grid-cols-2">{p.items.map(r => <li key={r.id}><RelationItem r={r}/></li>)}</ul> : <Empty>Bu kaynak için mevcut aday kayıt yok.</Empty>}
+          {p.items.length ? <ul className="grid gap-3 md:grid-cols-2">{p.items.map(r => <RelationItem key={r.id} r={r}/>)}</ul> : <Empty>Bu kaynak için mevcut aday kayıt yok.</Empty>}
           {p.total > p.pageSize && <div className="mt-4 flex items-center justify-between"><Button variant="secondary" disabled={page === 1} onClick={() => setPage(page-1)}>Önceki</Button><span className="text-sm">{page} / {Math.ceil(p.total/p.pageSize)}</span><Button variant="secondary" disabled={page*p.pageSize >= p.total} onClick={() => setPage(page+1)}>Sonraki</Button></div>}
         </>}</Async>}
       </Panel>
