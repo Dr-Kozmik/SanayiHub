@@ -114,3 +114,21 @@ test('Doğrulama, oturum iptali, parola kurtarma ve tek kullanım',async()=>{
  assert.equal((await t.anonymous('POST','/account/reset',reset)).status,401);
  assert.equal((await owner.client('GET','/account')).status,401);
 });
+test('İki adımlı web ve mobil giriş kodları ile kurtarma tek kullanımlıktır',async()=>{
+ const owner=await joinUser();
+ const credentials={email:owner.email,password};
+ assert.equal((await owner.client('POST','/account/mfa',{current:password})).status,409);
+ await owner.client('POST','/account/verify/request',{});
+ await owner.client('POST','/account/verify',{code:await mail(owner.email,'VERIFY')});
+ const enrollment=await owner.client('POST','/account/mfa',{current:password});
+ assert.equal(enrollment.status,201);
+ const recovery=enrollment.body.recovery;
+ assert.equal((await t.anonymous('POST','/auth/login',credentials)).status,401);
+ const code=await mail(owner.email,'MFA');
+ const loggedIn=await t.anonymous('POST','/auth/login',{...credentials,code});
+ assert.equal(loggedIn.status,200);
+ assert.deepEqual(loggedIn.body,{ok:true});
+ assert.equal((await t.anonymous('POST','/auth/mobile/login',{...credentials,code})).status,401);
+ assert.equal((await t.anonymous('POST','/auth/mobile/login',{...credentials,code:recovery})).status,200);
+ assert.equal((await t.anonymous('POST','/auth/mobile/login',{...credentials,code:recovery})).status,401);
+});
