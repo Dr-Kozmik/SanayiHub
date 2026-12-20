@@ -8,3 +8,6 @@ SDK 54, strict TS, API base guard and LAN instructions. pnpm 10 frozen offline i
 
 ## M1 • Add native home, navigation and session gate
 M0 pushed. SVG home, safe areas, opt-in in-memory demo, scoped SecureStore read/delete and Bearer transport. No token issuance or persistence until approved contract. Typecheck/lint/test passed. Next directory and drafts.
+
+## M2 • Connect catalog, company profiles and private listing drafts
+M1 pushed. /companies, /listings, detail, /materials and unpublished POST /listings mapped from source. Search, validation, confirmation and session-local demo. tsc/lint and 3 tests pass. No live CRUD. Next assistant/network.
