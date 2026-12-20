@@ -38,8 +38,9 @@ FROM base AS web
 RUN pnpm install --frozen-lockfile --filter sanayihub --filter @sanayihub/web
 COPY apps/web apps/web
 ARG PUBLIC_ORIGIN
-ENV NEXT_PUBLIC_API_URL=${PUBLIC_ORIGIN}/api/v1
-RUN node deploy/check.mjs && pnpm --filter @sanayihub/web build && chown -R node:node apps/web/.next
+ENV NEXT_PUBLIC_API_URL=${PUBLIC_ORIGIN}/api/v1 NEXT_PUBLIC_SITE_URL=${PUBLIC_ORIGIN}
+# Tanıtım sayfasındaki araştırma sayıları derlemede okunur; CSV dosyaları imaja girmez.
+RUN --mount=type=bind,source=data,target=/app/data node deploy/check.mjs && pnpm --filter @sanayihub/web build && chown -R node:node apps/web/.next
 USER node
 WORKDIR /app/apps/web
 ENV NODE_ENV=production

@@ -20,7 +20,7 @@ export function CandidateCard({ c, active, onSelect }: { c: Candidate; active: b
       <p className="text-sm text-muted">{distance(c.distanceM)}</p>
       <div className="my-2"><Checks checks={c.checks} onlyIssues /></div>
       {c.status !== 'REJECTED' && <Score score={c.score} components={c.components} />}
-      {c.status !== 'REJECTED' && <Link href={`/pazar/${c.listingId}`} className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-primary">İlanı aç</Link>}
+      {c.status !== 'REJECTED' && <Link href={`/app/pazar/${c.listingId}`} className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-primary">İlanı aç</Link>}
     </li>
   );
 }
@@ -45,7 +45,7 @@ export function RelationItem({r,select}:{r:Relation;select?:(id:string)=>void}) 
     const material=giver?r.giverMaterial??r.material:r.receiverMaterial;
     return <section className="space-y-1">
       <p className="text-xs font-semibold text-muted">{giver?'Verici':'Alıcı'} · {evidence(giver?r.giverEvidence:r.receiverEvidence)}</p>
-      <Link className="font-bold text-primary hover:underline" href={'/firmalar/'+company.id}>{company.name}</Link>
+      <Link className="font-bold text-primary hover:underline" href={'/app/firmalar/'+company.id}>{company.name}</Link>
       <p>{material?.name??'Malzeme bilinmiyor'} · {(giver?r.giverForm:r.receiverForm)??'Biçim bilinmiyor'}</p>
       <p className="text-xs text-muted">{(giver?r.giverFlowType:r.receiverFlowType)??'Akış bilinmiyor'} · {(giver?r.giverScope:r.receiverScope)??'Kapsam bilinmiyor'}</p>
       <div className="flex flex-wrap gap-3 text-xs"><Source value={giver?r.giverSourceUrl:r.receiverSourceUrl} label={giver?'Verici kaynağı':'Alıcı kaynağı'}/>

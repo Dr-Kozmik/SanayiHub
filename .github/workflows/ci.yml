@@ -33,7 +33,7 @@ jobs:
       - run: pnpm build
 
   browser:
-    timeout-minutes: 18
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -73,8 +73,10 @@ jobs:
           web=$!
           trap 'kill "$api" "$web" 2>/dev/null || true' EXIT
           curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/health/ready
-          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/giris -o /dev/null
-          CHROMIUM_PATH=$(command -v google-chrome) pnpm --filter @sanayihub/web test:ui
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/login -o /dev/null
+          export CHROMIUM_PATH=$(command -v google-chrome)
+          pnpm --filter @sanayihub/web test:landing
+          pnpm --filter @sanayihub/web test:ui
 
   containers:
     runs-on: ubuntu-latest
@@ -104,7 +106,7 @@ jobs:
           docker compose up --wait --wait-timeout 120 api web
           curl -fsS http://127.0.0.1:14000/health/live
           curl -fsS http://127.0.0.1:14000/health/ready
-          curl -fsS http://127.0.0.1:13000/giris -o /dev/null
+          curl -fsS http://127.0.0.1:13000/login -o /dev/null
           curl -fsS http://127.0.0.1:14000/api/v1/auth/options | jq -e '.demoUsers == []'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:14000/api/v1/auth/me)" = 401
           docker compose exec -T api node --input-type=module -e "import { readCandidates } from './apps/api/dist/directory/location.js'; if (!readCandidates().size) process.exit(1)"

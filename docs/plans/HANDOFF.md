@@ -1,5 +1,7 @@
 # SİMBİYOZ V1.1 devralma notu
 
+**Adres değişikliği:** `/` artık tanıtım sayfası. Uygulama `/app/*`, giriş `/login`, kayıt `/register`. Dosyalar `apps/web/app/app/`; aşağıdaki `app/(app)` yolları eski konumdur. Ayrıntı: [LANDING-HANDOFF.md](LANDING-HANDOFF.md).
+
 20 Aralık 2026 · `feat/sanayihub-v1.1` · Taban `f51f891` · Son özellik commit’i `4d275d7`, belge kontrol noktası `84a86b0`. Son W17 değişikliği adres paketleme ve yalıtılmış CI provası. Belge commit’i dahil en güncel SHA için `git log -1 --oneline`. Bu çalışma main'e birleştirilmedi ve canlıya çıkarılmadı. [W01–W20](V1.1-REMAINING.md) ve [API / kurulum](../architecture/v1.1.md) güncel başvuru noktalarıdır.
 
 ## Birleşen çalışmalar

@@ -220,7 +220,7 @@ export function Security() {
               <Action
                 path="/account/password"
                 label="Parolayı değiştir"
-                done={() => window.location.replace('/giris')}
+                done={() => window.location.replace('/login')}
               >
                 <Password current />
                 <Password />

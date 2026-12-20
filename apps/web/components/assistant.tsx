@@ -161,7 +161,7 @@ export function Results({
   const cards = r.cards.map((c, i) => {
     const href =
       r.intent === 'reservation_draft' && c.action === 'PREPARE_DRAFT'
-        ? '/operasyonlar?sekme=kapasite'
+        ? '/app/operasyonlar?sekme=kapasite'
         : cardTarget(c);
     return (
       <li
@@ -232,7 +232,7 @@ export function Results({
       )}
       {r.actions.includes('SHOW_MATCHES') && (
         <Link
-          href="/pazar?sekme=eslesme"
+          href="/app/pazar?sekme=eslesme"
           className="block font-semibold text-primary"
         >
           Pazar eşleşmelerini aç

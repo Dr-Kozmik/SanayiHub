@@ -31,7 +31,7 @@ test('SİM accepts only fixed routes and scoped, typed cards', () => {
   assert.deepEqual(readResult(r, id).cards, [company]);
   assert.throws(() => readResult(r, 'other'));
   assert.throws(() => readResult(r, id, { id, revision: 1 }));
-  assert.equal(cardTarget(company), '/firmalar/' + id);
+  assert.equal(cardTarget(company), '/app/firmalar/' + id);
   assert.equal(validCard({ ...company, daily: [null] }), false);
 });
 test('Only public HTTP(S) link syntax without userinfo', () => {

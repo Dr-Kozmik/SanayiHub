@@ -43,7 +43,7 @@ export function ListingForm({ listing, preset = {}, canPublish, onSaved }: { lis
     setBusy(true); setError(null);
     try {
       if (listing) { await api(`/listings/${listing.id}`, { method: 'PATCH', body }); onSaved?.(); }
-      else router.push(`/pazar/${(await api<Listing>('/listings', { body: { ...body, kind, publish } })).id}`);
+      else router.push(`/app/pazar/${(await api<Listing>('/listings', { body: { ...body, kind, publish } })).id}`);
     } catch (x) { setError(x); } finally { setBusy(false); }
   };
   return (

@@ -117,16 +117,16 @@ export function readResult(
 export function cardTarget(c: Card) {
   switch (c.action) {
     case 'OPEN_COMPANY':
-      return c.companyId && '/firmalar/' + c.companyId;
+      return c.companyId && '/app/firmalar/' + c.companyId;
     case 'OPEN_LISTING':
-      return c.listingId && '/pazar/' + c.listingId;
+      return c.listingId && '/app/pazar/' + c.listingId;
     case 'SHOW_MATCHES':
-      return '/pazar?sekme=eslesme';
+      return '/app/pazar?sekme=eslesme';
     case 'SHOW_ENERGY_CHART':
-      return '/analitik';
+      return '/app/analitik';
     case 'SHOW_SHIPMENTS':
-      return '/operasyonlar?sekme=lojistik';
+      return '/app/operasyonlar?sekme=lojistik';
     case 'PREPARE_DRAFT':
-      return c.listingId ? '/pazar/' + c.listingId : '/pazar/yeni';
+      return c.listingId ? '/app/pazar/' + c.listingId : '/app/pazar/yeni';
   }
 }

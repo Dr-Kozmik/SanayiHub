@@ -201,7 +201,7 @@ export function ClaimReview({
               {rows.map((c) => (
                 <li className="space-y-2 py-3" key={c.id}>
                   <Link
-                    href={'/firmalar/' + c.companyId}
+                    href={'/app/firmalar/' + c.companyId}
                     className="font-semibold text-primary"
                   >
                     {c.company.name}

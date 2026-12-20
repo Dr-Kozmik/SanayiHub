@@ -7,6 +7,9 @@
 !prisma/**
 !deploy/*.mjs
 !data/normalized/aosb_konum_adaylari.json
+!data/antalya_osb_firmalar.csv
+!data/antalya_osb_malzeme_akislari.csv
+!data/antalya_osb_iliskiler.csv
 !apps/api/package.json
 !apps/api/tsconfig.json
 !apps/api/src/**
