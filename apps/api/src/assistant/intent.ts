@@ -36,7 +36,7 @@ export function findMaterials<T extends { id: string; name: string }>(text: stri
   if (!words.length) return [];
   const hit = (token: string) => words.some((w) => w === token || (token.length >= 4 && w.startsWith(token)) || (w.length >= 5 && token.startsWith(w)));
   return materials
-    .map((m) => ({ m, tokens: fold(m.name).split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && t !== 've' && t !== 'demo') }))
+    .map((m) => ({ m, tokens: fold(m.name).split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && t !== 've' && t !== 'demo' && !STOP.has(t)) }))
     .map(({ m, tokens }) => ({ m, hits: tokens.filter(hit).length, size: tokens.length, first: tokens[0] !== undefined && hit(tokens[0]) }))
     .filter((x) => x.hits > 0 && (x.first || x.hits === x.size))
     .sort((a, b) => b.hits - a.hits || a.size - b.size || a.m.name.localeCompare(b.m.name, 'tr'))

@@ -28,7 +28,10 @@ export function http(
   return async (path, schema, body, signal) => {
     const controller = new AbortController();
     const cancel = () => controller.abort();
-    const timer = setTimeout(cancel, 15000);
+    const timer = setTimeout(
+      cancel,
+      path === '/assistant/query' ? 35000 : 15000,
+    );
     signal?.addEventListener('abort', cancel);
     try {
       const response = await fetch(base + path, {

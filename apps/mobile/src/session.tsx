@@ -1,16 +1,24 @@
 import React, { createContext, useContext, useState } from 'react';
 import * as vault from 'expo-secure-store';
-import { Alert, View, Text, ActivityIndicator } from 'react-native';
+import {
+  Alert,
+  Text,
+  TextInput,
+  ActivityIndicator,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 import { actor, Actor, Client, http, ref } from './api';
 import { fixture } from './demo';
 import { apiBase } from './config';
 import { B, S, Orb } from './ui';
+import type { Seed } from './assistant';
 const base = apiBase(process.env.EXPO_PUBLIC_API_URL, __DEV__);
 const key = 'sanayihub.session';
 type Session = {
-  transcript: React.RefObject<string>;
+  draftSeed?: Seed;
+  transcriptRef: React.RefObject<string>;
   api: Client;
   demo: boolean;
   me: Actor;
@@ -18,7 +26,12 @@ type Session = {
   zone: z.infer<typeof ref>;
 };
 const Context = createContext<
-  (Session & { logout: () => void; choose: () => void }) | null
+  | (Session & {
+      setDraft: (seed?: Seed) => void;
+      logout: () => void;
+      choose: () => void;
+    })
+  | null
 >(null);
 export function useSession() {
   return useContext(Context)!;
@@ -27,6 +40,8 @@ export function Gate({ children }: React.PropsWithChildren) {
   const [session, set] = useState<Session>();
   const [busy, wait] = useState(false),
     [error, fail] = useState('');
+  const [email, setEmail] = useState(''),
+    [password, setPassword] = useState('');
   async function clear() {
     set(undefined);
     try {
@@ -44,38 +59,72 @@ export function Gate({ children }: React.PropsWithChildren) {
           'Sunucu adresi yapılandırılmadı. EXPO_PUBLIC_API_URL gerekli.',
         );
       const saved = demo ? null : await vault.getItemAsync(key);
-      const token = saved
-        ? z
-            .object({ base: z.literal(base), token: z.string().min(1) })
-            .safeParse(JSON.parse(saved)).data?.token
-        : null;
+      const credentials = z.object({
+        token: z.string().min(1),
+        expiresAt: z.iso.datetime(),
+      });
+      const stored = saved
+        ? credentials
+            .extend({ base: z.literal(base) })
+            .safeParse(JSON.parse(saved)).data
+        : undefined;
+      let token =
+        stored && Date.parse(stored.expiresAt) > Date.now()
+          ? stored.token
+          : null;
+      if (!demo && !token && base) {
+        if (!email.trim() || !password)
+          throw Error('E-posta ve parola gerekli.');
+        if (
+          !base.startsWith('https://') &&
+          !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(base)
+        )
+          throw Error('Telefonla giriş için HTTPS sunucu adresi gerekli.');
+        const result = await http(base, null, () => {})(
+          '/auth/mobile/login',
+          credentials,
+          { email: email.trim(), password },
+        );
+        await vault.setItemAsync(key, JSON.stringify({ ...result, base }));
+        token = result.token;
+      }
+      setPassword('');
       const api = demo
         ? fixture()
         : http(base!, token ?? null, () => {
             void clear();
             fail('Oturum süresi doldu');
           });
-      if (!demo && !token) {
-        await api('/auth/options', z.object({ zones: ref.array() }));
-        throw Error(
-          'Sunucuya ulaşıldı. Mobil oturum açma henüz desteklenmiyor.',
-        );
-      }
       const me = await api('/auth/me', actor);
       const zones = await api('/zones', ref.array());
       const zone = zones.find((v) => v.id === me.companyZoneId) ?? zones[0];
       if (!zone) throw Error('Erişilebilir bölge yok');
-      set({ api, demo, me, zone, zones, transcript: { current: '' } });
+      set({
+        api,
+        demo,
+        me,
+        zone,
+        zones,
+        transcriptRef: { current: '' },
+        draftSeed: undefined,
+      });
     } catch (e) {
       fail((e as Error).message);
     } finally {
+      setPassword('');
       wait(false);
     }
   }
   if (!session)
     return (
       <SafeAreaView style={S.fill}>
-        <View style={[S.page, { justifyContent: 'center', flex: 1 }]}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[
+            S.page,
+            { justifyContent: 'center', flexGrow: 1 },
+          ]}
+        >
           <Orb />
           <Text style={[S.hero, { textAlign: 'center' }]}>SİMBİYOZ</Text>
           <Text style={[S.sub, { textAlign: 'center', marginBottom: 24 }]}>
@@ -85,6 +134,27 @@ export function Gate({ children }: React.PropsWithChildren) {
             <ActivityIndicator />
           ) : (
             <>
+              {base && (
+                <>
+                  <TextInput
+                    style={S.field}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    autoComplete="email"
+                    placeholder="E-posta"
+                    value={email}
+                    onChangeText={setEmail}
+                  />
+                  <TextInput
+                    style={S.field}
+                    secureTextEntry
+                    placeholder="Parola"
+                    autoComplete="current-password"
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+                </>
+              )}
               <B
                 primary
                 label={error ? 'Tekrar dene' : 'Sunucuya bağlan'}
@@ -95,9 +165,9 @@ export function Gate({ children }: React.PropsWithChildren) {
           )}
           <Text style={S.sub}>
             {error ||
-              'Mobil giriş sunucu desteği bekliyor. Demo verileri yalnızca bu oturumda saklanır.'}
+              'Kayıtlı oturumun varsa doğrudan bağlanabilirsin. Yerel demo verileri cihazdan çıkmaz.'}
           </Text>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   function logout() {
@@ -115,6 +185,8 @@ export function Gate({ children }: React.PropsWithChildren) {
       value={{
         ...session,
         logout,
+        setDraft: (draftSeed) =>
+          set((current) => (current ? { ...current, draftSeed } : current)),
         choose: () =>
           Alert.alert(
             'Bölge seç',
@@ -122,7 +194,12 @@ export function Gate({ children }: React.PropsWithChildren) {
             session.zones.map((zone) => ({
               text: zone.name,
               onPress: () =>
-                set({ ...session, zone, transcript: { current: '' } }),
+                set({
+                  ...session,
+                  zone,
+                  transcriptRef: { current: '' },
+                  draftSeed: undefined,
+                }),
             })),
           ),
       }}

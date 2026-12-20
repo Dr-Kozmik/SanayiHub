@@ -1,7 +1,7 @@
 import { Offers, Thread, Alerts, Energy, Logistics } from '../src/operations';
 import { Voice } from '../src/voice';
 import { Chat } from '../src/chat';
-import { Network } from '../src/network';
+import { Network, Location } from '../src/network';
 import { useLocalSearchParams } from 'expo-router';
 import { Text } from 'react-native';
 import { useSession } from '../src/session';
@@ -22,6 +22,7 @@ export default function Screen() {
     alerts: ['Bildirimler', <Alerts key="alerts" />],
     energy: ['Enerji', <Energy key="energy" />],
     logistics: ['Lojistik', <Logistics key="logistics" />],
+    location: ['Firma konumu', <Location id={safe} key="location" />],
     network: ['İş birliği ağı', <Network key="net" id={safe} />],
     profile: [
       'Profil',

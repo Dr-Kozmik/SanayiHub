@@ -26,6 +26,12 @@ export class AuthController {
     this.setCookie(res, await this.auth.login(body.email, body.password, req.ip ?? ''));
     return { ok: true };
   }
+  @Public() @Post('mobile/login') @HttpCode(200) @ApiBody(apiSchema(loginSchema))
+  async mobileLogin(@ZBody(loginSchema) body:z.output<typeof loginSchema>, @Req() req:AuthedRequest,@Res({passthrough:true}) res:Response){
+    res.setHeader('Cache-Control','no-store');
+    const token=await this.auth.login(body.email,body.password,req.ip??'');
+    return {token,expiresAt:new Date(Date.now()+SESSION_MS)};
+  }
   @Public() @Post('demo') @HttpCode(200) @ApiBody(apiSchema(demoSchema))
   async demo(@ZBody(demoSchema) body: z.output<typeof demoSchema>, @Res({ passthrough: true }) res: Response) {
     this.setCookie(res, await this.auth.demoLogin(body.email));

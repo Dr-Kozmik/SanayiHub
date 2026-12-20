@@ -18,7 +18,7 @@ type Speech =
   typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule;
 const speech = requireOptionalNativeModule<Speech>('ExpoSpeechRecognition');
 export function Voice({ fromChat }: { fromChat: boolean }) {
-  const { transcript } = useSession();
+  const { transcriptRef } = useSession();
   const [text, edit] = useState(''),
     [live, listen] = useState(false),
     [error, fail] = useState(''),
@@ -159,7 +159,7 @@ export function Voice({ fromChat }: { fromChat: boolean }) {
               disabled={live || starting}
               label={text ? 'Metni incele' : 'Yazarak devam'}
               on={() => {
-                transcript.current = text;
+                transcriptRef.current = text;
                 if (fromChat && router.canGoBack()) router.back();
                 else
                   router.replace({

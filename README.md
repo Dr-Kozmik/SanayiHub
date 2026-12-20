@@ -141,7 +141,7 @@ Asistan doğrudan SQL çalıştırmaz veya sınırsız sistem erişimine sahip o
 - Planlanan toplam çağrı/gün bütçesi, kullanıcı limitleri, çıktı/input sınırı, eşzamanlılık ve mümkünse token muhasebesi; limit dolduğunda AI çağrısı yapılmadan temel fonksiyonlar sürer.
 - AI çıktıları yapılandırılmış ve doğrulanmış taslaklardır. Kaynaklar ve aday ID'leri sistemde doğrulanır; eksik sayılar uydurulmaz.
 - Kullanıcının yetkisi olmayan firma verileri modele gönderilmez. Harici sağlayıcıya özel işletme verisi gönderimi onay gerektirir.
-- API anahtarı yoksa veya `GEMINI_ENABLED=false` ise canlı Gemini çağrısı yapılmaz. Altyapı var, sağlayıcı adaptörü henüz geliştirme hedefidir.
+- API anahtarı yoksa veya `GEMINI_ENABLED=false` ise canlı Gemini çağrısı yapılmaz. SİM V1 için [veri sözleşmesi ve kurulum](docs/decisions/0002-research-sim.md) belgesine bakın.
 
 Ayrıntılar: [AI eşleştirme planı](docs/architecture/ai-matching.md).
 
@@ -212,7 +212,7 @@ flowchart TB
     ASSIST --> G
   end
   G --> GEMINI["Google Gemini API"]
-  RESEARCH["Kaynaklı araştırma verisi"] --> IMPORT["Doğrulama / import — plan"]
+  RESEARCH["Kaynaklı araştırma verisi"] --> IMPORT["Doğrulama / import"]
   IMPORT --> DB
 ```
 

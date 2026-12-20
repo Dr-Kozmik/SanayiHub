@@ -90,24 +90,26 @@ enum ShipmentStatus {
 }
 
 model IndustrialZone {
-  id          String       @id @default(uuid()) @db.Uuid
-  slug        String       @unique
-  name        String
+  aiConversations AiConversation[]
+  id              String           @id @default(uuid()) @db.Uuid
+  slug            String           @unique
+  name            String
   /// Yalnızca sentetik sahne anahtarı; gerçek harita değildir.
-  demoScene   String?
-  createdAt   DateTime     @default(now())
-  companies   Company[]
-  memberships Membership[]
+  demoScene       String?
+  createdAt       DateTime         @default(now())
+  companies       Company[]
+  memberships     Membership[]
 }
 
 model User {
-  id              String          @id @default(uuid()) @db.Uuid
-  email           String          @unique
+  aiConversations AiConversation[]
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique
   passwordHash    String
   name            String
-  isPlatformAdmin Boolean         @default(false)
-  isDemo          Boolean         @default(false)
-  createdAt       DateTime        @default(now())
+  isPlatformAdmin Boolean          @default(false)
+  isDemo          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
   sessions        Session[]
   memberships     Membership[]
   feedback        MatchFeedback[]
@@ -139,34 +141,35 @@ model Membership {
 }
 
 model Company {
-  id            String                @id @default(uuid()) @db.Uuid
-  externalId    String?               @unique
-  zoneId        String                @db.Uuid
-  name          String
-  sector        String?
-  website       String?
-  activityType  String?
-  description   String?
-  products      String[]
-  processes     String[]
-  duplicateNote String?
-  sourceUrl     String?
-  origin        DataOrigin
-  visibility    Visibility            @default(PUBLIC)
-  status        CompanyStatus         @default(PENDING)
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
-  zone          IndustrialZone        @relation(fields: [zoneId], references: [id])
-  memberships   Membership[]
-  facilities    Facility[]
-  flows         ResourceFlow[]
-  listings      Listing[]
-  readings      EnergyReading[]
-  given         ResearchRelation[]    @relation("giver")
-  received      ResearchRelation[]    @relation("receiver")
-  notifications Notification[]
-  capacities    Capacity[]
-  reservations  CapacityReservation[]
+  aiConversations AiConversation[]
+  id              String                @id @default(uuid()) @db.Uuid
+  externalId      String?               @unique
+  zoneId          String                @db.Uuid
+  name            String
+  sector          String?
+  website         String?
+  activityType    String?
+  description     String?
+  products        String[]
+  processes       String[]
+  duplicateNote   String?
+  sourceUrl       String?
+  origin          DataOrigin
+  visibility      Visibility            @default(PUBLIC)
+  status          CompanyStatus         @default(PENDING)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  zone            IndustrialZone        @relation(fields: [zoneId], references: [id])
+  memberships     Membership[]
+  facilities      Facility[]
+  flows           ResourceFlow[]
+  listings        Listing[]
+  readings        EnergyReading[]
+  given           ResearchRelation[]    @relation("giver")
+  received        ResearchRelation[]    @relation("receiver")
+  notifications   Notification[]
+  capacities      Capacity[]
+  reservations    CapacityReservation[]
 
   @@index([zoneId, status, name])
 }
@@ -188,18 +191,19 @@ model Facility {
 }
 
 model Material {
-  id         String              @id @default(uuid()) @db.Uuid
-  externalId String              @unique
-  name       String
-  category   String
-  note       String?
-  origin     DataOrigin
-  flows      ResourceFlow[]
-  listings   Listing[]
-  relations  ResearchRelation[]
-  rulesFrom  CompatibilityRule[] @relation("from")
-  rulesTo    CompatibilityRule[] @relation("to")
-  factors    ImpactFactor[]
+  id                String              @id @default(uuid()) @db.Uuid
+  externalId        String              @unique
+  name              String
+  category          String
+  note              String?
+  origin            DataOrigin
+  flows             ResourceFlow[]
+  listings          Listing[]
+  relations         ResearchRelation[]  @relation("giverMaterial")
+  receivedRelations ResearchRelation[]  @relation("receiverMaterial")
+  rulesFrom         CompatibilityRule[] @relation("from")
+  rulesTo           CompatibilityRule[] @relation("to")
+  factors           ImpactFactor[]
 }
 
 model ResourceFlow {
@@ -231,25 +235,42 @@ model ResourceFlow {
 
 /// Ekip araştırmasındaki aday ilişkiler; doğrulanmış işlem değildir.
 model ResearchRelation {
-  id            String   @id @default(uuid()) @db.Uuid
-  externalId    String   @unique
-  giverId       String   @db.Uuid
-  receiverId    String   @db.Uuid
-  materialId    String   @db.Uuid
-  status        String
-  priority      String
-  preprocessing String?
-  rationale     String?
-  toVerify      String?
-  evidence      Evidence
-  sourceUrl     String?
-  giver         Company  @relation("giver", fields: [giverId], references: [id])
-  receiver      Company  @relation("receiver", fields: [receiverId], references: [id])
-  material      Material @relation(fields: [materialId], references: [id])
+  id                         String    @id @default(uuid()) @db.Uuid
+  externalId                 String    @unique
+  giverId                    String    @db.Uuid
+  receiverId                 String    @db.Uuid
+  /// Legacy SQL column holds the giver material only.
+  giverMaterialId            String    @map("materialId") @db.Uuid
+  receiverMaterialId         String?   @db.Uuid
+  giverEvidence              Evidence?
+  receiverEvidence           Evidence?
+  giverForm                  String?
+  receiverForm               String?
+  giverScope                 String?
+  receiverScope              String?
+  giverSourceUrl             String?
+  receiverSourceUrl          String?
+  giverFlowType              String?
+  receiverFlowType           String?
+  intermediaryFacilityStatus String?
+  materialLabel              String?
+  /// Transfer evidence remains independent from each side.
+  status                     String
+  priority                   String
+  preprocessing              String?
+  rationale                  String?
+  toVerify                   String?
+  evidence                   Evidence
+  sourceUrl                  String?
+  giver                      Company   @relation("giver", fields: [giverId], references: [id])
+  receiver                   Company   @relation("receiver", fields: [receiverId], references: [id])
+  material                   Material  @relation("giverMaterial", fields: [giverMaterialId], references: [id])
+  receiverMaterial           Material? @relation("receiverMaterial", fields: [receiverMaterialId], references: [id], onDelete: Restrict)
 
   @@index([giverId])
   @@index([receiverId])
-  @@index([materialId])
+  @@index([giverMaterialId])
+  @@index([receiverMaterialId])
 }
 
 model Listing {
@@ -489,9 +510,13 @@ model AuditLog {
 
 /// Günlük model çağrısı rezervasyonu; scope = "global" ya da kullanıcı kimliği
 model AiUsage {
-  day      DateTime @db.Date
-  scope    String
-  attempts Int      @default(0)
+  day            DateTime @db.Date
+  scope          String
+  attempts       Int      @default(0)
+  successes      Int      @default(0)
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  thinkingTokens Int      @default(0)
 
   @@id([day, scope])
 }
@@ -544,4 +569,49 @@ model CapacityReservation {
 
   @@index([capacityId, startAt])
   @@index([companyId])
+}
+
+model AiConversation {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id])
+  zoneId    String         @db.Uuid
+  zone      IndustrialZone @relation(fields: [zoneId], references: [id])
+  companyId String?        @db.Uuid
+  company   Company?       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  context   Json
+  revision  Int            @default(0)
+  updatedAt DateTime       @updatedAt
+  messages  AiMessage[]
+
+  @@index([userId, companyId, zoneId])
+}
+
+model AiMessage {
+  id             String         @id @default(uuid()) @db.Uuid
+  conversationId String         @db.Uuid
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  turn           Int
+  question       String
+  summary        String
+  sources        Json
+  createdAt      DateTime       @default(now())
+
+  @@unique([conversationId, turn])
+}
+
+model KnowledgeChunk {
+  embedding           Float[] @default([])
+  id                  String  @id
+  source              String
+  heading             String
+  version             String
+  content             String
+  contentHash         String
+  zoneId              String? @db.Uuid
+  public              Boolean @default(false)
+  embeddingModel      String?
+  embeddingDimensions Int?
+
+  @@index([source, version])
 }

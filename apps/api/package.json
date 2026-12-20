@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').copyFileSync('src/assistant/assistant.rules.md','dist/assistant/assistant.rules.md')\"",
     "predev": "pnpm build",
     "dev": "concurrently --kill-others-on-fail \"tsc -p tsconfig.json --watch\" \"node --watch dist/main.js\"",
     "start": "node dist/main.js",
@@ -13,9 +13,11 @@
     "test": "pnpm build && node --test \"dist/**/*.test.js\"",
     "test:integration": "pnpm build && node dist/cli/test-db.js && node --test \"dist/**/*.itest.js\"",
     "seed:demo": "pnpm build && node dist/cli/seed-demo.js",
-    "import:research": "pnpm build && node dist/cli/import-research.js"
+    "import:research": "pnpm build && node dist/cli/import-research.js",
+    "knowledge:ingest": "pnpm build && node dist/cli/ingest-knowledge.js"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@nestjs/common": "12.0.1",
     "@nestjs/core": "12.0.1",
     "@nestjs/platform-express": "12.0.1",

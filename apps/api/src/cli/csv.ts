@@ -14,7 +14,14 @@ export function parseCsv(input: string): Record<string, string>[] {
     else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
     else if (c !== '\r') cell += c;
   }
+  if (quoted) throw Error('CSV: kapanmamış tırnak');
   if (cell || row.length) { row.push(cell); rows.push(row); }
   const [header = [], ...body] = rows;
-  return body.filter((r) => r.some(Boolean)).map((r) => Object.fromEntries(header.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
+  const names=header.map(h=>h.trim());
+  if(!names.length||names.some(h=>!h)||new Set(names).size!==names.length) throw Error('CSV: eksik veya tekrarlı kolon');
+  return body.flatMap((r,index)=>{
+    if(!r.some(Boolean))return [];
+    if(r.length!==names.length)throw Error('CSV: eksik veya fazla kolon, kayıt '+(index+2));
+    return [Object.fromEntries(names.map((h,i)=>[h,r[i]!.trim()]))];
+  });
 }

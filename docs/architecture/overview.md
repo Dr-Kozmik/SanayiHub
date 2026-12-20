@@ -5,7 +5,7 @@ flowchart TD
   M[Expo - later] -.-> A
   A --> P[(PostgreSQL 17 + Prisma)]
   A --> G[Gemini provider - disabled until configured]
-  R[Research staging] --> I[Validated import - planned]
+  R[Research staging] --> I[Validated research import]
   I --> P
 ```
 ETIC baseline: pnpm workspaces, TypeScript strict, Next.js App Router React/Tailwind, NestJS REST/OpenAPI, PostgreSQL 17/Prisma adapter-pg, Docker Compose, CI. Use conventional modules/controller/application/repository boundaries, avoid generic abstractions. Store normalized relations in PostgreSQL. SQL graph traversal/recursive CTE or filtered relations before dedicated graph DB; vector extension only for measured semantic retrieval.

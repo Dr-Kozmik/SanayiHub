@@ -67,6 +67,53 @@ export function Evidence({ item }: { item: z.infer<typeof assessment> }) {
     </>
   );
 }
+export function Location({ id }: { id: string }) {
+  const { zone } = useSession();
+  return (
+    <Load path={'/zones/' + zone.id + '/map'} schema={geo}>
+      {(d) => {
+        const points = d.facilities.features
+          .map((f) => f.properties)
+          .filter((p) => p.lat !== null && p.lon !== null);
+        const selected = points.find((p) => p.companyId === id);
+        if (!selected)
+          return <Text>Bu firma için konum verisi bulunmuyor.</Text>;
+        const lat = points.map((p) => p.lat!),
+          lon = points.map((p) => p.lon!);
+        const pos = (v: number, vs: number[]) =>
+          Math.max(...vs) === Math.min(...vs)
+            ? 0.5
+            : (v - Math.min(...vs)) / (Math.max(...vs) - Math.min(...vs));
+        return (
+          <>
+            <Text style={S.h}>{selected.name}</Text>
+            <Text style={S.sub}>Bölge tesisleri · ölçeksiz · kuzey ↑</Text>
+            <Svg
+              viewBox="0 0 300 240"
+              width="100%"
+              height={240}
+              style={{ backgroundColor: ice }}
+            >
+              {[...points, selected].map((p, i) => (
+                <Circle
+                  key={i}
+                  cx={15 + 270 * pos(p.lon!, lon)}
+                  cy={225 - 210 * pos(p.lat!, lat)}
+                  r={p.companyId === id ? 8 : 2}
+                  fill={p.companyId === id ? blue : '#9AACC6'}
+                />
+              ))}
+            </Svg>
+            <Text>
+              {selected.lat}, {selected.lon}
+            </Text>
+            <B label="Firma profili" on={() => go('company', id)} />
+          </>
+        );
+      }}
+    </Load>
+  );
+}
 function Plot({
   data,
   rows,

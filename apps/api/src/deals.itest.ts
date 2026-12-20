@@ -114,7 +114,7 @@ test('Gemini: kapalıyken çağrı yok; sahte sağlayıcıyla doğrulama, önbel
   const gemini = t.app.get(GeminiService);
   let calls = 0;
   let output: unknown = { intent: 'energy_analysis', direction: null, quantity: null, unit: null, materialText: null, days: 3 };
-  gemini.fetcher = async () => { calls++; return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] } }] }); };
+  gemini.generate = async () => { calls++; return { candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] } }] }; };
   const userId = randomUUID();
   assert.equal(await gemini.classify('belirsiz', userId), null);
   assert.equal(calls, 0);

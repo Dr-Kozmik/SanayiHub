@@ -1,5 +1,6 @@
 /** Araştırma CSV aktarımı. Varsayılan: yalnız doğrulama (dry-run). Yazmak için --apply. Kaynak dosyalar değiştirilmez. */
 import './env.js';
+import { relationData } from './relation.js';
 import { readFile } from 'node:fs/promises';
 import { repoPath } from './env.js';
 import { parseCsv } from './csv.js';
@@ -38,19 +39,19 @@ const unique = (rows: Record<string, string>[], key: (r: Record<string, string>)
 };
 const okCompanies = unique(companies, (r) => r.Kayit_ID!, 'firma').filter((r) => r['Firma Adı'] || (errors.push(`firma ${r.Kayit_ID}: ad yok`), false));
 const okMaterials = unique(materials, (r) => r.Malzeme_ID!, 'malzeme');
-const companyIds = new Set(okCompanies.map((r) => r.Kayit_ID));
-const materialIds = new Set(okMaterials.map((r) => r.Malzeme_ID));
+const companyIds = new Set(okCompanies.map((r) => r.Kayit_ID!));
+const materialIds = new Set(okMaterials.map((r) => r.Malzeme_ID!));
 const flowKey = (r: Record<string, string>) => `${r.Kayit_ID}|${r.Malzeme_ID}|${r.Akis_Turu}`;
 const okFlows = unique(flows, flowKey, 'akış').filter((r) => {
-  const valid = companyIds.has(r.Kayit_ID) && materialIds.has(r.Malzeme_ID) && [...INPUTS, ...OUTPUTS].includes(r.Akis_Turu!) && EVIDENCE[r.Kanit_Durumu!];
+  const valid = companyIds.has(r.Kayit_ID!) && materialIds.has(r.Malzeme_ID!) && [...INPUTS, ...OUTPUTS].includes(r.Akis_Turu!) && EVIDENCE[r.Kanit_Durumu!];
   if (!valid) errors.push(`akış ${flowKey(r)}: geçersiz başvuru veya değer`);
   return valid;
 });
-const okRelations = unique(relations, (r) => r.iliski_id!, 'ilişki').filter((r) => {
-  const valid = companyIds.has(r.verici_id) && companyIds.has(r.alici_id) && materialIds.has(r.verici_malzeme_id);
-  if (!valid) errors.push(`ilişki ${r.iliski_id}: geçersiz başvuru`);
-  return valid;
+const okRelations = unique(relations, (r) => r.iliski_id!, 'ilişki').flatMap(r=>{
+  try { return [relationData(r, companyIds, materialIds)]; }
+  catch(e){ errors.push(`ilişki ${r.iliski_id}: geçersiz alan ${(e as Error).message}`); return []; }
 });
+if (errors.length) process.exitCode = 1;
 
 const named = new Map(okCompanies.map((r) => [r['Firma Adı'], r.Kayit_ID!]));
 const okLocations = locations.filter((l) => named.has(l.company) || (errors.push(`konum ${l.osmWayId}: firma bulunamadı (${l.company})`), false));
@@ -58,6 +59,7 @@ console.log(`Haritada adı yazan ve firmayla eşleşen bina: ${okLocations.lengt
 console.log(`Geçerli: ${okCompanies.length} firma, ${okMaterials.length} malzeme, ${okFlows.length} akış, ${okRelations.length} aday ilişki`);
 console.log(`Olası mükerrer notu olan firma: ${okCompanies.filter((r) => known(r.Olasi_Mukerrer_Kayit)).length}; kaynak URL'si olmayan akış: ${okFlows.filter((r) => !url(r.Kaynak_URL)).length}`);
 console.log(`Sorunlu satır: ${errors.length}${errors.length ? `\n  ${errors.slice(0, 20).join('\n  ')}` : ''}`);
+if (apply && errors.length) throw Error("Aktarım durduruldu. Geçersiz satırlar düzeltilmeli.");
 if (!apply) {
   console.log('Dry-run: veritabanına yazılmadı. Yazmak için --apply.');
 } else {
@@ -90,14 +92,12 @@ if (!apply) {
       };
       return db.resourceFlow.upsert({ where: { externalKey: flowKey(r) }, create: { externalKey: flowKey(r), ...data }, update: data });
     });
-    await chunked(okRelations, (r) => {
-      const data = {
-        giverId: c.get(r.verici_id!)!, receiverId: c.get(r.alici_id!)!, materialId: m.get(r.verici_malzeme_id!)!, status: r.iliski_statusu!, priority: r.oncelik!,
-        preprocessing: known(r.gerekli_on_islem), rationale: known(r.gerekce), toVerify: known(r.dogrulanacak_bilgi), sourceUrl: url(r.transfer_kaniti_url),
-        evidence: r.iliski_statusu === 'Belgelenmiş akış' ? ('REPORTED' as const) : ('INFERRED' as const),
-      };
-      return db.researchRelation.upsert({ where: { externalId: r.iliski_id! }, create: { externalId: r.iliski_id!, ...data }, update: data });
-    });
+    // Both endpoints and all provenance fields change together, or none do.
+    await db.$transaction(okRelations.map(({externalId, giver, receiver, giverMaterial, receiverMaterial, fields})=>{
+      const data = {...fields, giverId:c.get(giver)!, receiverId:c.get(receiver)!,
+        giverMaterialId:m.get(giverMaterial)!, receiverMaterialId:m.get(receiverMaterial)!};
+      return db.researchRelation.upsert({where:{externalId},create:{externalId,...data},update:data});
+    }));
     for (const l of okLocations) {
       const ring = l.footprint.slice(0, -1);
       const mean = (k: 0 | 1) => ring.reduce((t, p) => t + p[k], 0) / ring.length;

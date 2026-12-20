@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View, TextInput, Alert } from 'react-native';
 import { z } from 'zod';
 import { B, S, go } from './ui';
@@ -174,12 +174,16 @@ export function Detail({ id }: { id: string }) {
   );
 }
 export function Draft() {
-  const { api, demo } = useSession();
-  const [title, name] = useState(''),
-    [quantity, amount] = useState(''),
-    [materialId, pick] = useState(''),
-    [unit, select] = useState('kg'),
-    [kind, change] = useState('SUPPLY'),
+  const { api, demo, draftSeed, setDraft } = useSession();
+  const [seed] = useState(draftSeed);
+  useEffect(() => {
+    if (draftSeed) setDraft(undefined);
+  }, [draftSeed, setDraft]);
+  const [title, name] = useState<string>(seed?.title ?? ''),
+    [quantity, amount] = useState<string>(seed?.quantity ?? ''),
+    [materialId, pick] = useState<string>(seed?.materialId ?? ''),
+    [unit, select] = useState<string>(seed?.unit ?? 'kg'),
+    [kind, change] = useState<string>(seed?.kind ?? 'SUPPLY'),
     [busy, wait] = useState(false),
     [search, find] = useState(''),
     [saved, save] = useState('');

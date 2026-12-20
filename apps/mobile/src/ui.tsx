@@ -168,7 +168,7 @@ export function Page({
   tabs?: boolean;
   demo?: boolean;
   footer?: React.ReactNode;
-  scrollRef?: React.RefObject<ScrollView | null>;
+  scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
 }) {
   return (
     <SafeAreaView style={S.fill}>

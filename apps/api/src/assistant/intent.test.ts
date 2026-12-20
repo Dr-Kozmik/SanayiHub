@@ -23,3 +23,8 @@ test('niyet ve yön', () => {
   assert.equal(detectIntent('bekleyen tekliflerim', false).intent, 'operations');
   assert.equal(detectIntent('bana şiir yaz', false).intent, 'unsupported');
 });
+test('Atık öneki alıcı malzemesini arama dışında bırakmaz', () => {
+  const catalog = [{ id: 'MAT-101', name: 'Atık Plastik Hurdası (PE / PP / Karışık Termoplastik)' }];
+  assert.deepEqual(findMaterials('Atık Plastik Hurdası tedarikçisi bul', catalog), catalog);
+  assert.deepEqual(findMaterials('Atık', catalog), []);
+});

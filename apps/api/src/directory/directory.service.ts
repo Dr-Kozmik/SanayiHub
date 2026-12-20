@@ -68,10 +68,10 @@ export class DirectoryService {
     if (!company) throw new NotFoundException('Firma bulunamadı');
     const relations = await this.db.researchRelation.findMany({
       where: { AND: [{ OR: [{ giverId: id }, { receiverId: id }] }, { giver: visible }, { receiver: visible }] },
-      include: { giver: { select: { id: true, name: true } }, receiver: { select: { id: true, name: true } }, material: materialRef },
+      include: { giver: { select: { id: true, name: true } }, receiver: { select: { id: true, name: true } }, receiverMaterial:materialRef, material: materialRef },
       orderBy: [{ priority: 'asc' }, { externalId: 'asc' }], take: 50,
     });
-    return { ...company, relations, canEdit: own && actor.isCompanyAdmin };
+    return { ...company, relations:relations.map(r=>({...r,materialId:r.giverMaterialId,giverMaterial:r.material})), canEdit: own && actor.isCompanyAdmin };
   }
 
   async updateCompany(actor: Actor, id: string, data: Prisma.CompanyUncheckedUpdateInput) {

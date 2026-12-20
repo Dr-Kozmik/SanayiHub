@@ -1,3 +1,8 @@
+import { RetrievalService } from './assistant/rag/retrieval.service.js';
+import { ToolRegistry } from './assistant/tool-registry.js';
+import { OrchestratorService } from './assistant/orchestrator.service.js';
+import { RulesService } from './assistant/rules.service.js';
+import { ConversationService } from './assistant/conversation.service.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AdminController } from './admin/admin.controller.js';
@@ -23,7 +28,35 @@ import { MarketService } from './market/market.service.js';
 import { MatchingService } from './matching/matching.service.js';
 
 @Module({
-  controllers: [HealthController, AuthController, DirectoryController, MarketController, DealsController, LogisticsController, EnergyController, AssistantController, AdminController, CapacityController],
-  providers: [DbService, AuthService, { provide: APP_GUARD, useClass: AuthGuard }, DirectoryService, MatchingService, MarketService, DealsService, LogisticsService, EnergyService, GeminiService, AssistantService],
+  controllers: [
+    HealthController,
+    AuthController,
+    DirectoryController,
+    MarketController,
+    DealsController,
+    LogisticsController,
+    EnergyController,
+    AssistantController,
+    AdminController,
+    CapacityController,
+  ],
+  providers: [
+    RetrievalService,
+    ToolRegistry,
+    OrchestratorService,
+    RulesService,
+    ConversationService,
+    DbService,
+    AuthService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+    DirectoryService,
+    MatchingService,
+    MarketService,
+    DealsService,
+    LogisticsService,
+    EnergyService,
+    GeminiService,
+    AssistantService,
+  ],
 })
 export class AppModule {}
