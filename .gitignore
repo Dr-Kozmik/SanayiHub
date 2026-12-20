@@ -10,3 +10,4 @@ coverage/
 apps/api/src/generated/
 .expo/
 .DS_Store
+next-env.d.ts

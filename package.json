@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.30.3",
-  "engines": {"node": ">=22.12.0", "pnpm": ">=10"},
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @sanayihub/api --filter @sanayihub/web dev",
     "build": "pnpm -r --if-present build",
@@ -15,7 +18,15 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "setup:demo": "docker compose up -d --wait postgres && pnpm prisma:deploy && pnpm prisma:generate && pnpm --filter @sanayihub/api seed:demo",
+    "test:integration": "pnpm --filter @sanayihub/api test:integration",
+    "import:research": "pnpm --filter @sanayihub/api import:research"
   },
-  "devDependencies": {"dotenv":"17.4.2","prisma":"7.10.0","prettier":"3.9.6","typescript":"6.0.3"}
+  "devDependencies": {
+    "dotenv": "17.4.2",
+    "prisma": "7.10.0",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3"
+  }
 }

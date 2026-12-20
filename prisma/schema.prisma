@@ -2,12 +2,500 @@ generator client {
   provider = "prisma-client"
   output   = "../apps/api/src/generated/prisma"
 }
+
 datasource db {
   provider = "postgresql"
 }
+
+/// DEMO = sentetik, RESEARCH = ekip araştırması, USER = platform kullanıcısı girdisi
+enum DataOrigin {
+  DEMO
+  RESEARCH
+  USER
+}
+
+enum Visibility {
+  PUBLIC
+  ZONE
+  PRIVATE
+}
+
+enum CompanyStatus {
+  PENDING
+  ACTIVE
+  HIDDEN
+}
+
+enum Role {
+  ZONE_MANAGER
+  COMPANY_ADMIN
+  COMPANY_MEMBER
+}
+
+enum FlowDirection {
+  INPUT
+  OUTPUT
+}
+
+enum Evidence {
+  REPORTED
+  INFERRED
+  UNKNOWN
+}
+
+enum ListingKind {
+  SUPPLY
+  NEED
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum LegalClass {
+  PRODUCT
+  BY_PRODUCT
+  WASTE
+  UNKNOWN
+}
+
+enum MatchStatus {
+  ELIGIBLE
+  NEEDS_REVIEW
+  REJECTED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum AgreementStatus {
+  AGREED
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+}
+
+enum ShipmentStatus {
+  PLANNED
+  CONFIRMED
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
 model IndustrialZone {
-  id String @id @default(uuid()) @db.Uuid
-  slug String @unique
-  name String
+  id          String       @id @default(uuid()) @db.Uuid
+  slug        String       @unique
+  name        String
+  /// Yalnızca sentetik sahne anahtarı; gerçek harita değildir.
+  demoScene   String?
+  createdAt   DateTime     @default(now())
+  companies   Company[]
+  memberships Membership[]
+}
+
+model User {
+  id              String          @id @default(uuid()) @db.Uuid
+  email           String          @unique
+  passwordHash    String
+  name            String
+  isPlatformAdmin Boolean         @default(false)
+  isDemo          Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  sessions        Session[]
+  memberships     Membership[]
+  feedback        MatchFeedback[]
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Firma üyeliğinde companyId, bölge yöneticiliğinde zoneId doludur (CHECK ile zorlanır).
+model Membership {
+  id        String          @id @default(uuid()) @db.Uuid
+  userId    String          @db.Uuid
+  role      Role
+  companyId String?         @db.Uuid
+  zoneId    String?         @db.Uuid
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company?        @relation(fields: [companyId], references: [id])
+  zone      IndustrialZone? @relation(fields: [zoneId], references: [id])
+
+  @@unique([userId, companyId])
+  @@unique([userId, zoneId])
+}
+
+model Company {
+  id            String             @id @default(uuid()) @db.Uuid
+  externalId    String?            @unique
+  zoneId        String             @db.Uuid
+  name          String
+  sector        String?
+  website       String?
+  activityType  String?
+  description   String?
+  products      String[]
+  processes     String[]
+  duplicateNote String?
+  sourceUrl     String?
+  origin        DataOrigin
+  visibility    Visibility         @default(PUBLIC)
+  status        CompanyStatus      @default(PENDING)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  zone          IndustrialZone     @relation(fields: [zoneId], references: [id])
+  memberships   Membership[]
+  facilities    Facility[]
+  flows         ResourceFlow[]
+  listings      Listing[]
+  readings      EnergyReading[]
+  given         ResearchRelation[] @relation("giver")
+  received      ResearchRelation[] @relation("receiver")
+  notifications Notification[]
+
+  @@index([zoneId, status, name])
+}
+
+model Facility {
+  id         String  @id @default(uuid()) @db.Uuid
+  externalId String? @unique
+  companyId  String  @db.Uuid
+  name       String
+  /// GeoJSON Polygon (WGS84). Bilinmiyorsa null; tahmini konum yazılmaz.
+  footprint  Json?
+  lat        Float?
+  lon        Float?
+  heightM    Float?
+  geoSource  String?
+  company    Company @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+}
+
+model Material {
+  id         String              @id @default(uuid()) @db.Uuid
+  externalId String              @unique
+  name       String
+  category   String
+  note       String?
+  origin     DataOrigin
+  flows      ResourceFlow[]
+  listings   Listing[]
+  relations  ResearchRelation[]
+  rulesFrom  CompatibilityRule[] @relation("from")
+  rulesTo    CompatibilityRule[] @relation("to")
+  factors    ImpactFactor[]
+}
+
+model ResourceFlow {
+  id          String        @id @default(uuid()) @db.Uuid
+  externalKey String?       @unique
+  companyId   String        @db.Uuid
+  materialId  String        @db.Uuid
+  direction   FlowDirection
+  flowType    String
+  process     String?
+  form        String?
+  purity      String?
+  quantity    Decimal?      @db.Decimal(18, 3)
+  unit        String?
+  period      String?
+  evidence    Evidence
+  scope       String?
+  rationale   String?
+  sourceUrl   String?
+  accessedAt  DateTime?     @db.Date
+  origin      DataOrigin
+  visibility  Visibility    @default(PUBLIC)
+  company     Company       @relation(fields: [companyId], references: [id])
+  material    Material      @relation(fields: [materialId], references: [id])
+
+  @@index([companyId])
+  @@index([materialId, direction])
+}
+
+/// Ekip araştırmasındaki aday ilişkiler; doğrulanmış işlem değildir.
+model ResearchRelation {
+  id            String   @id @default(uuid()) @db.Uuid
+  externalId    String   @unique
+  giverId       String   @db.Uuid
+  receiverId    String   @db.Uuid
+  materialId    String   @db.Uuid
+  status        String
+  priority      String
+  preprocessing String?
+  rationale     String?
+  toVerify      String?
+  evidence      Evidence
+  sourceUrl     String?
+  giver         Company  @relation("giver", fields: [giverId], references: [id])
+  receiver      Company  @relation("receiver", fields: [receiverId], references: [id])
+  material      Material @relation(fields: [materialId], references: [id])
+
+  @@index([giverId])
+  @@index([receiverId])
+  @@index([materialId])
+}
+
+model Listing {
+  id               String        @id @default(uuid()) @db.Uuid
+  externalId       String?       @unique
+  companyId        String        @db.Uuid
+  materialId       String        @db.Uuid
+  kind             ListingKind
+  title            String
+  description      String?
+  form             String?
+  /// Arzda malzemenin kalitesi
+  grade            String?
+  /// Talepte kabul edilen kaliteler; boş = bilinmiyor
+  acceptedGrades   String[]
+  quantity         Decimal       @db.Decimal(18, 3)
+  reservedQuantity Decimal       @default(0) @db.Decimal(18, 3)
+  unit             String
+  unitPriceMinor   Int?
+  currency         String        @default("TRY")
+  availableFrom    DateTime?     @db.Date
+  availableUntil   DateTime?     @db.Date
+  legalClass       LegalClass    @default(UNKNOWN)
+  status           ListingStatus @default(DRAFT)
+  origin           DataOrigin
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  company          Company       @relation(fields: [companyId], references: [id])
+  material         Material      @relation(fields: [materialId], references: [id])
+  supplyMatches    Match[]       @relation("supply")
+  needMatches      Match[]       @relation("need")
+  offers           Offer[]
+
+  @@index([status, kind, materialId])
+  @@index([companyId])
+}
+
+model CompatibilityRule {
+  id             String     @id @default(uuid()) @db.Uuid
+  fromMaterialId String     @db.Uuid
+  toMaterialId   String     @db.Uuid
+  note           String
+  origin         DataOrigin
+  from           Material   @relation("from", fields: [fromMaterialId], references: [id])
+  to             Material   @relation("to", fields: [toMaterialId], references: [id])
+
+  @@unique([fromMaterialId, toMaterialId])
+}
+
+model Match {
+  id           String          @id @default(uuid()) @db.Uuid
+  supplyId     String          @db.Uuid
+  needId       String          @db.Uuid
+  status       MatchStatus
+  score        Int
+  checks       Json
+  components   Json
+  distanceM    Int?
+  rulesVersion String
+  inputHash    String
+  computedAt   DateTime        @default(now())
+  supply       Listing         @relation("supply", fields: [supplyId], references: [id], onDelete: Cascade)
+  need         Listing         @relation("need", fields: [needId], references: [id], onDelete: Cascade)
+  feedback     MatchFeedback[]
+
+  @@unique([supplyId, needId])
+  @@index([needId])
+}
+
+model MatchFeedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  matchId   String   @db.Uuid
+  userId    String   @db.Uuid
+  useful    Boolean
+  reason    String?
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, userId])
+}
+
+model Offer {
+  id             String          @id @default(uuid()) @db.Uuid
+  listingId      String          @db.Uuid
+  sellerId       String          @db.Uuid
+  buyerId        String          @db.Uuid
+  createdById    String          @db.Uuid
+  /// Sıradaki kararı verecek firma
+  turnCompanyId  String          @db.Uuid
+  quantity       Decimal         @db.Decimal(18, 3)
+  unit           String
+  unitPriceMinor Int
+  currency       String
+  status         OfferStatus     @default(PENDING)
+  version        Int             @default(1)
+  idempotencyKey String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  listing        Listing         @relation(fields: [listingId], references: [id])
+  revisions      OfferRevision[]
+  messages       Message[]
+  agreement      Agreement?
+
+  @@unique([createdById, idempotencyKey])
+  @@index([sellerId])
+  @@index([buyerId])
+}
+
+model OfferRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  offerId        String   @db.Uuid
+  version        Int
+  byCompanyId    String   @db.Uuid
+  quantity       Decimal  @db.Decimal(18, 3)
+  unitPriceMinor Int
+  createdAt      DateTime @default(now())
+  offer          Offer    @relation(fields: [offerId], references: [id])
+
+  @@unique([offerId, version])
+}
+
+model Message {
+  id        String   @id @default(uuid()) @db.Uuid
+  offerId   String   @db.Uuid
+  companyId String   @db.Uuid
+  userId    String   @db.Uuid
+  body      String
+  createdAt DateTime @default(now())
+  offer     Offer    @relation(fields: [offerId], references: [id])
+
+  @@index([offerId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  companyId String    @db.Uuid
+  text      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  company   Company   @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, createdAt])
+}
+
+model Agreement {
+  id        String          @id @default(uuid()) @db.Uuid
+  offerId   String          @unique @db.Uuid
+  status    AgreementStatus @default(AGREED)
+  createdAt DateTime        @default(now())
+  offer     Offer           @relation(fields: [offerId], references: [id])
+  shipment  Shipment?
+  impact    ImpactEstimate?
+}
+
+model Carrier {
+  id             String     @id @default(uuid()) @db.Uuid
+  externalId     String     @unique
+  name           String
+  vehicle        String
+  capacityKg     Int
+  baseFeeMinor   Int
+  perKmMinor     Int
+  /// Serbest bölge yetkisi doğrulanana kadar null
+  authorizedNote String?
+  origin         DataOrigin
+  shipments      Shipment[]
+}
+
+model Shipment {
+  id            String         @id @default(uuid()) @db.Uuid
+  agreementId   String         @unique @db.Uuid
+  carrierId     String?        @db.Uuid
+  status        ShipmentStatus @default(PLANNED)
+  loadKg        Decimal        @db.Decimal(18, 3)
+  windowStart   DateTime
+  windowEnd     DateTime
+  distanceM     Int?
+  quoteMinor    Int?
+  currency      String         @default("TRY")
+  pickedUpAt    DateTime?
+  deliveredAt   DateTime?
+  pickupProof   String?
+  deliveryProof String?
+  createdAt     DateTime       @default(now())
+  agreement     Agreement      @relation(fields: [agreementId], references: [id])
+  carrier       Carrier?       @relation(fields: [carrierId], references: [id])
+}
+
+model ImpactFactor {
+  id          String     @id @default(uuid()) @db.Uuid
+  materialId  String     @db.Uuid
+  version     String
+  kgCo2ePerKg Decimal    @db.Decimal(12, 4)
+  source      String
+  origin      DataOrigin
+  material    Material   @relation(fields: [materialId], references: [id])
+
+  @@unique([materialId, version])
+}
+
+model ImpactEstimate {
+  agreementId   String    @id @db.Uuid
+  massKg        Decimal   @db.Decimal(18, 3)
+  avoidedKgCo2e Decimal?  @db.Decimal(18, 3)
+  factorVersion String?
+  factorSource  String?
+  formula       String
+  createdAt     DateTime  @default(now())
+  agreement     Agreement @relation(fields: [agreementId], references: [id])
+}
+
+model EnergyReading {
+  companyId  String     @db.Uuid
+  startAt    DateTime
+  minutes    Int
+  kwh        Decimal    @db.Decimal(14, 3)
+  origin     DataOrigin
+  sourceNote String
+  company    Company    @relation(fields: [companyId], references: [id])
+
+  @@id([companyId, startAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  companyId String?  @db.Uuid
+  zoneId    String?  @db.Uuid
+  action    String
+  entityId  String?
+  createdAt DateTime @default(now())
+
+  @@index([zoneId, createdAt])
+}
+
+/// Günlük model çağrısı rezervasyonu; scope = "global" ya da kullanıcı kimliği
+model AiUsage {
+  day      DateTime @db.Date
+  scope    String
+  attempts Int      @default(0)
+
+  @@id([day, scope])
+}
+
+model AiCache {
+  key       String   @id
+  output    Json
   createdAt DateTime @default(now())
 }

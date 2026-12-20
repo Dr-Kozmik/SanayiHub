@@ -1,0 +1,98 @@
+/** Araştırma CSV aktarımı. Varsayılan: yalnız doğrulama (dry-run). Yazmak için --apply. Kaynak dosyalar değiştirilmez. */
+import './env.js';
+import { readFile } from 'node:fs/promises';
+import { repoPath } from './env.js';
+import { parseCsv } from './csv.js';
+import { DbService } from '../db.service.js';
+import type { Evidence } from '../generated/prisma/client.js';
+
+const ZONE = { slug: 'antalya-osb', name: 'Antalya Organize Sanayi Bölgesi' };
+const INPUTS = ['ANA_HAMMADDE', 'YARDIMCI_MALZEME', 'POTANSIYEL_IKINCIL_HAMMADDE'];
+const OUTPUTS = ['URUN', 'YAN_URUN', 'ATIK'];
+const EVIDENCE: Record<string, Evidence> = { 'DOĞRUDAN DOĞRULANMIŞ': 'REPORTED', 'TEKNİK ÇIKARIM': 'INFERRED', BİLİNMİYOR: 'UNKNOWN' };
+const known = (v?: string) => (v && !/^(bilinmiyor|yok|-)$/i.test(v) ? v : null);
+const url = (v?: string) => (v && /^https?:\/\//.test(v) ? v : null);
+const list = (v?: string) => (known(v) ? v!.split('|').map((x) => x.trim()).filter((x) => known(x)) : []);
+const load = async (name: string) => parseCsv(await readFile(repoPath(`data/${name}.csv`), 'utf8'));
+
+async function chunked<T>(items: T[], run: (item: T) => Promise<unknown>) {
+  for (let i = 0; i < items.length; i += 8) await Promise.all(items.slice(i, i + 8).map(run));
+}
+
+const apply = process.argv.includes('--apply');
+const [companies, materials, flows, relations] = await Promise.all(
+  ['antalya_osb_firmalar_zenginlestirilmis', 'malzeme_sozlugu', 'antalya_osb_malzeme_akislari', 'antalya_osb_iliskiler'].map(load),
+) as [Record<string, string>[], Record<string, string>[], Record<string, string>[], Record<string, string>[]];
+
+const errors: string[] = [];
+const unique = (rows: Record<string, string>[], key: (r: Record<string, string>) => string, label: string) => {
+  const seen = new Set<string>();
+  return rows.filter((r, i) => {
+    const k = key(r);
+    if (!k || seen.has(k)) { errors.push(`${label} satır ${i + 2}: ${k ? `yinelenen anahtar ${k}` : 'anahtar yok'}`); return false; }
+    seen.add(k);
+    return true;
+  });
+};
+const okCompanies = unique(companies, (r) => r.Kayit_ID!, 'firma').filter((r) => r['Firma Adı'] || (errors.push(`firma ${r.Kayit_ID}: ad yok`), false));
+const okMaterials = unique(materials, (r) => r.Malzeme_ID!, 'malzeme');
+const companyIds = new Set(okCompanies.map((r) => r.Kayit_ID));
+const materialIds = new Set(okMaterials.map((r) => r.Malzeme_ID));
+const flowKey = (r: Record<string, string>) => `${r.Kayit_ID}|${r.Malzeme_ID}|${r.Akis_Turu}`;
+const okFlows = unique(flows, flowKey, 'akış').filter((r) => {
+  const valid = companyIds.has(r.Kayit_ID) && materialIds.has(r.Malzeme_ID) && [...INPUTS, ...OUTPUTS].includes(r.Akis_Turu!) && EVIDENCE[r.Kanit_Durumu!];
+  if (!valid) errors.push(`akış ${flowKey(r)}: geçersiz başvuru veya değer`);
+  return valid;
+});
+const okRelations = unique(relations, (r) => r.iliski_id!, 'ilişki').filter((r) => {
+  const valid = companyIds.has(r.verici_id) && companyIds.has(r.alici_id) && materialIds.has(r.verici_malzeme_id);
+  if (!valid) errors.push(`ilişki ${r.iliski_id}: geçersiz başvuru`);
+  return valid;
+});
+
+console.log(`Geçerli: ${okCompanies.length} firma, ${okMaterials.length} malzeme, ${okFlows.length} akış, ${okRelations.length} aday ilişki`);
+console.log(`Olası mükerrer notu olan firma: ${okCompanies.filter((r) => known(r.Olasi_Mukerrer_Kayit)).length}; kaynak URL'si olmayan akış: ${okFlows.filter((r) => !url(r.Kaynak_URL)).length}`);
+console.log(`Sorunlu satır: ${errors.length}${errors.length ? `\n  ${errors.slice(0, 20).join('\n  ')}` : ''}`);
+if (!apply) {
+  console.log('Dry-run: veritabanına yazılmadı. Yazmak için --apply.');
+} else {
+  const db = new DbService();
+  try {
+    const zone = await db.industrialZone.upsert({ where: { slug: ZONE.slug }, create: ZONE, update: {} });
+    // Üyesi olan (sahiplenilmiş) firma profili araştırma verisiyle ezilmez.
+    const claimed = new Set((await db.company.findMany({ where: { externalId: { startsWith: 'AOSB-' }, memberships: { some: {} } }, select: { externalId: true } })).map((c) => c.externalId));
+    await chunked(okCompanies.filter((r) => !claimed.has(r.Kayit_ID!)), (r) => {
+      const data = {
+        zoneId: zone.id, name: r['Firma Adı']!, sector: known(r['Sektör']), website: url(r.Dogrulanmis_Web_Sitesi) ?? url(r['Web Sitesi']),
+        activityType: known(r.Faaliyet_Turu), description: known(r.Arastirma_Notlari), products: list(r.Uretilen_Urunler), processes: list(r.Uretim_Prosesleri),
+        duplicateNote: known(r.Olasi_Mukerrer_Kayit), sourceUrl: url(r.Dogrulanmis_Web_Sitesi) ?? url(r['Web Sitesi']), origin: 'RESEARCH' as const,
+      };
+      return db.company.upsert({ where: { externalId: r.Kayit_ID! }, create: { externalId: r.Kayit_ID!, status: 'ACTIVE', ...data }, update: data });
+    });
+    await chunked(okMaterials, (r) => {
+      const data = { name: r.Standart_Malzeme_Adi!, category: r.Malzeme_Kategorisi!, note: known(r.Aciklama_Ve_Standart_Notu), origin: 'RESEARCH' as const };
+      return db.material.upsert({ where: { externalId: r.Malzeme_ID! }, create: { externalId: r.Malzeme_ID!, ...data }, update: data });
+    });
+    const ids = async (rows: Promise<{ id: string; externalId: string | null }[]>) => new Map((await rows).map((x) => [x.externalId, x.id]));
+    const c = await ids(db.company.findMany({ where: { externalId: { not: null } }, select: { id: true, externalId: true } }));
+    const m = await ids(db.material.findMany({ select: { id: true, externalId: true } }));
+    await chunked(okFlows, (r) => {
+      const data = {
+        companyId: c.get(r.Kayit_ID!)!, materialId: m.get(r.Malzeme_ID!)!, direction: INPUTS.includes(r.Akis_Turu!) ? ('INPUT' as const) : ('OUTPUT' as const),
+        flowType: r.Akis_Turu!, process: known(r.Uretim_Prosesi), form: known(r.Fiziksel_Form), purity: known(r.Saflik_Veya_Kirlilik),
+        evidence: EVIDENCE[r.Kanit_Durumu!]!, scope: known(r.Bilginin_Kapsami), rationale: known(r.Cikarim_Gerekcesi), sourceUrl: url(r.Kaynak_URL),
+        accessedAt: /^\d{4}-\d{2}-\d{2}$/.test(r.Erisim_Tarihi!) ? new Date(r.Erisim_Tarihi!) : null, origin: 'RESEARCH' as const,
+      };
+      return db.resourceFlow.upsert({ where: { externalKey: flowKey(r) }, create: { externalKey: flowKey(r), ...data }, update: data });
+    });
+    await chunked(okRelations, (r) => {
+      const data = {
+        giverId: c.get(r.verici_id!)!, receiverId: c.get(r.alici_id!)!, materialId: m.get(r.verici_malzeme_id!)!, status: r.iliski_statusu!, priority: r.oncelik!,
+        preprocessing: known(r.gerekli_on_islem), rationale: known(r.gerekce), toVerify: known(r.dogrulanacak_bilgi), sourceUrl: url(r.transfer_kaniti_url),
+        evidence: r.iliski_statusu === 'Belgelenmiş akış' ? ('REPORTED' as const) : ('INFERRED' as const),
+      };
+      return db.researchRelation.upsert({ where: { externalId: r.iliski_id! }, create: { externalId: r.iliski_id!, ...data }, update: data });
+    });
+    console.log('Aktarım tamamlandı (yinelenebilir; sahiplenilmiş firma atlanan:', `${claimed.size}).`);
+  } finally { await db.$disconnect(); }
+}
