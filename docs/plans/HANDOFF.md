@@ -1,6 +1,12 @@
 # Agent handoff — canonical continuation state
 
-Last update: 2026-12-20. Branch: `feat/sanayihub-web` (son commit için `git log`; bu dosyadaki SHA'ya güvenmeyin).
+Last update: 2026-12-20. Web V2 ve mobil dalları main'e bütünleştirildi (son commit için `git log`; bu dosyadaki SHA'ya güvenmeyin).
+
+## Main bütünleştirme doğrulaması (2026-12-20)
+- Çakışmalar çözülürken main'deki mobil parola girişi, SecureStore ve SİM konuşma/taslak akışı korundu. Bağımlılık manifestleri değişmedi; main lockfile'ı frozen install ile doğrulandı.
+- Tüm workspace lint/typecheck; API 26, web 5 ve mobil 8 birim testi; ayrı geçici PostgreSQL üzerinde 19 entegrasyon testi ve Next.js production build geçti. Production verisine test/demo kaydı yazılmadı.
+- Expo bağımlılık uyum kontrolü ve Android/iOS Hermes bundle export geçti; APK/IPA veya fiziksel cihaz testi yapılmadı.
+- Server 2 işletim düzeni: [deployment.md](../architecture/deployment.md). Fiziksel mobil cihaz ve host reboot testleri bu bütünleştirmenin kapsamında değil.
 
 ## Çalışan
 - API (`apps/api/src`): `auth` (scrypt, HttpOnly çerez, sunucu oturumu), `directory`, `market`, `matching` (`engine.ts` = Kaan'ın deterministik motoru), `deals`, `logistics`, `energy`, `capacity` (V2: saat rezervasyonu; çakışma DB EXCLUDE kısıtıyla engellenir), `assistant` (kural tabanlı niyet + isteğe bağlı Gemini), `admin`. OpenAPI: `/api/docs`.
@@ -25,7 +31,7 @@ Last update: 2026-12-20. Branch: `feat/sanayihub-web` (son commit için `git log
 - Asistan çok turlu bağlam tutmaz; önceki sorgular yalnız oturumda listelenir.
 
 ## Sonraki adım
-1. Harita V2'yi (`feat/sanayihub-web`) inceleyip `main`e alın. PR #2 birleşti, V2 ondan sonradır.
+1. Harita V2 main'e alındı; kalan web işleri için [V1.1-REMAINING.md](V1.1-REMAINING.md).
 2. Firma sahiplenme + ekip daveti (`auth`, `admin`; skill: `implement-api-endpoint`).
 3. Kalan V2: ortak satın alma, ardından ısı/su önerisi. `capacity` modülündeki deseni izleyin, yeni migration.
 Expo, web onayı verilmeden başlamaz.

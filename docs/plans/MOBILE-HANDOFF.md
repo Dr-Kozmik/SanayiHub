@@ -27,3 +27,7 @@ M5 partial. No Android device attached. iPhone 17 Pro simulator has Expo Go 56, 
 
 ## SİM V1 · 2026-12-20
 SDK 58 mobil kodu codex/research-relations dalına alındı. Önceki mobil giriş engeli bu dalda giderildi. POST /api/v1/auth/mobile/login e-posta ve parola ile aynı AuthService oturumunu oluşturur. Web girişinde HttpOnly akışı değişmedi. Mobilde HTTPS üzerinden giriş, SecureStore, süre sonu ve Bearer çıkışı kullanılır. AI ekranı tek konuşma boyunca conversationId taşır. Ses dökümü metin olarak onaylandıktan sonra aynı akıştan geçer. Gerçek telefonda test bekliyor. [SİM V1 kararı](../decisions/0002-research-sim.md).
+
+## 2026-12-20 • Expo Go 58 phone update
+Expo ~58.1.4, RN 0.88.2, React 19.3, TypeScript 6. Use Node 22.13+ on 22.x via apps/mobile/.nvmrc. From apps/mobile run nvm use then npx expo start --lan --clear on trusted Wi-Fi. No server started for this update. Physical device not tested. Local demo works without backend configuration by design. Native voice still needs a native build.
+Verified frozen pnpm install, typecheck, lint and 7 tests. Current desktop npm install also passed Expo Doctor 20/20, expo install --check and Android/iOS export. Önceki native auth engeli SİM V1 endpoint’iyle giderildi; fiziksel cihaz testi bekliyor.
