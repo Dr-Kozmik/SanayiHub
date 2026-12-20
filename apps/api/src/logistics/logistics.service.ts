@@ -84,7 +84,7 @@ export class LogisticsService {
   }
 
   async advance(actor: Actor, id: string, input: { action: 'confirm' | 'pickup' | 'deliver' | 'cancel'; carrierId?: string; proof?: string }) {
-    const companyId = requireCompanyAdmin(actor);
+    const companyId = actor.specialty === 'LOGISTICS' ? requireCompany(actor) : requireCompanyAdmin(actor);
     const shipment = await this.own(actor, id);
     const { offer } = shipment.agreement;
     const move = async (from: ShipmentFull['status'][], data: Prisma.ShipmentUncheckedUpdateManyInput, then?: (tx: Prisma.TransactionClient) => Promise<unknown>) => {
@@ -121,7 +121,7 @@ export class LogisticsService {
       if (offer.buyerId !== companyId) throw new ConflictException('Teslimatı alıcı firma onaylar');
       return move(['PICKED_UP'], { status: 'DELIVERED', deliveredAt: new Date(), deliveryProof: proof() }, async (tx) => {
         await tx.agreement.update({ where: { id: shipment.agreementId }, data: { status: 'COMPLETED' } });
-        const factor = await tx.impactFactor.findFirst({ where: { materialId: offer.listing.materialId }, orderBy: { version: 'desc' } });
+        const factor = await tx.impactFactor.findFirst({ where: { materialId: offer.listing.materialId, origin:offer.listing.origin==='DEMO'?'DEMO':{not:'DEMO'} }, orderBy: { version: 'desc' } });
         await tx.impactEstimate.create({
           data: {
             agreementId: shipment.agreementId, massKg: shipment.loadKg, avoidedKgCo2e: factor ? shipment.loadKg.mul(factor.kgCo2ePerKg) : null,
@@ -168,13 +168,19 @@ export class LogisticsService {
   async impact(actor: Actor) {
     const rows = await this.db.impactEstimate.findMany({
       where: { agreement: { offer: this.party(requireCompany(actor)) } }, orderBy: { createdAt: 'desc' }, take: 100,
-      include: { agreement: { select: { offer: { select: { id: true, listing: { select: { title: true, origin: true } } } } } } },
+      include: { agreement: { select: { offer: { select: { id: true, quantity:true, unitPriceMinor:true, currency:true, tradeType:true, listing: { select: { title: true, origin: true } } } } } } },
     });
     const withFactor = rows.filter((r) => r.avoidedKgCo2e !== null);
     return {
       deliveredKg: rows.reduce((s, r) => s + Number(r.massKg), 0),
       avoidedKgCo2e: withFactor.length ? withFactor.reduce((s, r) => s + Number(r.avoidedKgCo2e), 0) : null,
-      withoutFactor: rows.length - withFactor.length, items: rows,
+      withoutFactor: rows.length - withFactor.length, items: rows.map(row=>{
+        const o=row.agreement.offer;
+        const amount=o.quantity.mul(o.unitPriceMinor).toDecimalPlaces(0);
+        const economic=(actor.isCompanyAdmin || actor.specialty==='PROCUREMENT') && o.tradeType!=='BARTER' && amount.lte(Number.MAX_SAFE_INTEGER)
+          ? {valueMinor:amount.toNumber(),currency:o.currency} : null;
+        return {...row,agreement:{offer:{id:o.id,listing:o.listing}},economic};
+      }),
     };
   }
 }

@@ -14,6 +14,6 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('SanayiHub').setVersion('1').build());
     SwaggerModule.setup('api/docs', app, document);
   }
-  await app.listen(Number(process.env.PORT ?? 4000), '0.0.0.0');
+  await app.listen(Number(process.env.PORT ?? 4000), process.env.API_HOST ?? '0.0.0.0');
 }
 void bootstrap();

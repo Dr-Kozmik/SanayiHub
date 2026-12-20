@@ -1,3 +1,9 @@
+## V1.1 · 20 Aralık 2026
+
+Expo SDK 58 istemcisi aynı NestJS API’sini kullanır. `/auth/mobile/login` artık isteğe bağlı `code` kabul ediyor. MFA etkinse parola ve kod birlikte tekrar girilir. Kod ve parola diske yazılmaz. SecureStore oturumu sunucu adresine bağlıdır. Normal bir 401 oturumu temizler. Demo yalnız cihazda çalışır.
+
+`apps/mobile` içinde lint, typecheck ve 9 test geçti. API entegrasyon testlerinin ardından `node --import tsx e2e/contract.mjs` komutu yerel test DB’si ve geçici NestJS sunucusunda giriş, firma, ilan, teklif listesi, bildirim, enerji, lojistik, etki, çok turlu SİM ve logout sonrası 401 doğruladı. Bu koşuda emülatör, fiziksel cihaz ve mikrofon kullanılmadı. Cihazda giriş için geçerli HTTPS API adresi gerekir.
+
 # SİMBİYOZ • 2026-12-20 • feat/sanayihub-mobile
 Base origin/main f2ef401. Checkpoints M0–M5 are git subjects. Check HEAD and remote with git log -1 and git status -sb. Only apps/mobile, this log and mobile lock delta owned here.
 

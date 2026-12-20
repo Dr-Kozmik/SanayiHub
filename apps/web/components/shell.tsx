@@ -17,7 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { me, zones, zone, setZone, isManager } = useSession();
   const { data: notifications } = useApi<{ unread: number }>(`/notifications#${path}`);
-  const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+  const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href) || (href==='/firmalar' && path==='/simbiyoz'));
   const item = ([href, label, icon]: [string, string, IconName], badge = 0) => (
     <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${active(href) ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}`}>
       <span className={active(href) ? 'text-coral' : ''}><Icon name={icon} /></span>{label}{badge > 0 && <span className="ml-auto rounded-full bg-coral px-2 text-xs font-bold leading-5 text-white">{badge}<span className="sr-only"> okunmamış</span></span>}

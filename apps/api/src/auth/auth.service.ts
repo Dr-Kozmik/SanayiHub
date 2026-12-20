@@ -18,7 +18,7 @@ export class AuthService {
     if (user.mfaEnabled) {
       if (!code) {
         await this.db.$transaction(tx=>issue(tx,'MFA',email));
-        throw new UnauthorizedException('E-posta koduyla tekrar giriş yapın.');
+        throw new UnauthorizedException({code:'MFA_REQUIRED',message:'E-posta koduyla tekrar giriş yapın.'});
       }
       await this.db.$transaction(tx=>consume(tx,code.startsWith('R-')?'RECOVERY':'MFA',code,email));
     }

@@ -41,7 +41,8 @@ export function Gate({ children }: React.PropsWithChildren) {
   const [busy, wait] = useState(false),
     [error, fail] = useState('');
   const [email, setEmail] = useState(''),
-    [password, setPassword] = useState('');
+    [password, setPassword] = useState(''),
+    [code, setCode] = useState('');
   async function clear() {
     set(undefined);
     try {
@@ -83,7 +84,7 @@ export function Gate({ children }: React.PropsWithChildren) {
         const result = await http(base, null, () => {})(
           '/auth/mobile/login',
           credentials,
-          { email: email.trim(), password },
+          { email: email.trim(), password, code: code.trim() || undefined },
         );
         await vault.setItemAsync(key, JSON.stringify({ ...result, base }));
         token = result.token;
@@ -111,6 +112,7 @@ export function Gate({ children }: React.PropsWithChildren) {
     } catch (e) {
       fail((e as Error).message);
     } finally {
+      setCode('');
       setPassword('');
       wait(false);
     }
@@ -143,7 +145,10 @@ export function Gate({ children }: React.PropsWithChildren) {
                     autoComplete="email"
                     placeholder="E-posta"
                     value={email}
-                    onChangeText={setEmail}
+                    onChangeText={(value) => {
+                      setEmail(value);
+                      setCode('');
+                    }}
                   />
                   <TextInput
                     style={S.field}
@@ -152,6 +157,18 @@ export function Gate({ children }: React.PropsWithChildren) {
                     autoComplete="current-password"
                     value={password}
                     onChangeText={setPassword}
+                  />
+                  <TextInput
+                    style={S.field}
+                    placeholder="Doğrulama veya kurtarma kodu (varsa)"
+                    accessibilityLabel="Doğrulama veya kurtarma kodu"
+                    autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={100}
+                    secureTextEntry
+                    value={code}
+                    onChangeText={setCode}
                   />
                 </>
               )}

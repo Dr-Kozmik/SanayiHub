@@ -56,3 +56,23 @@ test('demo resolves actor, operations and typed resource suggestions', async () 
   );
   await assert.rejects(api('/unknown', z.unknown()));
 });
+test('MFA challenge does not invalidate a different session or echo server data', async (t) => {
+  let expired = false;
+  const api = http('https://example.invalid/api/v1', null, () => {
+    expired = true;
+  });
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response(
+        JSON.stringify({ code: 'MFA_REQUIRED', message: 'do not echo' }),
+        { status: 401 },
+      ),
+  );
+  await assert.rejects(
+    api('/auth/mobile/login', z.unknown(), { email: 'synthetic@example.test' }),
+    /kurtarma kodu/i,
+  );
+  assert.equal(expired, false);
+});
