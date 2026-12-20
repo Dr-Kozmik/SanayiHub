@@ -1,4 +1,5 @@
 'use client';
+import { SectionTitle } from '@/components/detail-ui';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useSession } from '@/components/session';
@@ -53,7 +54,7 @@ function Threads() {
       (q.search ? '&search=' + encodeURIComponent(q.search) : ''),
   );
   return (
-    <Panel title="Teklif görüşmeleri">
+    <Panel title={<SectionTitle icon="chat">Teklif görüşmeleri</SectionTitle>}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -62,7 +63,7 @@ function Threads() {
             search: String(new FormData(e.currentTarget).get('search')).trim(),
           });
         }}
-        className="mb-4 flex gap-2"
+        className="mb-4 flex gap-2 [&_input]:min-w-0"
       >
         <input
           type="search"
@@ -83,19 +84,32 @@ function Threads() {
             <>
               <ul className="divide-y divide-line">
                 {p.items.map((t) => (
-                  <li key={t.id} className="py-3 text-sm">
+                  <li
+                    key={t.id}
+                    className="rounded-xl p-3 text-sm transition hover:bg-slate-50"
+                  >
                     <Link
                       className="block hover:text-primary"
                       href={'/app/operasyonlar/teklif/' + t.id}
                     >
                       <span className="flex flex-wrap items-center justify-between gap-2">
-                        <b>{t.counterparty.name}</b>
+                        <span className="flex items-center gap-2 font-bold">
+                          <span
+                            aria-hidden
+                            className="grid size-9 place-items-center rounded-full bg-blue-50 text-primary"
+                          >
+                            {t.counterparty.name
+                              .slice(0, 1)
+                              .toLocaleUpperCase('tr')}
+                          </span>
+                          {t.counterparty.name}
+                        </span>
                         {t.unread > 0 && <Badge>{t.unread} okunmadı</Badge>}
                         <span className="text-xs text-muted">
                           {dateTime(t.updatedAt)}
                         </span>
                       </span>
-                      <span className="mt-1 block line-clamp-2 break-all">
+                      <span className="mt-2 line-clamp-2 break-words text-muted">
                         {t.latest?.body ?? 'Henüz mesaj yok'}
                       </span>
                     </Link>
@@ -170,7 +184,7 @@ export default function Messages() {
       <PageHeader title="Mesajlar" />
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {me.companyId && <Threads key={me.companyId} />}
-        <Panel title="Bildirimler">
+        <Panel title={<SectionTitle icon="spark">Bildirimler</SectionTitle>}>
           {error && <ErrorBox error={error} />}
           <p role="status" className="text-sm text-muted">
             {saved}
@@ -179,7 +193,7 @@ export default function Messages() {
             {(d) => (
               <>
                 {d.preferences && me.isCompanyAdmin && (
-                  <details className="mb-3 text-sm">
+                  <details className="mb-3 rounded-xl bg-slate-50 px-3 py-1 text-sm">
                     <summary className="cursor-pointer py-2 font-semibold text-primary">
                       Firma bildirim tercihleri
                     </summary>
@@ -228,11 +242,16 @@ export default function Messages() {
                 ) : (
                   <ul className="divide-y divide-line">
                     {d.items.map((n) => (
-                      <li key={n.id} className="py-3 text-sm">
+                      <li
+                        key={n.id}
+                        className="rounded-xl p-3 text-sm transition hover:bg-slate-50"
+                      >
                         <Link
                           href={
                             n.link &&
-                            /^\/(pazar|operasyonlar|ayarlar|firmalar)(\/|\?|$)/.test(n.link)
+                            /^\/(pazar|operasyonlar|ayarlar|firmalar)(\/|\?|$)/.test(
+                              n.link,
+                            )
                               ? `/app${n.link}`
                               : '#'
                           }

@@ -18,8 +18,8 @@ export function shippingOptions(f: FormData) {
 export function ShippingOptions() {
   const [mode, setMode] = useState('SHARED');
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2">
-      <legend className="mb-2 text-sm font-semibold">
+    <fieldset className="grid min-w-0 gap-3 rounded-xl border border-line bg-slate-50 p-4 sm:grid-cols-2">
+      <legend className="rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white">
         Araç ve yük bilgileri
       </legend>
       <Field label="Taşıma biçimi">

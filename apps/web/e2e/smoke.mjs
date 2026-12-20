@@ -70,7 +70,7 @@ try {
     const before = await canvas.screenshot();
     await seller.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await seller.mouse.down({ button: 'right' }); await seller.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 8 }); await seller.mouse.up({ button: 'right' }); await seller.waitForTimeout(600);
     assert.notDeepEqual(await canvas.screenshot(), before, 'dönmedi');
-    await mode(seller, 'Temsili'); await seller.getByRole('button', { name: 'Görünümü sıfırla' }).click(); await seller.waitForTimeout(600);
+    await mode(seller, 'Ağ'); await seller.getByRole('button', { name: 'Görünümü sıfırla' }).click(); await seller.waitForTimeout(600);
     let found = false;
     for (let y = 0.3; y < 0.8 && !found; y += 0.08) for (let x = 0.3; x < 0.8 && !found; x += 0.06) { await seller.mouse.click(box.x + box.width * x, box.y + box.height * y); found = await seller.getByRole('link', { name: 'Profili aç' }).waitFor({ timeout: 700 }).then(() => true, () => false); }
     assert.ok(found, 'bina seçilemedi');
@@ -168,24 +168,24 @@ try {
     await seller.getByText('2025-04 · 0 kWh').waitFor();
     await seller.getByRole('button',{name:'JSON indir'}).waitFor();
   });
-  await step('gerçek bölge: kaynak ve temsili notu görünür, konumsuz firmaya işaret konmaz', async () => {
+  await step('gerçek bölge: kaynak ve 3D bilgisi görünür, konumsuz firmaya işaret konmaz', async () => {
     await seller.goto(`${base}/app`); await mapReady(seller);
     assert.ok(await seller.getByLabel('Bölge').locator('option', { hasText: 'Antalya Organize Sanayi Bölgesi' }).count());
-    assert.ok(await seller.getByRole('link', { name: 'OpenStreetMap katkıcıları' }).isVisible()); assert.ok(await seller.getByText('temsilidir').isVisible());
+    assert.ok(await seller.getByRole('link', { name: 'OpenStreetMap katkıcıları' }).isVisible()); assert.ok(await seller.getByText('3D görselleştirme').isVisible());
     const total = Number((await seller.getByRole('button', { name: /^Firmalar \(/ }).textContent({ timeout: 3000 }).catch(() => ''))?.match(/\d+/)?.[0] ?? 0);
     if (!total) { console.log('  (araştırma verisi yok, araştırma kontrolleri atlandı)'); return; }
     await placed(seller, total); await mode(seller, 'Gerçek'); await placed(seller, 4); await seller.waitForTimeout(500); assert.ok(await seller.locator('.map-label', { hasText: 'Adopen' }).isVisible()); await shot(seller, '10-gercek');
     const [calls] = (await seller.locator('[data-map-box]').getAttribute('data-draws')).split('/').map(Number); assert.ok(calls > 0 && calls < 250, `çizim çağrısı ${calls}`);
     await seller.locator('.map-label', { hasText: 'Adopen' }).click(); await seller.getByText("Bina konumu OpenStreetMap'te").waitFor(); assert.ok(await seller.getByRole('link', { name: 'Profili aç' }).isVisible());
-    await mode(seller, 'Temsili'); await placed(seller, total); await seller.getByText('Temsili yerleşim: firma konumları doğrulanmamıştır').waitFor(); assert.ok(await seller.getByRole('link', { name: 'Profili aç' }).isVisible(), 'seçim korunmadı');
+    await mode(seller, 'Ağ'); await placed(seller, total); assert.ok(await seller.getByRole('link', { name: 'Profili aç' }).isVisible(), 'seçim korunmadı');
     await seller.getByRole('button', { name: 'Seçimi kapat' }).click(); await seller.getByRole('button', { name: 'Bölgeye dön' }).click(); await seller.waitForTimeout(1200); await shot(seller, '11-temsili');
     assert.equal((await seller.locator('.map-cluster').allTextContents()).reduce((t, n) => t + Number(n), 0), total - 4, 'kümelerde eksik firma');
   });
-  await step('adres adayı bina sayılmaz, listeden temsili konuma gidilir', async () => {
+  await step('adres adayı bina sayılmaz, listeden ağ görünümüne gidilir', async () => {
     const firms = seller.getByRole('button', { name: /^Firmalar \(/ }); if (!(await firms.count())) { console.log('  (atlandı)'); return; }
     await mode(seller, 'Gerçek'); await firms.click(); await seller.getByLabel('Firma ara').fill('levent kimya'); await seller.getByRole('region', { name: 'Firma listesi' }).getByRole('button', { name: /Levent Kimya/ }).click();
     await seller.getByText('Adresi var, binası doğrulanmadı').waitFor(); await placed(seller, 4); assert.equal(await seller.locator('.map-label', { hasText: 'Levent' }).count(), 0);
-    await seller.getByRole('button', { name: 'Temsili haritada göster' }).click(); await seller.locator('.map-label', { hasText: 'Levent' }).waitFor(); await seller.getByText('Temsili konum, doğrulanmadı').waitFor();
+    await seller.getByRole('button', { name: 'Ağ görünümünde aç' }).click(); await seller.locator('.map-label', { hasText: 'Levent' }).waitFor(); await seller.getByText('Bina konumu doğrulanmadı').waitFor();
   });
   await step('araştırma sonucu gerçek firma kayıtlarıyla haritaya bağlanır', async () => {
     if (!(await seller.getByRole('button', { name: /^Firmalar \(/ }).count())) { console.log('  (atlandı)'); return; }

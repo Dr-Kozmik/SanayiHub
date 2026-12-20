@@ -2,6 +2,10 @@
 
 [Çalışma listesi](V1.1-REMAINING.md) · [Doğrulama ve devralma](HANDOFF.md). Öncelik web ve ortak API. Üretime dağıtım, ücretli model çağrısı ve yeni V2 modülleri kapsam dışı.
 
+## Web arayüzü ve demo verileri
+
+Firma Ağı mevcut araştırma ilişkilerini tam alan grafiğinde gösterir. Sürüklenen düğümlerin konumları yalnızca açık görünümde tutulur. Arama ve firma dizini sol üstteki simgelerden açılır. Pazar, operasyon ve analitik için genişletilmiş sentetik senaryo `pnpm --filter @sanayihub/api seed:demo --showcase` ile yerel PostgreSQL’e eklenir. Demo ürün görselleri uygulama içinden sunulur.
+
 ## Önceki Web V1
 Kapsam: [implementation.md](implementation.md) A–H. Durum, test sonuçları ve sonraki adım: [HANDOFF.md](HANDOFF.md).
 Kapsam dışı: üretim kurulumu, ücretli Gemini çağrısı, Expo.

@@ -130,7 +130,7 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
   const open = result?.candidates?.filter((c) => c.status !== 'REJECTED') ?? [];
 
   return (
-    <div className="relative flex flex-col gap-3 xl:block xl:h-[calc(100dvh-4rem)]">
+    <div className="relative flex flex-col gap-3 pt-3 xl:block xl:h-dvh xl:pt-0">
       <div className="z-10 flex flex-col gap-2 px-4 xl:absolute xl:left-4 xl:right-[380px] xl:top-4 xl:px-0">
         <CommandBar key={thread?.id ?? 'new'} active={!!thread} onNew={()=>restart()} onHistory={()=>setHistoryOpen(true)} busy={busy} onSubmit={ask} onAbort={() => abort.current?.abort()} />
         <div data-map-overlay className="flex max-w-full flex-wrap gap-1 pb-1 sm:gap-2">
@@ -143,22 +143,22 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
         <Async state={map}>{(data) => data.zone.demoScene !== 'aosb' || !view ? <NoGeometry data={data} result={result} /> : (
           <IndustrialMap data={data} mode={mode} view={view} selected={selected} own={companyId} onSelect={choose} showLinks={showLinks}>
             <div data-map-overlay className="absolute left-3 top-3 w-64 rounded-2xl bg-white p-3.5 shadow-md xl:left-4 xl:top-44 xl:w-72">
-              <div role="group" aria-label="Harita modu" className="mb-3 flex rounded-xl bg-canvas p-1 text-xs font-bold">{([['geo', 'Gerçek'], ['schematic', 'Temsili'], ...(hasDemo ? [['demo', 'Örnek']] : [])] as [Mode, string][]).map(([m, label]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); if (picked && (picked.origin === 'DEMO') !== (m === 'demo')) setSelected(null); }} className={`min-h-8 flex-1 rounded-lg ${mode === m ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>)}</div>
+              <div role="group" aria-label="Harita modu" className="mb-3 flex rounded-xl bg-canvas p-1 text-xs font-bold">{([['geo', 'Gerçek'], ['schematic', 'Ağ'], ...(hasDemo ? [['demo', 'Örnek']] : [])] as [Mode, string][]).map(([m, label]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); if (picked && (picked.origin === 'DEMO') !== (m === 'demo')) setSelected(null); }} className={`min-h-8 flex-1 rounded-lg ${mode === m ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>)}</div>
               {picked ? <>
                 <div className="flex items-start justify-between gap-2"><p className="font-bold leading-snug">{picked.name}</p><button type="button" aria-label="Seçimi kapat" onClick={() => setSelected(null)} className="-mr-1 grid size-7 shrink-0 place-items-center rounded hover:bg-canvas"><Icon name="close" size={16} /></button></div>
                 <p className="mb-1.5 text-sm text-muted">{picked.sector ?? 'Sektör bilinmiyor'}</p>
-                <p className="text-sm">{mode === 'schematic' && picked.location !== 'mapped_footprint' ? 'Temsili konum, doğrulanmadı' : LOCATION_LABEL[picked.location]}</p>
+                <p className="text-sm">{mode === 'schematic' && picked.location !== 'mapped_footprint' ? 'Bina konumu doğrulanmadı' : LOCATION_LABEL[picked.location]}</p>
                 {picked.addresses.map((x) => <p key={x.address} className="mt-1 text-sm text-muted">{x.address} <Source value={x.source} label="Kaynak"/></p>)}
                 {energy && <p className="mt-1 text-sm">{pickedEnergy ? `${num(pickedEnergy.kwh / 1000, 1)} MWh, tepe ${num(pickedEnergy.peakKw, 0)} kW` : 'Enerji ölçümü yok'}</p>}
                 {!result && mode === 'schematic' && view.links.length > 0 && <p className="mt-1 text-sm">{view.links.length} olası bağlantı gösteriliyor</p>}
                 <Link href={`/app/firmalar/${picked.id}`} className="mt-1 flex min-h-9 items-center text-sm font-bold text-primary">Profili aç</Link>
               </> : <>
                 <p className="font-bold">{result ? { symbiosis:'Simbiyoz ağı', resource_match: 'Kaynak eşleşmeleri', energy_analysis: 'Enerji görünümü', ecosystem_query: 'Firma sonuçları' }[result.intent as string] ?? data.zone.name : data.zone.name}</p>
-                <p className="mt-0.5 text-sm text-muted">{mode === 'demo' ? `${data.companies.length - firms.length} örnek firma` : mode === 'geo' ? `${mapped} firmanın binası biliniyor, ${firms.length - mapped} firmanın konumu doğrulanmadı` : `${firms.length} firmanın tamamı`}</p>
+                <p className="mt-0.5 text-sm text-muted">{mode === 'demo' ? `${data.companies.length - firms.length} örnek firma` : mode === 'geo' ? `${mapped} firmanın binası biliniyor, ${firms.length - mapped} firmanın konumu doğrulanmadı` : `${firms.length} firma · Şematik konumlar`}</p>
                 {!energy && view.links.length > 0 && <label className="flex min-h-9 items-center gap-2 text-sm"><input type="checkbox" checked={showLinks} onChange={(e) => setShowLinks(e.target.checked)} className="size-4 accent-primary" />Bağlantılar</label>}
                 {result && <button type="button" onClick={() => { setResult(null); setSelected(null); }} className="flex min-h-9 items-center gap-1 text-sm font-bold text-primary"><Icon name="back" size={16} />Genel görünüme dön</button>}
               </>}
-              {offer && <button type="button" onClick={() => setMode('schematic')} className="mt-1 min-h-10 w-full rounded-lg bg-primary px-3 text-sm font-bold text-white">Temsili haritada göster</button>}
+              {offer && <button type="button" onClick={() => setMode('schematic')} className="mt-1 min-h-10 w-full rounded-lg bg-primary px-3 text-sm font-bold text-white">Ağ görünümünde aç</button>}
             </div>
           </IndustrialMap>
         )}</Async>
