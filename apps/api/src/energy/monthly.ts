@@ -86,7 +86,7 @@ export async function recordMetric(
     select: { origin: true },
   });
   if (company.origin === 'DEMO' && entry.origin !== 'DEMO')
-    throw new ConflictException('Örnek firmalar yalnız demo veri girebilir.');
+    throw new ConflictException('Bu firma için yalnızca simülasyon kayıtları girilebilir.');
   if (entry.benchmark && !a.isCompanyAdmin)
     throw new ForbiddenException(
       'Kıyaslama için firma yöneticisi onayı gerekir.',

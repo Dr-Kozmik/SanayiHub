@@ -27,3 +27,29 @@ test('kapasite talebi: aralık, yetki, gizlilik ve eşzamanlı onayda çakışma
   assert.deepEqual([seen.length, seen[0].company, seen[0].note], [1, null, null]);
   assert.equal((await owner('PATCH', `/capacity/${id}/close`)).status, 200);
 });
+
+test('bekleyen firma yalnız yerel senaryoda aynı bölgedeki sentetik makineye talep gönderebilir', async () => {
+  const pending = await t.register({ name: 'Üye', email: randomUUID()+'@example.test', password: 'uzun-bir-parola', companyName: 'Test Atölyesi', zoneId });
+  const input = { kind: 'CNC', title: randomUUID(), hourlyPriceMinor: 500, opensAt: '2099-01-01T00:00:00Z', closesAt: '2099-01-02T00:00:00Z' };
+  const { id } = (await owner('POST', '/capacity', input)).body;
+  const ask = () => pending('POST', '/capacity/'+id+'/reservations', { startAt: input.opensAt, hours: 2 });
+  const prev = process.env.LOCAL_CAPACITY_REQUESTS;
+  try {
+    process.env.LOCAL_CAPACITY_REQUESTS = 'false';
+    assert.equal((await ask()).status, 409);
+    process.env.LOCAL_CAPACITY_REQUESTS = 'true';
+    assert.equal((await pending('POST', '/capacity', input)).status, 409);
+    const result = await ask();
+    assert.equal(result.status, 201);
+    assert.equal((await ask()).status, 409);
+    const list = await pending('GET', '/capacity?zoneId='+zoneId);
+    assert.equal(list.body.find((row: {id:string}) => row.id === id).localMachine, true);
+    assert.equal((await pending('POST', '/capacity/reservations/'+result.body.id+'/decision', { action: 'cancel' })).status, 200);
+    await t.db.capacity.update({where:{id},data:{origin:'USER'}});
+    assert.equal((await ask()).status, 409);
+  } finally {
+    if (prev === undefined) delete process.env.LOCAL_CAPACITY_REQUESTS;
+    else process.env.LOCAL_CAPACITY_REQUESTS = prev;
+    await owner('PATCH', '/capacity/'+id+'/close');
+  }
+});

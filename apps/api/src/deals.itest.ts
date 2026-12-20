@@ -18,7 +18,7 @@ before(async () => {
   t = await startTestApp();
   [seller, buyer, manager] = [await t.demo('firma'), await t.demo('alici'), await t.demo('bolge')];
   zoneId = (await seller('GET', '/auth/me')).body.companyZoneId;
-  alId = (await seller('GET', `/materials?search=${encodeURIComponent('levha (demo)')}`)).body[0].id;
+  alId = (await seller('GET', `/materials?search=${encodeURIComponent('Alüminyum levha')}`)).body[0].id;
   outsider = await t.register({ name: 'Dış', email: `d-${randomUUID()}@example.test`, password: 'uzun-bir-parola', companyName: 'Dış Firma', zoneId });
 });
 after(() => t.app.close());
@@ -78,14 +78,14 @@ test('asistan: malzeme, enerji, firma ve bilinmeyen istek', async () => {
   const r = await ask('500 kg alüminyum için uygun alıcıları göster');
   const status = (name: string) => r.candidates.find((c: any) => c.companyName === name)?.status;
   assert.deepEqual([r.intent, r.provider], ['resource_match', 'rules']);
-  assert.deepEqual(['Demo Alüminyum İşleme', 'Demo Cephe Sistemleri', 'Demo Hassas Parça', 'Demo Döküm'].map(status), ['ELIGIBLE', 'ELIGIBLE', 'REJECTED', 'NEEDS_REVIEW']);
+  assert.deepEqual(['Aksen Alüminyum İşleme', 'Lina Cephe Sistemleri', 'Mikronel Hassas Parça', 'Torosel Döküm'].map(status), ['ELIGIBLE', 'ELIGIBLE', 'REJECTED', 'NEEDS_REVIEW']);
   assert.equal(r.authorizedEntityIds.length, 3);
   const palet = await ask('100 adet ahşap palet tedarikçisi bul');
-  assert.equal(palet.candidates[0].companyName, 'Demo Depolama');
+  assert.equal(palet.candidates[0].companyName, 'Rota Depolama');
   assert.equal(palet.draft.kind, 'NEED');
   const e = await ask('Bölgedeki enerji tüketimini analiz et');
   assert.equal(e.energy.measuredCount, 6);
-  assert.deepEqual(e.energy.anomalies.map((a: any) => a.name).sort(), ['Demo Alüminyum İşleme', 'Demo Döküm']);
+  assert.deepEqual(e.energy.anomalies.map((a: any) => a.name).sort(), ['Aksen Alüminyum İşleme', 'Torosel Döküm']);
   assert.equal((await ask('metal sektöründeki firmalar')).total, 3);
   assert.equal((await ask('bana şiir yaz')).intent, 'unsupported');
 });

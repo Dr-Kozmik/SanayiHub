@@ -173,7 +173,7 @@ export function AuthForm({ initial }: { initial: 'login' | 'register' }) {
       )}
       {!!options.data?.demoUsers.length && (
         <section className="mt-4 rounded-xl border border-line bg-white p-5">
-          <h2 className="text-sm font-semibold">Örnek veriyle dene</h2>
+          <h2 className="text-sm font-semibold">Uygulamayı keşfet</h2>
           <div className="mt-3 space-y-2">
             {options.data.demoUsers.map((u) => (
               <Button

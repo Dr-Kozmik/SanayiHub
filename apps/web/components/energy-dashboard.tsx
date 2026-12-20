@@ -240,8 +240,17 @@ function Shares({
     </Panel>
   );
 }
-export function EnergyDashboard({ e }: { e: Energy }) {
-  const rows = [...e.perCompany].sort((a, b) => b.kwh - a.kwh);
+export const sortFacilities = (rows: Energy['perCompany']) =>
+  [...rows].sort((a, b) => b.kwh - a.kwh);
+
+export function EnergyDashboard({
+  e,
+  summaryOnly = false,
+}: {
+  e: Energy;
+  summaryOnly?: boolean;
+}) {
+  const rows = sortFacilities(e.perCompany);
   const days = e.daily.filter((d) => d.kwh !== null).length;
   const peak = rows.reduce<(typeof rows)[number] | undefined>(
     (best, r) => (!best || r.peakKw > best.peakKw ? r : best),
@@ -316,79 +325,85 @@ export function EnergyDashboard({ e }: { e: Energy }) {
         Mesai dışı tüketimde en az %20 artış veya ortalamanın 4 standart sapma
         üzerinde tepe yük.
       </details>
-      <Panel title="Tesis bazında tüketim">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[740px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-muted">
-              <tr className="[&>th]:p-3">
-                <th>Firma</th>
-                <th>Tüketim</th>
-                <th>Tepe yük</th>
-                <th>Mesai dışı</th>
-                <th>Önceki döneme göre</th>
-                <th>Kapsam</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line tabular-nums">
-              {rows.map((c, i) => (
-                <tr key={c.companyId} className="hover:bg-slate-50 [&>td]:p-3">
-                  <td>
-                    <Link
-                      href={'/app/firmalar/' + c.companyId}
-                      className="flex items-center gap-2 font-semibold hover:text-primary"
-                    >
-                      <span
-                        style={{ background: colors[Math.min(i, 6)] }}
-                        className="size-2 shrink-0 rounded-full"
-                      />
-                      {c.name}
-                    </Link>
-                  </td>
-                  <td>
-                    {mwh(c.kwh)} MWh
-                    <div className="mt-1 h-1 rounded bg-slate-100">
-                      <div
-                        className="h-full rounded bg-primary"
-                        style={{
-                          width:
-                            (rows[0]!.kwh ? (c.kwh * 100) / rows[0]!.kwh : 0) +
-                            '%',
-                        }}
-                      />
-                    </div>
-                  </td>
-                  <td>
-                    {num(c.peakKw, 1)} kW
-                    <span className="block text-xs text-muted">
-                      {dateTime(c.peakAt)}
-                    </span>
-                  </td>
-                  <td>
-                    {c.offHoursShare === null
-                      ? '–'
-                      : '%' + num(c.offHoursShare * 100, 1)}
-                  </td>
-                  <td>
-                    {c.changePct === null ? (
-                      '–'
-                    ) : (
-                      <span
-                        className={
-                          c.changePct > 0 ? 'text-orange-800' : 'text-teal-700'
-                        }
-                      >
-                        {c.changePct > 0 ? '↗ ' : c.changePct < 0 ? '↘ ' : ''}%
-                        {num(Math.abs(c.changePct), 1)}
-                      </span>
-                    )}
-                  </td>
-                  <td>%{num(c.coverage * 100, 1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
+      {!summaryOnly && <FacilityConsumption rows={rows} />}
     </>
+  );
+}
+
+export function FacilityConsumption({ rows }: { rows: Energy['perCompany'] }) {
+  return (
+    <Panel title="Tesis bazında tüketim">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[740px] text-left text-sm">
+          <thead className="bg-slate-50 text-xs text-muted">
+            <tr className="[&>th]:p-3">
+              <th>Firma</th>
+              <th>Tüketim</th>
+              <th>Tepe yük</th>
+              <th>Mesai dışı</th>
+              <th>Önceki döneme göre</th>
+              <th>Kapsam</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line tabular-nums">
+            {rows.map((c, i) => (
+              <tr key={c.companyId} className="hover:bg-slate-50 [&>td]:p-3">
+                <td>
+                  <Link
+                    href={'/app/firmalar/' + c.companyId}
+                    className="flex items-center gap-2 font-semibold hover:text-primary"
+                  >
+                    <span
+                      style={{ background: colors[Math.min(i, 6)] }}
+                      className="size-2 shrink-0 rounded-full"
+                    />
+                    {c.name}
+                  </Link>
+                </td>
+                <td>
+                  {mwh(c.kwh)} MWh
+                  <div className="mt-1 h-1 rounded bg-slate-100">
+                    <div
+                      className="h-full rounded bg-primary"
+                      style={{
+                        width:
+                          (rows[0]!.kwh ? (c.kwh * 100) / rows[0]!.kwh : 0) +
+                          '%',
+                      }}
+                    />
+                  </div>
+                </td>
+                <td>
+                  {num(c.peakKw, 1)} kW
+                  <span className="block text-xs text-muted">
+                    {dateTime(c.peakAt)}
+                  </span>
+                </td>
+                <td>
+                  {c.offHoursShare === null
+                    ? '–'
+                    : '%' + num(c.offHoursShare * 100, 1)}
+                </td>
+                <td>
+                  {c.changePct === null ? (
+                    '–'
+                  ) : (
+                    <span
+                      className={
+                        c.changePct > 0 ? 'text-orange-800' : 'text-teal-700'
+                      }
+                    >
+                      {c.changePct > 0 ? '↗ ' : c.changePct < 0 ? '↘ ' : ''}%
+                      {num(Math.abs(c.changePct), 1)}
+                    </span>
+                  )}
+                </td>
+                <td>%{num(c.coverage * 100, 1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
   );
 }

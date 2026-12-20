@@ -1,4 +1,4 @@
-import {availableCapacity} from './availability.js';
+import { availableCapacity, localMachine } from './availability.js';
 import { BadRequestException, ConflictException, Controller, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiBody, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -49,9 +49,10 @@ export class CapacityController {
 
   @Post(':id/reservations') @ApiBody(apiSchema(reserveSchema))
   async reserve(@CurrentActor() actor: Actor, @Param('id', ParseUUIDPipe) id: string, @ZBody(reserveSchema) body: z.output<typeof reserveSchema>) {
-    const company = await this.active(requireCompany(actor));
-    const capacity = await this.db.capacity.findFirst({ where: { id, active: true, company: visibleCompanies(actor) } });
+    const companyId = requireCompany(actor);
+    const capacity = await this.db.capacity.findFirst({ where: { id, active: true, company: visibleCompanies(actor) }, include: { company: { select: { origin: true, zoneId: true } } } });
     if (!capacity) throw new NotFoundException('Kapasite bulunamadı');
+    const company = await this.active(companyId, localMachine(actor, capacity));
     if (capacity.companyId === company.id) throw new BadRequestException('Kendi kapasiteniz için talep oluşturamazsınız');
     const endAt = new Date(body.startAt.getTime() + body.hours * HOUR);
     if (body.startAt < new Date() || body.startAt < capacity.opensAt || endAt > capacity.closesAt) throw new BadRequestException('Seçilen saatler kapasitenin açık olduğu aralıkta değil');
@@ -86,9 +87,9 @@ export class CapacityController {
     return { id, status };
   }
 
-  private async active(id: string) {
+  private async active(id: string, allowPendingRequest = false) {
     const company = await this.db.company.findUniqueOrThrow({ where: { id }, select: { id: true, name: true, status: true, origin: true } });
-    if (company.status !== 'ACTIVE') throw new ConflictException('Firmanız onaylandıktan sonra kullanabilirsiniz');
+    if (company.status !== 'ACTIVE' && !(allowPendingRequest && company.status === 'PENDING')) throw new ConflictException('Firmanız onaylandıktan sonra kullanabilirsiniz');
     return company;
   }
 }

@@ -1,4 +1,5 @@
 'use client';
+import { ActivityPreview } from '@/components/activity-preview';
 import { SectionTitle } from '@/components/detail-ui';
 import { useState, type FormEvent } from 'react';
 import { api, message, useApi } from '@/lib/api';
@@ -29,7 +30,7 @@ const origins = {
   METER: 'Sayaç kaydı',
   DECLARED: 'Firma beyanı',
   ESTIMATE: 'Teknik tahmin',
-  DEMO: 'Örnek veri',
+  DEMO: 'Simülasyon',
 };
 type Kind = keyof typeof metrics;
 type Origin = keyof typeof origins;
@@ -405,7 +406,7 @@ export function Monthly({ admin, demo }: { admin: boolean; demo: boolean }) {
               ))}
             </>
           ) : (
-            <Empty>Aylık kayıt yok.</Empty>
+            <><Empty>Aylık kayıt yok.</Empty><ActivityPreview section="monthly" /></>
           )
         }
       </Async>
