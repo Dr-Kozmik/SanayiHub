@@ -2,6 +2,7 @@ export type Origin = 'DEMO' | 'RESEARCH' | 'USER';
 export type MatchStatus = 'ELIGIBLE' | 'NEEDS_REVIEW' | 'REJECTED';
 export interface Ref { id: string; name: string }
 export interface Me {
+  publicDemo?: boolean;
   specialty?: 'ENERGY' | 'PROCUREMENT' | 'LOGISTICS' | null;
   userId: string; name: string; email: string; isPlatformAdmin: boolean; companyId: string | null; isCompanyAdmin: boolean; managedZoneIds: string[];
   company: { id: string; name: string; status: 'PENDING' | 'ACTIVE' | 'HIDDEN'; zoneId: string; origin: Origin } | null;

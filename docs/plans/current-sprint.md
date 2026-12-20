@@ -22,3 +22,7 @@ Mevcut Expo istemcisinde web yeşil teması, SİM hızlı soruları ve modül ke
 Ortak kapasite, mevcut /capacity sözleşmesini kullanır. Aktif firma yöneticileri ilan yayımlar. Onay bekleyen yöneticiler tarayıcıda kullanıcı ve firma bazında tek taslak saklayabilir. Yerel senaryoda yedi kapasite türü, saat talepleri ve ortak sevkiyatlar bulunur. Geliştirme modunda boş kişisel listelerdeki önizlemeler hesaba yazılmaz.
 
 Yerel PostgreSQL ile üretim dışında LOCAL_CAPACITY_REQUESTS=true etkinleştirildiğinde /capacity yanıtındaki localMachine alanı aynı bölgede yalnızca sentetik firmaların sentetik ilanlarında açılır. Onay bekleyen üye bu ilanlara saat talebi gönderebilir. İlan yayımlama ve diğer makinelerin yetkileri değişmez.
+
+## Production değerlendirme girişi
+
+Kullanıcı onayıyla üç ortak hesabın `/login` üzerinden tek tık değerlendirme girişi eklendi. Üretimde yalnız `sanayihub-demo` bölgesindeki DEMO üyelikleri kabul edilir; gerçek veri ve platform yönetimi ortak hesaplara açılmaz. Ayrıntılar ve kapatma anahtarı: [deployment.md](../architecture/deployment.md#açık-değerlendirme-ortamı-üç-tek-tık-hesap).

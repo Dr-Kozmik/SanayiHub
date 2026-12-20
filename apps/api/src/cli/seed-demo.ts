@@ -10,7 +10,8 @@ const showcase = process.argv.includes('--showcase');
 const catalog = process.argv.includes('--catalog');
 if (showcase) {
   const dbHost = new URL(process.env.DATABASE_URL ?? '').hostname;
-  if (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost)) {
+  const isolatedDemo = process.env.PUBLIC_DEMO_ENABLED === 'true' && DEMO_ZONE.slug === 'sanayihub-demo';
+  if (!isolatedDemo && (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost))) {
     throw Error('Genişletilmiş örnek veriler yalnız yerel geliştirme veritabanında oluşturulabilir');
   }
 }

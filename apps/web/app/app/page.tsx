@@ -91,7 +91,7 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
-  const [mode, setMode] = useState<Exclude<Mode, 'geo'>>('schematic');
+  const [mode, setMode] = useState<Exclude<Mode, 'geo'>>(me.publicDemo ? 'demo' : 'schematic');
   const [tab, setTab] = useState<'you' | 'firms'>('you');
   const [showLinks, setShowLinks] = useState(true);
   const [comparing, setComparing] = useState(false);
@@ -101,8 +101,8 @@ function Workspace({ zoneId, companyId, sim }: { zoneId: string; companyId: stri
   const restart=useCallback((next?:Thread)=>{
     abort.current?.abort(); abort.current=null;
     setThread(next); setBusy(false); setError(''); setConflict(false); setHistoryOpen(false);
-    setResult(null); setSelected(null); setComparing(false); setMode('schematic'); setTurns([]); setSurface('map');
-  },[]);
+    setResult(null); setSelected(null); setComparing(false); setMode(me.publicDemo ? 'demo' : 'schematic'); setTurns([]); setSurface('map');
+  },[me.publicDemo]);
   useEffect(()=>{if(previousPanel.current && !sim) restart();previousPanel.current=sim;},[sim,restart]);
   const goHome=()=>{restart();router.replace('/app');};
   const ask = async (text: string, allowExternalAI=false) => {
