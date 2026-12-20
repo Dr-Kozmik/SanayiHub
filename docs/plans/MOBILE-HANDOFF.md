@@ -5,3 +5,6 @@ Backend request for web owner (43de159). Please add dedicated POST /api/v1/auth/
 
 ## M0 • Bootstrap isolated Expo Router client
 SDK 54, strict TS, API base guard and LAN instructions. pnpm 10 frozen offline install, expo install --check, tsc, ESLint, 1 test and localhost Metro status passed. Existing lock entries retained. Simulator UI pending. Next M1.
+
+## M1 • Add native home, navigation and session gate
+M0 pushed. SVG home, safe areas, opt-in in-memory demo, scoped SecureStore read/delete and Bearer transport. No token issuance or persistence until approved contract. Typecheck/lint/test passed. Next directory and drafts.
