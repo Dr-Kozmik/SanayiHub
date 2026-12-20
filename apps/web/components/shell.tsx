@@ -35,7 +35,7 @@ export const Logo = ({ light }: { light?: boolean }) => (
   <span
     className={`flex items-center gap-2.5 text-lg font-extrabold tracking-tight ${light ? 'text-white' : 'text-ink'}`}
   >
-    <span className="text-coral">
+    <span className={light ? "text-emerald-300" : "text-primary"}>
       <Icon name="network" size={28} />
     </span>
     SİMBİYOZ
@@ -82,12 +82,12 @@ function ShellContent({ children }: { children: ReactNode }) {
       aria-current={active(href) ? 'page' : undefined}
       className={`flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-semibold transition-colors ${active(href) ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}`}
     >
-      <span className={active(href) ? 'text-coral' : ''}>
+      <span className={active(href) ? 'text-primary' : ''}>
         <Icon name={icon} />
       </span>
       {label}
       {badge > 0 && (
-        <span className="ml-auto rounded-full bg-coral px-2 text-xs font-bold leading-5 text-white">
+        <span className="ml-auto rounded-full bg-primary px-2 text-xs font-bold leading-5 text-white">
           {badge}
           <span className="sr-only"> okunmamış</span>
         </span>
@@ -226,7 +226,7 @@ function ShellContent({ children }: { children: ReactNode }) {
         <main
           className={`min-w-0 flex-1 ${
             path === '/app/firmalar'
-              ? 'relative min-h-0 overflow-hidden bg-[#f8f9fb]'
+              ? 'relative min-h-0 overflow-hidden bg-canvas'
               : path === '/app'
                 ? ''
                 : 'px-4 py-5 sm:px-6 sm:py-6'
@@ -261,7 +261,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <Icon name="sidebar" />
           Menü
           {unread > 0 && (
-            <span className="absolute right-3 top-2 size-2 rounded-full bg-coral" />
+            <span className="absolute right-3 top-2 size-2 rounded-full bg-primary" />
           )}
         </button>
       </nav>

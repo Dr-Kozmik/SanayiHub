@@ -42,7 +42,7 @@ function Content() {
   const setTab = (value: Tab) => router.replace('/app/pazar?sekme=' + value);
   return (
     <>
-      <PageHeader title="Kaynak Pazarı">
+      <PageHeader title={tab === "NEED" ? "İhtiyaç ve Talepler" : "Kaynak Pazarı"}>
         {me.companyId && (
           <ButtonLink href="/app/pazar/yeni">
             <Icon name="plus" size={16} />
@@ -214,6 +214,7 @@ function Listings({ query, mine }: { query: string; mine: boolean }) {
             </Panel>
           ) : (
             <>
+              <p className="mb-3 text-sm text-muted">{num(p.total, 0)} ilan · {p.items.length} bu sayfada</p>
               <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {p.items.map((l) => (
                   <li key={l.id}>
@@ -251,6 +252,7 @@ function Listings({ query, mine }: { query: string; mine: boolean }) {
                         <p className="mt-1 mb-4 text-xs text-muted">
                           {l.material.name}
                           {l.grade && ' · ' + l.grade}
+                          {l.kind === 'NEED' && l.acceptedGrades.length > 0 && ' · ' + l.acceptedGrades.join(', ')}
                         </p>
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                           <span className="text-sm font-semibold">

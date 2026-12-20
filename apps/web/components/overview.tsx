@@ -25,7 +25,7 @@ export function Overview({
                   key={k}
                   d={`M60 ${150 + k * 4} Q170 ${128 - k * 6} 234 ${10 + k * 6}`}
                   fill="none"
-                  stroke="#587cff"
+                  stroke="#79cdb0"
                   opacity=".35"
                 />
               ))}
@@ -34,7 +34,7 @@ export function Overview({
           <div className="flex items-center justify-between gap-1 text-xs font-semibold sm:text-sm">
             {title}
             <span
-              className={`grid size-8 shrink-0 place-items-center rounded-xl ${['bg-white/15 text-white', 'bg-blue-50 text-primary', 'bg-orange-50 text-orange-700', 'bg-teal-50 text-teal-700'][i]}`}
+              className={`grid size-8 shrink-0 place-items-center rounded-xl ${i === 0 ? 'bg-white/15 text-white' : 'bg-blue-50 text-primary'}`}
             >
               <Icon name={icon} size={17} />
             </span>

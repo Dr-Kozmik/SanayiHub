@@ -8,13 +8,13 @@ import { Overview } from './overview';
 import { Icon } from './icons';
 
 const colors = [
-  '#215bea',
-  '#19af9c',
-  '#fa7953',
-  '#8062dd',
-  '#efb83e',
-  '#54b7ef',
-  '#99a8c1',
+  '#0f766e',
+  '#49a986',
+  '#80b99d',
+  '#365d49',
+  '#a5c477',
+  '#a1cfc0',
+  '#82978b',
 ];
 const mwh = (v: number) => num(v / 1000, 3);
 const day = (d: string) => date(d)?.slice(0, -5);
@@ -74,8 +74,8 @@ function Trend({ daily }: { daily: Energy['daily'] }) {
         >
           <defs>
             <linearGradient id="energy-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#2465ff" stopOpacity=".32" />
-              <stop offset="1" stopColor="#2465ff" stopOpacity=".02" />
+              <stop stopColor="#0f766e" stopOpacity=".32" />
+              <stop offset="1" stopColor="#0f766e" stopOpacity=".02" />
             </linearGradient>
           </defs>
           {segments.map(({ path, first, last }, i) => {
@@ -88,7 +88,7 @@ function Trend({ daily }: { daily: Energy['daily'] }) {
                 <path
                   d={path}
                   fill="none"
-                  stroke="#1556e8"
+                  stroke="#0f766e"
                   strokeWidth="3"
                   vectorEffect="non-scaling-stroke"
                 />
@@ -179,7 +179,7 @@ function Shares({
               cy="60"
               r="51"
               fill="none"
-              stroke="#eef2f7"
+              stroke="#edf3ef"
               strokeWidth="13"
             />
             {total > 0 &&

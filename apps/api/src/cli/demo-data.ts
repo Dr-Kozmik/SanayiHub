@@ -48,6 +48,33 @@ export const LISTINGS: DemoListing[] = [
   { key: 's-pp', company: 'ambalaj', material: 'pp', kind: 'SUPPLY', title: 'Baskısız PP üretim firesi', quantity: '850', unit: 'kg', legal: 'UNKNOWN' },
   { key: 's-elyaf', company: 'kompozit', material: 'cam-elyaf', kind: 'SUPPLY', title: 'Kesim artığı cam elyaf kumaş', quantity: '90', unit: 'kg', legal: 'WASTE' },
 ];
+/** Presentation catalogue: entirely fictional, separate from stable QA fixtures. */
+export const CATALOG_LISTINGS: DemoListing[] = [
+  {"key":"catalog-s-al-sheet","company":"isleme","material":"al-levha","kind":"SUPPLY","title":"6061-T6 kesimden kalan levha stoğu","quantity":"620","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":9200,"grade":"6061-T6"},
+  {"key":"catalog-s-al-sheet-2","company":"cephe","material":"al-levha","kind":"SUPPLY","title":"6082-T6 kullanılmamış levha fazlası","quantity":"460","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":10800,"grade":"6082-T6"},
+  {"key":"catalog-s-al-chips","company":"isleme","material":"al-talas","kind":"SUPPLY","title":"Ayrıştırılmış alüminyum talaşı","quantity":"1800","unit":"kg","resourceType":"SURPLUS","legal":"UNKNOWN","price":3800},
+  {"key":"catalog-s-profile","company":"metal","material":"al-profil","kind":"SUPPLY","title":"6063-T6 ekstrüzyon profil stok fazlası","quantity":"1100","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":11600,"grade":"6063-T6"},
+  {"key":"catalog-s-profile-2","company":"cephe","material":"al-profil","kind":"SUPPLY","title":"Eloksallı profil kesim artığı","quantity":"320","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":8400,"grade":"6063-T6"},
+  {"key":"catalog-s-pallet","company":"ambalaj","material":"palet","kind":"SUPPLY","title":"İkinci el 80×120 cm ahşap palet","quantity":"160","unit":"adet","resourceType":"SURPLUS","legal":"PRODUCT","price":13500,"grade":"B"},
+  {"key":"catalog-s-pallet-2","company":"depo","material":"palet","kind":"SUPPLY","title":"Depodan çıkan kullanılmamış paletler","quantity":"90","unit":"adet","resourceType":"SURPLUS","legal":"PRODUCT","price":18500,"grade":"A"},
+  {"key":"catalog-s-pp","company":"ambalaj","material":"pp","kind":"SUPPLY","title":"Ayrıştırılmış temiz PP kırpık","quantity":"940","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":2700},
+  {"key":"catalog-s-pe","company":"ambalaj","material":"pe-granul","kind":"SUPPLY","title":"PE granül kapalı torba fazlası","quantity":"1250","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":3400},
+  {"key":"catalog-s-fiber","company":"kompozit","material":"cam-elyaf","kind":"SUPPLY","title":"Dokuma cam elyaf kumaş rulo fazlası","quantity":"145","unit":"kg","resourceType":"SURPLUS","legal":"PRODUCT","price":5900},
+  {"key":"catalog-n-al-sheet-1","company":"cephe","material":"al-levha","kind":"NEED","title":"6061-T6 levha toplu tedarik ihtiyacı","quantity":"1000","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["6061-T6"]},
+  {"key":"catalog-n-al-sheet-2","company":"metal","material":"al-levha","kind":"NEED","title":"Gövde parçaları için 6061-T6 levha","quantity":"750","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["6061-T6"]},
+  {"key":"catalog-n-al-sheet-3","company":"isleme","material":"al-levha","kind":"NEED","title":"İşleme partisi için 6061-T6 levha","quantity":"650","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["6061-T6"]},
+  {"key":"catalog-n-profile-1","company":"cephe","material":"al-profil","kind":"NEED","title":"Cephe projesi için 6063 profil","quantity":"600","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["6063-T6"]},
+  {"key":"catalog-n-profile-2","company":"isleme","material":"al-profil","kind":"NEED","title":"Montaj hattı için 6063 profil","quantity":"450","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["6063-T6"]},
+  {"key":"catalog-n-pallet-1","company":"metal","material":"palet","kind":"NEED","title":"İhracat hazırlığı için ahşap palet","quantity":"220","unit":"adet","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["A","B"]},
+  {"key":"catalog-n-pallet-2","company":"kompozit","material":"palet","kind":"NEED","title":"Sevkiyat partisi için 80×120 palet","quantity":"120","unit":"adet","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":["A","B"]},
+  {"key":"catalog-n-pp-1","company":"kompozit","material":"pp","kind":"NEED","title":"Plastik yardımcı parçalar için temiz PP","quantity":"450","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-pp-2","company":"cephe","material":"pp","kind":"NEED","title":"Koruyucu ambalaj için PP kırpık","quantity":"500","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-pe-1","company":"metal","material":"pe-granul","kind":"NEED","title":"Koruyucu ambalaj üretimi için PE granül","quantity":"800","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-pe-2","company":"kompozit","material":"pe-granul","kind":"NEED","title":"Paketleme bileşenleri için PE granül","quantity":"600","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-fiber-1","company":"metal","material":"cam-elyaf","kind":"NEED","title":"Kompozit kalıp için dokuma cam elyaf","quantity":"180","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-fiber-2","company":"kompozit","material":"cam-elyaf","kind":"NEED","title":"Yeni üretim partisi için cam elyaf kumaş","quantity":"350","unit":"kg","resourceType":"RAW_MATERIAL","legal":"PRODUCT","accepted":[]},
+  {"key":"catalog-n-chips","company":"dokum","material":"al-talas","kind":"NEED","title":"Alaşımı doğrulanmış alüminyum talaşı","quantity":"2000","unit":"kg","resourceType":"RAW_MATERIAL","legal":"UNKNOWN","accepted":[]},
+];
 export const CAPACITIES = [
   { key: 'cnc', company: 'isleme', kind: 'CNC', title: '5 eksen CNC tezgâhı', hourlyPriceMinor: 180000 },
   { key: 'vinc', company: 'metal', kind: 'CRANE', title: '10 ton tavan vinci', hourlyPriceMinor: 90000 },

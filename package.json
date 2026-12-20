@@ -19,7 +19,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "setup:demo": "docker compose up -d --wait postgres && pnpm prisma:deploy && pnpm prisma:generate && pnpm --filter @sanayihub/api seed:demo",
+    "setup:demo": "docker compose up -d --wait postgres && pnpm prisma:deploy && pnpm prisma:generate && pnpm --filter @sanayihub/api seed:catalog",
     "test:integration": "pnpm --filter @sanayihub/api test:integration",
     "import:research": "pnpm --filter @sanayihub/api import:research"
   },

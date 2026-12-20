@@ -4,9 +4,10 @@ import { hashPassword, newToken } from '../auth/password.js';
 import { DbService } from '../db.service.js';
 import { seedShowcase, showcaseListings } from './demo-showcase.js';
 import { MatchingService } from '../matching/matching.service.js';
-import { CAPACITIES, CARRIERS, center, COMPANIES, DEMO_ZONE, demoReadings, footprint, LISTINGS, MATERIALS, RULES, USERS } from './demo-data.js';
+import { CAPACITIES, CARRIERS, CATALOG_LISTINGS, center, COMPANIES, DEMO_ZONE, demoReadings, footprint, LISTINGS, MATERIALS, RULES, USERS } from './demo-data.js';
 
 const showcase = process.argv.includes('--showcase');
+const catalog = process.argv.includes('--catalog');
 if (showcase) {
   const dbHost = new URL(process.env.DATABASE_URL ?? '').hostname;
   if (process.env.NODE_ENV === 'production' || !['localhost','127.0.0.1','[::1]'].includes(dbHost)) {
@@ -33,7 +34,7 @@ try {
       data: demoReadings(c).map((r) => ({ ...r, companyId: row.id, minutes: 60, origin, sourceNote: 'Sentetik demo serisi' })), skipDuplicates: true,
     });
   }
-  const materials = showcase ? [...MATERIALS,
+  const materials = showcase || catalog ? [...MATERIALS,
     { key:'al-profil', name:'Alüminyum profil (demo)', category:'Metal', factor:'4.0000' },
     { key:'pe-granul', name:'PE granül (demo)', category:'Plastik', factor:null },
   ] : MATERIALS;
@@ -51,7 +52,7 @@ try {
     await db.compatibilityRule.upsert({ where: { fromMaterialId_toMaterialId: key }, create: { ...key, note: r.note, origin }, update: {} });
   }
   const listings: string[] = [];
-  const fixtureListings = showcase ? [...LISTINGS, ...showcaseListings] : LISTINGS;
+  const fixtureListings = [...LISTINGS, ...(showcase ? showcaseListings : []), ...(catalog ? CATALOG_LISTINGS : [])];
   for (const l of fixtureListings) {
     const externalId = `demo-${l.key}`;
     const row = await db.listing.upsert({

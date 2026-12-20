@@ -3,7 +3,7 @@ import type { Listing } from '@/lib/types';
 import { Icon } from './icons';
 
 const catalog: Record<string, { file: string; alt: string }> = {
-  Metal: { file: 'metal', alt: 'Alüminyum levhalar ve profiller' },
+  Metal: { file: 'metal', alt: 'Temsili alüminyum levhalar ve profiller' },
   Ambalaj: { file: 'palet', alt: 'İstiflenmiş ahşap paletler' },
   Plastik: {
     file: 'plastik',
@@ -23,7 +23,7 @@ export function ListingPhoto({
   if (!image && detail) return null;
   return (
     <div
-      className={`relative overflow-hidden bg-gradient-to-br from-[#edf3fc] to-[#e3e9f1] ${detail ? 'mb-4 rounded-lg' : ''} aspect-[2/1]`}
+      className={`relative overflow-hidden bg-blue-50 ${detail ? 'mb-4 rounded-lg' : ''} aspect-[2/1]`}
     >
       {image ? (
         <>
@@ -38,7 +38,7 @@ export function ListingPhoto({
             }
             className="object-cover"
           />
-          <span className="absolute bottom-2 right-2 rounded-md bg-[#0a1324]/85 px-2 py-1 text-[11px] font-medium text-white">
+          <span className="absolute bottom-2 right-2 rounded-md bg-ink/85 px-2 py-1 text-[11px] font-medium text-white">
             Örnek görsel
           </span>
         </>

@@ -140,7 +140,7 @@ function Workspace({ zoneId, companyId }: { zoneId: string; companyId: string | 
       <div className="z-10 flex flex-col gap-2 px-4 xl:absolute xl:left-4 xl:right-[380px] xl:top-4 xl:px-0">
         <CommandBar key={thread?.id ?? 'new'} active={!!thread} onNew={()=>restart()} onHistory={()=>setHistoryOpen(true)} busy={busy} onSubmit={ask} onAbort={() => abort.current?.abort()} />
         <div data-map-overlay className="flex max-w-full flex-wrap gap-1 pb-1 sm:gap-2">
-          {([['500 kg alüminyum için uygun alıcıları göster', 'layers', 'Kaynak bul', '#ff7a59'], ['Son 7 gün enerji tüketimini analiz et', 'bolt', 'Enerjiyi analiz et', '#f5a300'], ['Bölgedeki potansiyel simbiyoz ilişkilerini haritada göster', 'network', 'Simbiyoz ağı', '#0f9f8f']] as const).map(([q, icon, label, color]) => (
+          {([['500 kg alüminyum için uygun alıcıları göster', 'layers', 'Kaynak bul', '#0f766e'], ['Son 7 gün enerji tüketimini analiz et', 'bolt', 'Enerjiyi analiz et', '#0f766e'], ['Bölgedeki potansiyel simbiyoz ilişkilerini haritada göster', 'network', 'Simbiyoz ağı', '#0f766e']] as const).map(([q, icon, label, color]) => (
             <button key={label} disabled={busy||conflict} type="button" onClick={() => ask(q)} className="shrink-0 flex min-h-10 items-center gap-2 rounded-full bg-white px-2 py-1 text-xs font-semibold shadow-md hover:bg-canvas sm:pl-1.5 sm:pr-4 sm:text-sm"><span className="hidden size-7 place-items-center rounded-full text-white sm:grid" style={{ background: color }}><Icon name={icon} size={16} /></span>{label}</button>))}
         </div>
         {error && <ErrorBox error={error} />}{conflict && <Button onClick={()=>setHistoryOpen(true)}>Güncel konuşmayı yükle</Button>}

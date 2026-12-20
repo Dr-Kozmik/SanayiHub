@@ -290,7 +290,9 @@ corepack enable
 pnpm install --frozen-lockfile
 
 # Demo girişini açmak için .env içinde DEMO_LOGIN_ENABLED=true yapın (yalnız yerel/sunum)
-pnpm setup:demo                  # PostgreSQL + migration + sentetik demo verisi (yinelenebilir)
+pnpm setup:demo                  # PostgreSQL + migration + geniş sentetik katalog (yinelenebilir)
+# Mevcut demo veritabanını zenginleştirmek için:
+pnpm --filter @sanayihub/api seed:catalog # 24 ek DEMO ilanı, gerçek firma kayıtlarını değiştirmez
 pnpm import:research             # araştırma CSV kontrolü; veritabanına yazmaz
 pnpm import:research --apply     # Antalya OSB kayıtlarını RESEARCH kökeniyle aktarır
 

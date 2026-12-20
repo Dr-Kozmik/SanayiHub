@@ -14,9 +14,9 @@ export type Mode = 'geo' | 'schematic' | 'demo';
 export type Role = 'source' | 'eligible' | 'review' | 'rejected' | 'low' | 'mid' | 'high' | 'nodata';
 export interface Link { id: string; from: string; to: string; review: boolean }
 export interface MapView { roles: Record<string, Role>; links: Link[]; focus: string[]; legend: [Role, string][] }
-export const ROLE_COLOR: Record<Role, string> = { source: '#0766ef', eligible: '#5096ff', review: '#a9cbff', rejected: '#9aa6b5', low: '#ffd071', mid: '#ff8a3c', high: '#d12c25', nodata: '#c3ccd8' };
+export const ROLE_COLOR: Record<Role, string> = { source: '#0f766e', eligible: '#52b69a', review: '#b7e3d1', rejected: '#9aa6b5', low: '#ffd071', mid: '#ff8a3c', high: '#d12c25', nodata: '#c3ccd8' };
 export const LOCATION_LABEL: Record<LocationStatus, string> = { mapped_footprint: 'Bina konumu OpenStreetMap\'te', address_point_candidate: 'Adresi var, binası doğrulanmadı', address_only: 'Adresi var, binası doğrulanmadı', unknown: 'Konumu bilinmiyor', demo: 'Örnek veri' };
-const MAPPED = '#d6e4ff';
+const MAPPED = '#d9f0e5';
 const VIEW = { pitch: 54, bearing: -62 };
 const flat = { pitch: 0, bearing: 0 };
 const HOME: P2 = [-20, 190]; // Adopen ve Accado çevresi, sahne metresi
@@ -262,7 +262,7 @@ export function IndustrialMap({ data, mode, view, selected, own, onSelect, showL
         </div>
       </div>
       <div className="pointer-events-none absolute bottom-4 left-[118px] right-3 flex flex-col items-start gap-2 xl:left-[128px] xl:right-[380px]">
-        {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#1476ef]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
+        {view.legend.length > 0 && <ul data-map-overlay className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium shadow-md">{view.legend.map(([r, text]) => <li key={text} className="flex items-center gap-1.5"><span className="h-3 w-4 rounded-sm" style={{ background: ROLE_COLOR[r] }} />{text}</li>)}{showLinks && view.links.length > 0 && <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#0f766e]" />Olası bağlantı, taşıma rotası değil</li>}</ul>}
         <p className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] leading-4 text-slate-700">Harita © <a className="pointer-events-auto underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer noopener">OpenStreetMap katkıcıları</a>. <span title="Bina yüksekliği ve sahne ayrıntıları görselleştirme amaçlıdır.">3D görselleştirme</span>{overflow > 0 && ` · ${overflow} firma listede`}</p>
       </div>
       {children}

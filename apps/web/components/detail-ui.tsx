@@ -44,14 +44,14 @@ export function SummaryBand({
 }) {
   return (
     <dl className="mb-5 grid overflow-hidden rounded-2xl bg-ink text-white sm:grid-cols-3 sm:divide-x sm:divide-white/15">
-      {items.map(({ icon, title, value }, i) => (
+      {items.map(({ icon, title, value }) => (
         <div
           key={title}
           className="flex min-w-0 items-center gap-3 px-4 py-3 sm:py-5"
         >
           <dt className="flex shrink-0 items-center gap-2 text-xs text-blue-100 sm:contents">
             <span
-              className={`grid size-9 shrink-0 place-items-center rounded-xl ${['bg-blue-400/20 text-blue-200', 'bg-teal-400/15 text-teal-200', 'bg-orange-400/15 text-orange-200'][i]}`}
+              className={`grid size-9 shrink-0 place-items-center rounded-xl bg-white/15 text-blue-100`}
             >
               <Icon name={icon} size={18} />
             </span>

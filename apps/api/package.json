@@ -13,6 +13,7 @@
     "test": "pnpm build && node --test \"dist/**/*.test.js\"",
     "test:integration": "pnpm build && node dist/cli/test-db.js && node --test \"dist/**/*.itest.js\"",
     "seed:demo": "pnpm build && node dist/cli/seed-demo.js",
+    "seed:catalog": "pnpm build && node dist/cli/seed-demo.js --catalog",
     "import:research": "pnpm build && node dist/cli/import-research.js",
     "knowledge:ingest": "pnpm build && node dist/cli/ingest-knowledge.js"
   },
