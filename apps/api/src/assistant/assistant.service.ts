@@ -84,8 +84,10 @@ export class AssistantService {
       }
     }
     const visible = visibleCompanies(actor);
+    const researchWhere = { materialId: { in: ids }, giver: { AND: [visible, { zoneId }] }, receiver: { AND: [visible, { zoneId }] } };
+    const researchTotal = await this.db.researchRelation.count({ where: researchWhere });
     const research = await this.db.researchRelation.findMany({
-      where: { materialId: { in: ids }, giver: { AND: [visible, { zoneId }] }, receiver: { AND: [visible, { zoneId }] } },
+      where: researchWhere,
       include: { giver: { select: { id: true, name: true } }, receiver: { select: { id: true, name: true } }, material: { select: { id: true, name: true } } },
       orderBy: [{ priority: 'asc' }, { externalId: 'asc' }], take: 12,
     });
@@ -94,10 +96,10 @@ export class AssistantService {
     const who = selling ? 'alıcı' : 'tedarikçi';
     const missingFields = [...(quantity ? [] : ['Miktar']), ...(own ? [] : ['Kalite', 'Tarih aralığı', ...(selling ? ['Yasal sınıf'] : [])])];
     return {
-      title: candidates.length ? (good ? `${good} uygun ${who} bulundu` : review ? `${review} aday inceleme bekliyor` : `Uygun ${who} yok`) : research.length ? `${research.length} araştırma adayı` : quantity ? `${who[0]!.toLocaleUpperCase('tr')}${who.slice(1)} bulunamadı` : 'Miktar gerekli',
+      title: candidates.length ? (good ? `${good} uygun ${who} bulundu` : review ? `${review} aday inceleme bekliyor` : `Uygun ${who} yok`) : research.length ? `${researchTotal} araştırma adayı` : quantity ? `${who[0]!.toLocaleUpperCase('tr')}${who.slice(1)} bulunamadı` : 'Miktar gerekli',
       summary: candidates.length
         ? `${quantity!.toLocaleString('tr-TR')} ${unit} ${material.name} için ${candidates.length} kayıt değerlendirildi: ${good} uygun, ${review} inceleme gerekli, ${candidates.length - good - review} elendi.`
-        : research.length ? 'Bu bölgede etkin ilan yok. Aşağıdakiler ekip araştırmasından gelen, doğrulanmamış aday ilişkilerdir.'
+        : research.length ? 'Bu bölgede etkin ilan yok. Aşağıdakiler ekip araştırmasından gelen, doğrulanmamış aday ilişkilerdir.' + (researchTotal > research.length ? ` Öncelikli ${research.length} tanesi gösteriliyor.` : '')
         : quantity ? `${material.name} için bu bölgede etkin ilan bulunmuyor.` : 'Değerlendirme için miktar yazın, örneğin "500 kg".',
       material, direction: selling ? 'find_buyers' : 'find_suppliers', quantity, unit, sourceCompanyId: actor.companyId, sourceListingId: own?.id ?? null, missingFields,
       authorizedEntityIds: [...new Set(candidates.filter((c) => c.result.status !== 'REJECTED').map((c) => c.listing.companyId))],

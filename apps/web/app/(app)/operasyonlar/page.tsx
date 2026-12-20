@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
+import { CapacityBoard } from '@/components/capacity-board';
 import { useSession } from '@/components/session';
 import { Async, Badge, Button, Dialog, Empty, ErrorBox, Field, inputClass, Loading, OriginBadge, PageHeader, Panel, Tabs } from '@/components/ui';
 import { api, message, useApi } from '@/lib/api';
@@ -11,9 +12,10 @@ import type { Offer, Shipment } from '@/lib/types';
 export default function Operations() { return <Suspense><Content /></Suspense>; }
 function Content() {
   const { me, zone } = useSession();
-  const [tab, setTab] = useState<'teklif' | 'lojistik' | 'ortak'>(useSearchParams().get('sekme') === 'lojistik' ? 'lojistik' : 'teklif');
+  const start = useSearchParams().get('sekme');
+  const [tab, setTab] = useState<'teklif' | 'lojistik' | 'ortak' | 'kapasite'>(start === 'lojistik' || start === 'kapasite' ? start : 'teklif');
   if (!me.companyId) return <><PageHeader title="Operasyonlar" /><Groups zoneId={zone.id} /></>;
-  return <><PageHeader title="Operasyonlar" /><Tabs value={tab} onChange={setTab} items={[['teklif', 'Teklifler'], ['lojistik', 'Lojistik'], ['ortak', 'Ortak sevkiyat']]} />{tab === 'teklif' ? <Offers companyId={me.companyId} /> : tab === 'lojistik' ? <Shipments companyId={me.companyId} /> : <Groups zoneId={zone.id} />}</>;
+  return <><PageHeader title="Operasyonlar" /><Tabs value={tab} onChange={setTab} items={[['teklif', 'Teklifler'], ['lojistik', 'Lojistik'], ['ortak', 'Ortak sevkiyat'], ['kapasite', 'Ortak kapasite']]} />{tab === 'teklif' ? <Offers companyId={me.companyId} /> : tab === 'lojistik' ? <Shipments companyId={me.companyId} /> : tab === 'ortak' ? <Groups zoneId={zone.id} /> : <CapacityBoard key={zone.id} zoneId={zone.id} companyId={me.companyId} canEdit={me.isCompanyAdmin && me.company?.status === 'ACTIVE'} />}</>;
 }
 function Offers({ companyId }: { companyId: string }) {
   const offers = useApi<Offer[]>('/offers');

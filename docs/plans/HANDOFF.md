@@ -3,13 +3,13 @@
 Last update: 2026-12-20. Branch: `feat/sanayihub-web` (son commit için `git log`; bu dosyadaki SHA'ya güvenmeyin).
 
 ## Çalışan
-- API (`apps/api/src`): `auth` (scrypt, HttpOnly çerez, sunucu oturumu), `directory`, `market`, `matching` (`engine.ts` = Kaan'ın deterministik motoru), `deals`, `logistics`, `energy`, `assistant` (kural tabanlı niyet + isteğe bağlı Gemini), `admin`. OpenAPI: `/api/docs`.
+- API (`apps/api/src`): `auth` (scrypt, HttpOnly çerez, sunucu oturumu), `directory`, `market`, `matching` (`engine.ts` = Kaan'ın deterministik motoru), `deals`, `logistics`, `energy`, `capacity` (V2: saat rezervasyonu; çakışma DB EXCLUDE kısıtıyla engellenir), `assistant` (kural tabanlı niyet + isteğe bağlı Gemini), `admin`. OpenAPI: `/api/docs`.
 - Web (`apps/web`): ana panel + komut çubuğu, MapLibre 2D/3D, firma ağı, pazar, operasyonlar, analitik, mesajlar, ayarlar, yönetim.
 - Veri: Kaan'ın `codex/antalya-osb-arastirma-verileri` dalı merge edildi, CSV'ler değiştirilmedi; o dalın sildiği `data/**/README.md` geri getirildi. 454 firma / 408 malzeme / 2142 akış / 634 aday ilişki, `antalya-osb` bölgesine RESEARCH etiketiyle aktarılır. ASBAŞ bölgesinde yalnız sentetik DEMO firmaları var.
 
 ## Doğrulama (2026-12-20, yerel)
-- lint, typecheck, build: geçti. Birim 19/19, entegrasyon 13/13 (gerçek PostgreSQL).
-- Tarayıcı duman testi 12/12 (Chromium + SwiftShader; 1440×900, 390×844, WebGL kapalı, dış ağ isteği yok).
+- lint, typecheck, build: geçti. Birim 19/19, entegrasyon 14/14 (gerçek PostgreSQL).
+- Tarayıcı duman testi 13/13 (Chromium + SwiftShader; 1440×900, 390×844, WebGL kapalı, dış ağ isteği yok).
 - Çalıştırılmadı: canlı Gemini, gerçek mikrofon, VPS, Safari/Firefox, ekran okuyucu.
 
 ## Yerel durum
@@ -26,7 +26,7 @@ Last update: 2026-12-20. Branch: `feat/sanayihub-web` (son commit için `git log
 ## Sonraki adım
 1. PR'ı inceleyip `main`e alın.
 2. Firma sahiplenme + ekip daveti (`auth`, `admin`; skill: `implement-api-endpoint`).
-3. Paylaşımlı kapasite rezervasyonu (V2): `Listing`/`Offer` desenini izleyin, yeni migration.
+3. Kalan V2: ortak satın alma, ardından ısı/su önerisi. `capacity` modülündeki deseni izleyin, yeni migration.
 Expo, web onayı verilmeden başlamaz.
 
 Her dilimden sonra bu dosyayı güncelleyin; anahtar veya parola yazmayın.

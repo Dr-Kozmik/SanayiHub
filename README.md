@@ -271,7 +271,7 @@ SanayiHub/
 | P3 | Teklif, görüşme, lojistik ve etki hesaplama | Web V1 çalışıyor |
 | P4 | Dashboard, harita/ağ, genel AI asistanı, web tasarımı, güvenlik ve demo | Web V1 çalışıyor; güvenlik eksikleri HANDOFF'ta |
 | P5 | Expo mobil ve sesli asistana geçiş | Planlandı |
-| P6 | Enerji analizi (V1 çalışıyor); kapasite, ortak satın alma, ısı/su simbiyozu | Kısmen |
+| P6 | Enerji analizi ve kapasite paylaşımı (çalışıyor); ortak satın alma, ısı/su simbiyozu | Kısmen |
 
 Güncel durum ve sonraki adım: [HANDOFF](docs/plans/HANDOFF.md).
 

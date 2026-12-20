@@ -43,6 +43,11 @@ export const LISTINGS: DemoListing[] = [
   { key: 's-pp', company: 'ambalaj', material: 'pp', kind: 'SUPPLY', title: 'Baskısız PP üretim firesi', quantity: '850', unit: 'kg', legal: 'UNKNOWN' },
   { key: 's-elyaf', company: 'kompozit', material: 'cam-elyaf', kind: 'SUPPLY', title: 'Kesim artığı cam elyaf kumaş', quantity: '90', unit: 'kg', legal: 'WASTE' },
 ];
+export const CAPACITIES = [
+  { key: 'cnc', company: 'isleme', kind: 'CNC', title: '5 eksen CNC tezgâhı', hourlyPriceMinor: 180000 },
+  { key: 'vinc', company: 'metal', kind: 'CRANE', title: '10 ton tavan vinci', hourlyPriceMinor: 90000 },
+  { key: 'depo', company: 'depo', kind: 'STORAGE', title: 'Kapalı depo, 200 m²', hourlyPriceMinor: null },
+];
 export const CARRIERS = [
   { key: 'hafif', name: 'Demo Taşıyıcı A', vehicle: 'Kapalı kamyonet', capacityKg: 1500, baseFeeMinor: 60000, perKmMinor: 4000 },
   { key: 'orta', name: 'Demo Taşıyıcı B', vehicle: 'Kamyon', capacityKg: 8000, baseFeeMinor: 140000, perKmMinor: 6500 },

@@ -93,6 +93,15 @@ try {
     await buyer.goto(`${base}/operasyonlar?sekme=lojistik`); await card(buyer).getByRole('button', { name: 'Teslim aldım' }).click(); await buyer.getByLabel('Kanıt notu').fill('Depo teslim'); await buyer.getByRole('button', { name: 'Onayla', exact: true }).click(); await card(buyer).getByText('Teslim edildi').waitFor(); await shot(buyer, '08-lojistik');
     await buyer.goto(`${base}/analitik`); await buyer.getByRole('tab', { name: 'Karbon ve kaynak etkisi' }).click(); await buyer.getByText(title).waitFor();
   });
+  await step('ortak kapasite: talep → onay', async () => {
+    const note = `UI iş ${Date.now()}`;
+    const hour = new Date(Date.UTC(2027, 1, 1) + (Date.now() % 2000) * 3_600_000).toISOString().slice(0, 14) + '00';
+    const tab = async (p) => { await p.goto(`${base}/operasyonlar`); await p.getByRole('tab', { name: 'Ortak kapasite' }).click(); };
+    await tab(seller); await seller.locator('li', { hasText: '5 eksen CNC' }).first().getByRole('button', { name: 'Saat ayır' }).click();
+    await seller.getByLabel('Başlangıç').fill(hour); await seller.getByLabel('Süre (saat)').fill('1'); await seller.getByRole('textbox', { name: 'Not' }).fill(note); await seller.getByRole('button', { name: 'Talep gönder' }).click();
+    await seller.getByText(note).waitFor();
+    await tab(buyer); await buyer.locator('li', { hasText: note }).last().getByRole('button', { name: 'Onayla' }).click(); await buyer.locator('li', { hasText: note }).last().getByText('Onaylandı').waitFor(); await shot(buyer, '11-kapasite');
+  });
   await step('bütün sayfalar taşmadan açılır', async () => {
     for (const path of ['firmalar', 'pazar', 'pazar?sekme=eslesme', 'operasyonlar', 'analitik', 'mesajlar', 'ayarlar']) { await seller.goto(`${base}/${path}`); await seller.getByRole('heading', { level: 1 }).waitFor(); await seller.waitForLoadState('networkidle'); await noOverflow(seller, path); assert.equal(await seller.getByRole('alert').filter({ hasText: /\S/ }).count(), 0, path); await shot(seller, `s-${path.replace(/\W/g, '-')}`); }
   });

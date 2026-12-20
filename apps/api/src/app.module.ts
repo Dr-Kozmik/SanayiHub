@@ -7,6 +7,7 @@ import { GeminiService } from './assistant/gemini.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthService } from './auth/auth.service.js';
+import { CapacityController } from './capacity/capacity.controller.js';
 import { DbService } from './db.service.js';
 import { DealsController } from './deals/deals.controller.js';
 import { DealsService } from './deals/deals.service.js';
@@ -22,7 +23,7 @@ import { MarketService } from './market/market.service.js';
 import { MatchingService } from './matching/matching.service.js';
 
 @Module({
-  controllers: [HealthController, AuthController, DirectoryController, MarketController, DealsController, LogisticsController, EnergyController, AssistantController, AdminController],
+  controllers: [HealthController, AuthController, DirectoryController, MarketController, DealsController, LogisticsController, EnergyController, AssistantController, AdminController, CapacityController],
   providers: [DbService, AuthService, { provide: APP_GUARD, useClass: AuthGuard }, DirectoryService, MatchingService, MarketService, DealsService, LogisticsService, EnergyService, GeminiService, AssistantService],
 })
 export class AppModule {}

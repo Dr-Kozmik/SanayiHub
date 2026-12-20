@@ -3,7 +3,7 @@ import './env.js';
 import { hashPassword, newToken } from '../auth/password.js';
 import { DbService } from '../db.service.js';
 import { MatchingService } from '../matching/matching.service.js';
-import { CARRIERS, center, COMPANIES, DEMO_ZONE, demoReadings, footprint, LISTINGS, MATERIALS, RULES, USERS } from './demo-data.js';
+import { CAPACITIES, CARRIERS, center, COMPANIES, DEMO_ZONE, demoReadings, footprint, LISTINGS, MATERIALS, RULES, USERS } from './demo-data.js';
 
 const db = new DbService();
 const origin = 'DEMO' as const;
@@ -56,6 +56,11 @@ try {
       where: { externalKey: externalId }, update: {},
       create: { externalKey: externalId, companyId: row.companyId, materialId: row.materialId, direction, flowType: direction === 'OUTPUT' ? 'YAN_URUN' : 'ANA_HAMMADDE', evidence: 'REPORTED', origin },
     });
+  }
+  for (const { key, company: owner, ...c } of CAPACITIES) {
+    const externalId = `demo-${key}`;
+    const data = { ...c, externalId, companyId: company.get(owner)!, origin, opensAt: new Date('2026-12-20T05:00:00Z'), closesAt: new Date('2027-06-30T15:00:00Z'), description: 'Sentetik demo kapasitesi.' };
+    await db.capacity.upsert({ where: { externalId }, create: data, update: {} });
   }
   for (const { key, ...c } of CARRIERS) await db.carrier.upsert({ where: { externalId: `demo-${key}` }, create: { externalId: `demo-${key}`, origin, ...c }, update: {} });
   for (const u of USERS) {
