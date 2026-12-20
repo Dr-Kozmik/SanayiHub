@@ -24,3 +24,7 @@ Pushed M0 c98a53b, M1 6604aeb, M2 380dd25, M3 2f3f5bd, M4 037f9ba. M5 is this co
 Frozen filtered pnpm install, npm run typecheck, npm run lint, npm test (7/7), Expo iOS/Android Hermes exports and git diff --check passed. Mock HTTP tests cover Bearer-only calls, expiry callback, 403/404/429, bad payload and offline. Demo includes two comparison candidates. Speech transcript stays out of route params. See apps/mobile/README.md for manual smoke steps.
 
 M5 partial. No Android device attached. iPhone 17 Pro simulator has Expo Go 56, project SDK 54. iPhone 17e simulator booted without Expo Go, insufficient disk headroom for another client/build. Both shut down. No app screen, screenshot, mic, location plot or layout verified on device. Test narrow and wide screens, keyboard, back and denied mic on compatible builds. Map is local relative coordinates, no basemap. No APK/IPA or deployment.
+
+## 2026-12-20 • Expo Go 58 phone update
+Expo ~58.1.4, RN 0.88.2, React 19.3, TypeScript 6. Use Node 22.13+ on 22.x via apps/mobile/.nvmrc. From apps/mobile run nvm use then npx expo start --lan --clear on trusted Wi-Fi. No server started for this update. Physical device not tested. Local demo works without backend configuration by design. Native voice still needs a native build.
+Verified frozen pnpm install, typecheck, lint and 7 tests. Current desktop npm install also passed Expo Doctor 20/20, expo install --check and Android/iOS export. Existing native auth blocker remains.

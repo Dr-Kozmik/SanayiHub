@@ -30,19 +30,19 @@ const answer = z.object({
 });
 type Turn = { text: string; reply?: z.infer<typeof answer>; error?: string };
 export function Chat() {
-  const { api, zone, demo, transcript } = useSession();
+  const { api, zone, demo, transcriptRef } = useSession();
   const [input, edit] = useState(''),
     [turns, set] = useState<Turn[]>([]),
     [busy, wait] = useState(false);
   const current = useRef<AbortController | null>(null),
-    scroll = useRef<ScrollView>(null);
+    scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useFocusEffect(
     useCallback(() => {
-      if (transcript.current) {
-        edit(transcript.current);
-        transcript.current = '';
+      if (transcriptRef.current) {
+        edit(transcriptRef.current);
+        transcriptRef.current = '';
       }
-    }, [transcript]),
+    }, [transcriptRef]),
   );
   useEffect(() => () => current.current?.abort(), []);
   async function send(text: string) {
