@@ -1,0 +1,409 @@
+﻿Malzeme_ID,Standart_Malzeme_Adi,Malzeme_Kategorisi,Aciklama_Ve_Standart_Notu
+MAT-001,Karbon Çelik,Metal,"DKP/HRP/galvanizli karbon çelik sac, profil ve konstrüksiyon çeliği"
+MAT-002,Paslanmaz Çelik,Metal,AISI 304/316 vb. östenitik/ferritik paslanmaz çelik sac ve profil
+MAT-003,Alüminyum,Metal,"Alüminyum biyet, ekstrüzyon profil, levha ve talaş/hurda"
+MAT-004,Zamak (Çinko Alaşımı),Metal,Basınçlı dökümde kullanılan çinko-alüminyum-magnezyum-bakır alaşımı
+MAT-005,Bakır,Metal,"Elektrik iletkeni, bara, kablo ve sargı bakırı"
+MAT-006,PP,Polimer / Plastik,"Polipropilen termoplastik (granül, levha, bardak, viyol, çapak/fire)"
+MAT-007,PET,Polimer / Plastik,"Polietilen tereftalat (granül, levha, kap, ambalaj, kırpık/fire)"
+MAT-008,LDPE,Polimer / Plastik,"Düşük yoğunluklu polietilen (film, poşet, shrink, tarımsal örtü)"
+MAT-009,HDPE,Polimer / Plastik,"Yüksek yoğunluklu polietilen (poşet, torba, bidon, boru)"
+MAT-010,PVC,Polimer / Plastik,"Polivinil klorür (sert/yumuşak profil, kapı, panel, granül/kırpık)"
+MAT-011,Silikon Kauçuk,Polimer / Elastomer,"Aşı klipsi, conta ve sızdırmazlık amaçlı silikon elastomer"
+MAT-012,EPDM Kauçuk,Polimer / Elastomer,Cephe ve doğrama sistemlerinde sızdırmazlık contası
+MAT-013,Ahşap Plastik Kompozit (WPC),Kompozit,Ahşap unu/lifi ile termoplastik (PVC/PP) matrisli kompozit malzeme
+MAT-014,Poliüretan Köpük / İzolasyon,Polimer / İzolasyon,Soğutma ekipmanları ve panellerde ısı yalıtım köpüğü
+MAT-015,Odun / Tomruk (İşlenmemiş Ahşap),Ahşap / Orman Ürünü,"MDF, kereste ve mobilya üretiminde kullanılan doğal odun hammaddesi"
+MAT-016,MDF,Ahşap Panel,Orta yoğunluklu lif levha (ham MDF ve melamin kaplı MDF-LAM)
+MAT-017,Yonga Levha (Sunta / Suntalam),Ahşap Panel,Ahşap yongalarından preslenmiş levha ve melamin kaplı türevleri
+MAT-018,Kereste (Masif Ahşap),Ahşap / Orman Ürünü,Biçilmiş ve kurutulmuş masif ahşap kereste
+MAT-019,Ahşap Talaşı ve Tozu,Biyokütle / Ahşap Atığı,"Kesim, zımpara, planya ve CNC işleme kaynaklı ahşap talaşı/tozu"
+MAT-020,Ahşap Kabuğu ve Ormansal Biyokütle,Biyokütle / Ahşap Atığı,"Kimyasal işlem görmemiş ağaç kabuğu, yonga ve ormansal biyokütle"
+MAT-021,Dekor Kağıdı / Emprenyeli Kağıt,Kağıt / Selüloz,MDF-LAM ve laminat parke yüzey kaplamasında kullanılan melaminli kağıt
+MAT-022,Karton / Oluklu Mukavva Ambalaj,Kağıt / Ambalaj,Sevkiyat ve ürün paketleme kolileri ile kağıt/karton ambalaj
+MAT-023,Ahşap Palet,Ahşap / Ambalaj,Lojistik ve sevkiyat amaçlı ahşap palet
+MAT-024,Mermer (Kalsiyum Karbonat),Mineral / Doğaltaş,"Ham mermer bloğu, plaka, fayans ve kesim parçaları (CaCO3)"
+MAT-025,Mermer Kesim Çamuru (CaCO3),Mineral Atık,Islak mermer kesim ve silim prosesinden çıkan ince taneli CaCO3 çamuru
+MAT-026,Barit (Baryum Sülfat - BaSO4),Mineral,Tüvenan ve öğütülmüş sondaj/endüstriyel baryum sülfat minerali
+MAT-027,Mimari Düz Cam / Isıcam,Cam,"Cephe, pencere ve doğrama sistemlerinde kullanılan yalıtımlı/temperli cam"
+MAT-028,Taş Yünü,Mineral / İzolasyon,Yangın kapılarında ve sanayi kabinlerinde ısı/yangın yalıtım malzemesi
+MAT-029,Etil Asetat,Kimyasal / Solvent,Asetik asit ve etanolün esterifikasyonu ile üretilen organik solvent
+MAT-030,Butil Asetat,Kimyasal / Solvent,Asetik asit ve n-bütanolün esterifikasyonu ile üretilen organik solvent
+MAT-031,Asetik Asit,Kimyasal / Hammadde,Esterifikasyon prosesinde kullanılan organik asit (CH3COOH)
+MAT-032,Etanol,Kimyasal / Hammadde,Etil asetat üretiminde kullanılan etil alkol (C2H5OH)
+MAT-033,n-Bütanol,Kimyasal / Hammadde,Butil asetat üretiminde kullanılan bütil alkol (C4H9OH)
+MAT-034,Esterifikasyon Proses Suyu / Atıksuyu,Kimyasal / Yan Ürün - Atık,Esterifikasyon reaksiyonundan çıkan reaksiyon suyu ve organik kalıntılı su
+MAT-035,Elektrostatik Toz Boya,Kimyasal / Kaplama,Metal yüzey kaplamada kullanılan termoset toz boya ve aşırı püskürtme tozu
+MAT-036,Üre-Formaldehit / Melamin Reçinesi,Kimyasal / Tutkal,MDF ve panel üretiminde kullanılan termoset bağlayıcı reçine
+MAT-037,Ahşap Tutkalı / Vernik / Boya,Kimyasal / Kaplama,"Mobilya imalatında kullanılan yapıştırıcı, astar, boya ve vernikler"
+MAT-038,Kesme Yağı / Metal İşleme Sıvısı,Kimyasal / Yardımcı,"CNC, kesim, delme ve talaşlı imalatta kullanılan soğutma/yağlama sıvısı"
+MAT-039,Yüzey İşlem Kimyasalları (Fosfat/Asit/Alkali),Kimyasal / Yardımcı,"Boya öncesi yağ alma, fosfatlama veya eloksal banyo kimyasalları"
+MAT-040,PVC Stabilizatörleri ve Katkı Maddeleri,Kimyasal / Katkı,"Ca-Zn stabilizatör, TiO2, CaCO3 dolgu ve darbe dayanım katkıları"
+MAT-041,Bitki Koruma Etken Maddeleri (Pestisit),Tarım Kimyasalı,"İnsektisit, fungisit, herbisit ve bitki gelişim düzenleyici aktif maddeler"
+MAT-042,Organomineral ve NPK Gübre Hammaddeleri,Tarım Kimyasalı / Gübre,"Azot, fosfor, potasyum tuzları, hümik/fulvik asit ve organik madde girdileri"
+MAT-043,Organomineral / Sıvı / Toz Gübre,Tarım Ürünü,Bitki besleme ve toprak düzenleyici tarımsal gübre ürünleri
+MAT-044,Formüle Bitki Koruma Ürünleri,Tarım Ürünü,"Ambalajlı insektisit, fungisit, herbisit ve bitki gelişim düzenleyicileri"
+MAT-045,Flekso / Ambalaj Baskı Mürekkebi ve Solvent,Kimyasal / Yardımcı,Plastik poşet ve ambalaj baskısında kullanılan mürekkep ve inceltici
+MAT-046,UV Stabilizatör / Masterbatch,Kimyasal / Katkı,Plastik ürünlerde UV dayanımı ve renklendirme sağlayan katkı granülleri
+MAT-047,Biyokütle Yanma Külü (Uçucu ve Taban Külü),Mineral / Enerji Atığı,İşlenmemiş odun/biyokütle kazanında yanma sonucu oluşan mineral kül
+MAT-048,Atık Madeni Yağ,Tehlikeli Atık / Yağ,"Jeneratör testi, bakım ve makine ekipmanlarından çıkan kullanılmış motor/hidrolik yağ"
+MAT-049,Dizel Yakıt (Motorin),Enerji / Yakıt,Jeneratör yük testi ve performans denemelerinde kullanılan yakıt
+MAT-050,Somon Balığı (Taze/Dondurulmuş),Gıda / Su Ürünü,İşlenmek üzere tesise giren bütün/ham somon balığı
+MAT-051,İşlenmiş Somon Ürünleri (Füme/Fileto/Steak),Gıda Ürünü,"Somon füme, füme kırıntı, somon fileto ve somon steak ürünleri"
+MAT-052,Balık İşleme Yan Ürünleri (Kılçık/Deri/Kafa/İç Organ),Organik / Gıda Yan Ürünü,Balık filetolama ve temizleme prosesinden çıkan protein ve yağca zengin yan ürünler
+MAT-053,Gıda Tuzu ve Füme Talaşı,Gıda / Yardımcı,Balık tuzlama ve tütsüleme prosesinde kullanılan tuz ve doğal odun talaşı
+MAT-054,Enerji İçeceği,Gıda / İçecek Ürünü,"Kafein, taurin, şeker/tatlandırıcı ve vitamin içerikli gazlı/gazsız enerji içeceği"
+MAT-055,İçecek Konsantresi / Şeker / Katkı Maddeleri,Gıda / Hammadde,"Su, şeker/glikoz, sitrik asit, kafein, taurin ve aroma bileşenleri"
+MAT-056,Alüminyum İçecek Kutusu / PET Şişe,Ambalaj,İçecek dolumunda kullanılan birincil ambalaj
+MAT-057,Sebze ve Tarla Bitkisi Tohumları,Tarım Ürünü,Islah edilmiş ticari sebze ve tarla bitkisi tohumları
+MAT-058,Aleve Dayanıklı Teknik Elyaf (Aramid/Modakrilik/FR Pamuk),Tekstil / Elyaf,Isı ve aleve dayanıklı koruyucu iplik üretiminde kullanılan teknik elyaflar
+MAT-059,Teknik İplik ve Aleve Dayanıklı Kumaş,Tekstil Ürünü,Ring/Vortex eğrilmiş teknik iplik ve dokunmuş koruyucu teknik kumaş
+MAT-060,Teknik Tekstil Telefi (Elyaf / İplik / Kumaş Kırpığı),Tekstil Atığı,İplik eğirme ve dokuma proseslerinden çıkan teknik elyaf/iplik/kenar telefleri
+MAT-061,Geri Dönüştürülmüş Tekstil Elyafı (GRS/RCS),İkincil Tekstil Hammaddesi,GRS/RCS standartlarına uygun geri kazanılmış elyaf girdisi
+MAT-062,Elektrik Panosu / Sac Köşk / Yangın Kapısı / Raf Sistemi,Metal / Elektromekanik Ürün,"Sac işleme ve montaj ile üretilen elektrik panosu, köşk, kapı ve raf sistemleri"
+MAT-063,Pencere ve Kapı Aksesuar Sistemleri,Metal / Yapı Donanımı,"Kilit, menteşe, çift açılım mekanizması, kol ve sürme aksesuarları"
+MAT-064,Alüminyum Profil ve Solar Montaj Sistemleri,Metal / Yapı Ürünü,"Ekstrüzyon alüminyum profiller, GES rayları ve bağlantı kelepçeleri"
+MAT-065,Alüminyum Cephe ve Doğrama Sistemleri,Yapı Ürünü,"Giydirme cephe, silikon cephe, metal çatı ve alüminyum doğrama sistemleri"
+MAT-066,"PVC Profil, Kompozit Kapı ve Yapı Elemanları",Polimer / Yapı Ürünü,"PVC pencere/kapı profili, ahşap kompozit kapı, MDF kapı ve panel ürünleri"
+MAT-067,"Tarımsal Plastik Viyol, Klips ve Gıda Ambalajı",Plastik Ürünü,"Fide viyolü, meyve inserti, aşı klipsi, PP/PET gıda ve tarım kapları"
+MAT-068,"Plastik Poşet, Torba, Film ve PP Bardak",Plastik Ürünü,"Baskılı/baskısız PE poşet, shrink film, tarım torbası ve tek kullanımlık PP bardak"
+MAT-069,Dizel ve Benzinli Jeneratör Seti,Makine / Enerji Ürünü,"Motor, alternatör, kabin ve kontrol panosu montajlı jeneratör grupları"
+MAT-070,Dizel Motor ve Alternatör Bileşenleri,Makine / Bileşen,"Jeneratör montajında tedarik edilen motor, alternatör ve kontrol modülleri"
+MAT-071,"Laminat Parke, MDF-LAM Panel ve Mobilya Profili",Ahşap Ürünü,"MDF tabanlı laminat parke, kaplamalı panel ve profil ürünleri"
+MAT-072,Yenilenebilir Elektrik ve Proses Isısı (ORC),Enerji Ürünü,Biyokütle yakma ve ORC türbini ile üretilen elektrik ve termal enerji
+MAT-073,Endüstriyel Mutfak Ekipmanları,Makine / Metal Ürün,"Paslanmaz çelik pişirici, soğutma grubu ve profesyonel mutfak tezgahları"
+MAT-074,Proje Bazlı Ahşap Mobilya ve Dekorasyon,Mobilya Ürünü,"Otel, konut ve ofis projelerine özel sabit ve hareketli ahşap mobilyalar"
+MAT-075,Tarımsal Plastik Örtü ve Sera Malzemeleri (Ticari),Plastik / Ticari Ürün,"Distribütörlüğü yapılan PE sera örtüsü, malç filmi, silaj filmi ve böcek tülü"
+MAT-076,Kaynak Teli ve Koruyucu Gaz,Metal / Yardımcı,Çelik ve paslanmaz çelik kaynak işlemlerinde kullanılan sarf malzemeleri
+MAT-077,Proses Suyu / Yıkama Suyu,Su / Yardımcı,"Gıda işleme, mermer kesim, içecek üretimi ve temizlikte kullanılan proses suyu"
+MAT-078,Kimyasal Kontamine Ambalaj (IBC / Varil / Bidon),Tehlikeli Atık / Ambalaj,"Kimyasal, boya, pestisit veya gübre hammaddesi kalıntısı içeren ambalajlar"
+MAT-079,Kahve (Yeşil / Kavrulmuş) ve Gıda Ürünleri,Gıda Ürünü,Kavrulmuş/öğütülmüş kahve ve ilgili gıda ürünleri
+MAT-080,Ahşap Emprenye ve Lamine Yapı Elemanları,Ahşap Ürünü,"Kurutulmuş, buharlanmış, emprenyeli masif panel, parke ve lamine ahşap"
+MAT-081,"Asansör, Yürüyen Merdiven ve Hidrolik Kaldırma Sistemleri",Makine / Elektromekanik Ürün,"Asansör kabini, yürüyen merdiven, engelli platformu ve hidrolik lift sistemleri"
+MAT-082,PVC Kapı ve Pencere Doğraması,Polimer / Yapı Ürünü,PVC profillerden kesilip kaynaklanarak monte edilen kapı ve pencere sistemleri
+MAT-083,"Çelik Konstrüksiyon, Raf ve Sera Yapıları",Metal / Yapı Ürünü,"Ağır/hafif çelik konstrüksiyon, sandviç panel kaplama, vinç yolu ve sera iskeleti"
+MAT-084,İşlenmiş Mimari Cam (Temperli / Lamine / Isıcam),Cam Ürünü,"Kesim, rodaj, temperleme ve çift cam hattından geçmiş mimari cam ürünleri"
+MAT-085,Cam Kırığı (Düz / Mimari Cam Atığı),Cam Atığı,"Cam kesim, rodaj ve temperleme proseslerinden çıkan temiz düz cam kırığı"
+MAT-086,Dalgıç Motor ve Dalgıç Pompa,Makine / Elektromekanik Ürün,Tarımsal ve endüstriyel derin kuyu dalgıç motor ve pompa sistemleri
+MAT-087,"İnşaat ve Endüstriyel Boya, Astar, Vernik ve Tiner",Kimyasal / Kaplama Ürünü,"Su bazlı, solvent bazlı ve epoksi boyalar, astarlar, macunlar ve incelticiler"
+MAT-088,Akrilik / Alkid / Epoksi Reçine ve Pigment (TiO2),Kimyasal / Hammadde,Boya ve kaplama formülasyonlarında bağlayıcı polimer reçineler ve pigmentler
+MAT-089,Boya Çamuru ve Yıkama Atıksuyu,Kimyasal / Tehlikeli Atık,Boya üretim kazanı yıkaması ve arıtmasından çıkan polimer/pigment içerikli çamur
+MAT-090,İşlenmiş Kırmızı Et ve Şarküteri Ürünleri,Gıda Ürünü,"Parçalanmış, paketlenmiş kırmızı et ve şarküteri ürünleri"
+MAT-091,Karkas Et (Büyükbaş / Küçükbaş),Gıda / Hammadde,Et işleme tesisine giren ham karkas et
+MAT-092,Et İşleme Yan Ürünleri (Kemik / Yağ / Kırpıntı),Organik / Gıda Yan Ürünü,"Et parçalama prosesinden çıkan kemik, donyağı ve bağ doku yan ürünleri"
+MAT-093,Dokuma Tekstil Kumaşı (Genel),Tekstil Ürünü,Konfeksiyon ve ev tekstili amaçlı dokunmuş kumaş
+MAT-094,Tekstil İpliği (Pamuk / Polyester / Karışım),Tekstil / Hammadde,Dokuma kumaş üretiminde kullanılan çözgü ve atkı iplikleri
+MAT-095,Kompozit (CTP/Fiberglas) Tekne ve Havuz Ürünleri,Kompozit Ürünü,"Cam elyaf takviyeli polyester (CTP) tekne, parasailing botu ve yüzme havuzu"
+MAT-096,Cam Elyafı ve Polyester / Vinilester Reçine,Kompozit / Hammadde,CTP (fiberglas) laminasyonunda kullanılan cam elyaf keçe/kumaş ve termoset reçine
+MAT-097,CTP / Fiberglas Kesim Tozu ve Sertleşmiş Reçine Atığı,Kompozit Atığı,"Fiberglas kalıplama, kenar kesimi ve zımparalama kaynaklı termoset kompozit atığı"
+MAT-098,"PE Sulama Borusu, Damlama Borusu ve Ek Parçaları",Plastik Ürünü,"16-110 mm PE/LDPE/HDPE ana iletim sulama boruları, kangal boru ve PP ek parçalar"
+MAT-099,Tarım ve Toprak İşleme Makineleri,Makine Ürünü,"Motorlu çapa makinesi, pulluk, kültivatör, diskaro, mibzer ve yedek parçaları"
+MAT-100,Geri Dönüştürülmüş Plastik Granül (PE / PP Kopolimer),İkincil Polimer Ürünü,"Atık plastiklerin kırma, yıkama ve ekstrüzyonuyla üretilen regranül hammadde"
+MAT-101,Atık Plastik Hurdası (PE / PP / Karışık Termoplastik),Plastik Atık / Hammadde,"Geri dönüşüm tesislerine giren hurda plastik film, kasa, boru ve enjeksiyon artıkları"
+MAT-102,Unlu Mamuller (Lübnan Ekmeği / Galeta),Gıda Ürünü,"Fırınlanmış ekmek, susamlı/mahlepli galeta ve paketli unlu mamuller"
+MAT-103,"Buğday Unu, Susam, Maya ve Bitkisel Yağ",Gıda / Hammadde,Unlu mamul üretiminde kullanılan temel tahıl ve fırın hammaddeleri
+MAT-104,Unlu Mamul ve Hamur Firesi (Bayat / Kırık),Organik / Gıda Yan Ürünü,"Fırınlama, dilimleme ve paketleme hatlarından çıkan gıda dışı kırık/fire unlu mamul"
+MAT-105,Ahşap Emprenye Kimyasalları,Kimyasal / Yardımcı,Ahşabı çürüme ve böceklere karşı korumak için basınçlı vakumda uygulanan koruyucular
+MAT-106,Hidrolik Yağ,Kimyasal / Yardımcı,Hidrolik asansör ve kaldırma sistemlerinin test ve çalışmasında kullanılan yağ
+MAT-107,Alüminyum Kompozit Panel (ACP),Kompozit / Yapı Malzemesi,Cephe kaplamasında kullanılan alüminyum-polietilen-alüminyum sandviç panel
+MAT-108,Değirmen ve Tahıl İşleme Makineleri,Makine Ürünü,"Anahtar teslim un, irmik, yem ve mısır unu değirmenleri, temizleme, öğütme, pnömatik nakil ve otomatik paketleme makineleri"
+MAT-109,"Endüstriyel Reklam, Tabela ve Stand Ürünleri",Reklam / Yapı Ürünü,"Metal, alüminyum, akrilik, dekota ve ahşap esaslı tabela, yönlendirme, fuar standı ve dijital baskı ürünleri"
+MAT-110,Akrilik (PMMA) ve Dekota (PVC Köpük) Levha,Polimer / Plastik,"Reklam, tabela ve stand üretiminde kullanılan akrilik (pleksi) ve PVC köpük (dekota) levhalar ile kesim kırpıkları"
+MAT-111,EPS / XPS Polistiren Yalıtım ve Kartonpiyer Ürünleri,Polimer / İzolasyon,"Ekstrüde (XPS) veya genleştirilmiş (EPS) polistiren kartonpiyer, söve, asmolen, ısı yalıtım levhası ve ambalaj ürünleri"
+MAT-112,Polistiren (PS / EPS / XPS) Hammadde ve Fire,Polimer / Plastik,"Genleştirilebilir polistiren (EPS) boncuğu, GPPS granülü ve kesim/ekstrüzyon kaynaklı polistiren tozu ve kırpığı"
+MAT-113,Distile Alkollü İçecekler (Rakı / Votka / Cin / Likör),Gıda / İçecek Ürünü,Tarımsal etil alkolden damıtma ve harmanlama ile üretilen şişelenmiş distile alkollü içkiler
+MAT-114,Tarımsal Etil Alkol (Suma / ENA) ve Tahıl Hammaddesi,Gıda / Hammadde,"Distile içki üretiminde kullanılan tarımsal ekstra nötr alkol (ENA), buğday, anason ve botanik girdiler"
+MAT-115,Cam Şişe ve Kavanoz (Gıda / İçecek Ambalajı),Cam / Ambalaj,"Alkollü içecek, reçel, pekmez ve gıda dolumunda kullanılan cam şişe/kavanozlar ile dolum hattı cam kırığı"
+MAT-116,Damıtma Şlempe ve Fermantasyon Posası,Organik / Gıda Yan Ürünü,Tahıl fermantasyonu ve alkol damıtma prosesinden çıkan organikçe zengin sıvı/katı şlempe ve anason posası
+MAT-117,Kağıt Bobini (Kraftliner / Testliner / Fluting),Kağıt / Hammadde,Oluklu mukavva levha ve koli üretiminde kullanılan selüloz ve geri dönüştürülmüş kağıt bobinleri
+MAT-118,Nişasta Bazlı Oluklu Mukavva Tutkalı,Kimyasal / Yardımcı,Oluklu mukavva hatlarında kağıt katmanlarını yapıştırmada kullanılan mısır/buğday nişastası tutkalı
+MAT-119,Kağıt ve Oluklu Mukavva Kırpıntısı (Fire),Kağıt Atığı,"Oluklu mukavva kesim, kenar alma, kutu katlama ve karton bardak üretiminden çıkan temiz selülozik kırpıntı"
+MAT-120,İşlenmiş Su Ürünleri (Alabalık / Çipura / Levrek / Deniz Ürünleri),Gıda Ürünü,"Temizlenmiş, filetoları çıkarılmış, şoklanmış, glaze/marine edilmiş ve füme su ürünleri"
+MAT-121,Taze / Ham Su Ürünleri (Balık),Gıda / Hammadde,"Su ürünleri işleme tesisine giren bütün alabalık, çipura, levrek ve diğer deniz ürünleri"
+MAT-122,Tarımsal Plastik İp ve Gölgeleme / Arı Tülü,Plastik Ürünü,"PP/HDPE esaslı tarımsal bağlama ipi, sera gölgeleme filesi ve böcek/arı tülü"
+MAT-123,Endüstriyel Soğutma ve Soğuk Oda Sistemleri,Makine / Metal Ürün,"Modüler poliüretan soğuk oda panelleri, vitrinli buzdolabı ve ticari soğutma üniteleri"
+MAT-124,Raf Sistemleri (Depo / Market / Mağaza),Metal / Yapı Ürünü,"Ağır yük palet rafları, market ve mağaza metal raf konstrüksiyonları"
+MAT-125,Rafine Bitkisel Yağ (Ayçiçek Yağı),Gıda Ürünü,"Yağlı tohum kırma, ekstraksiyon ve rafinasyon ile üretilen yemeklik bitkisel yağ"
+MAT-126,Yağlı Tohumlar (Ayçiçeği vb.),Tarım / Gıda Hammaddesi,Bitkisel yağ üretiminde kullanılan ham yağlı tohumlar
+MAT-127,Yağlı Tohum Küspesi ve Tohum Kabuğu,Organik / Gıda Yan Ürünü,Yağ ekstraksiyonu sonrası kalan yüksek proteinli hayvan yemi küspesi ve kabuk biyokütlesi
+MAT-128,Ağartma Toprağı ve Rafinasyon Sabun Stoğu (Soapstock),Gıda / Kimyasal Atık,Bitkisel yağ rafinasyonundan çıkan yağlı ağartma toprağı (spent bleaching earth) ve sabun stoğu
+MAT-129,"Reçel, Helva, Lokum, Tahin ve Pekmez",Gıda Ürünü,"Geleneksel meyve reçelleri, tahin helvası, lokum, tahin, pekmez ve turşu ürünleri"
+MAT-130,"Meyve, Susam, Şeker ve Nişasta Hammaddeleri",Gıda / Hammadde,"Reçel, lokum, helva ve pekmez üretiminde kullanılan taze/işlenmiş meyveler, susam, şeker, glikoz ve nişasta"
+MAT-131,"Meyve Kabuğu, Çekirdek ve Gıda İşleme Posası",Organik / Gıda Yan Ürünü,"Meyve ayıklama, soyma ve reçel üretiminden çıkan organik meyve kabuğu, çekirdek ve posa atıkları"
+MAT-132,İş Makinesi Ataşmanları ve Özel Çelik İmalatları,Metal / Makine Ürünü,"Hardox/Strenx aşınma çeliklerinden üretilen iş makinesi kovaları, tırnakları, riper, yat ekipmanı ve çelik yapılar"
+MAT-133,Savunma ve Otomotiv Kompozit / Zırhlı Araç Bileşenleri,Kompozit / Makine Ürünü,"Savunma ve otomotiv sanayiine yönelik prototip, kompozit gövde ve zırhlı araç sistem bileşenleri"
+MAT-134,Otel ve Ev Tekstili Ürünleri (Havlu / Bornoz / Nevresim),Tekstil Ürünü,"Pamuklu ve pamuk-polyester dokuma havlu, bornoz, çarşaf, nevresim ve masa örtüsü ürünleri"
+MAT-135,Tekstil Boyarmaddeleri ve Terbiye Kimyasalları,Kimyasal / Yardımcı,"Tekstil boyama, ağartma ve apreleme proseslerinde kullanılan boyarmadde ve kimyasallar"
+MAT-136,Kuru Yemiş ve Kuru Meyve Ürünleri (İşlenmiş / Paketli),Gıda Ürünü,"Kavrulmuş, soyulmuş, dilimlenmiş (file/pirinç/toz) badem, fıstık, fındık, ceviz ve kuru meyveler"
+MAT-137,Ham Kuru Yemiş ve Kuru Meyve,Gıda / Hammadde,"İşlenmek ve paketlenmek üzere tedarik edilen çiğ kabuklu/iç badem, fıstık, fındık, ceviz ve kuru meyveler"
+MAT-138,Kuru Yemiş Kabuğu ve Zar / Elek Altı Organik Atığı,Organik / Gıda Yan Ürünü,"Badem/fıstık soyma, eleme ve kırma proseslerinden çıkan kabuk, zar ve toz kırpıntıları"
+MAT-139,"Spor, Kurumsal ve Hazır Giyim Ürünleri",Tekstil Ürünü,"Örme ve dokuma kumaşlardan dikilen spor formaları, taraftar ürünleri ve kurumsal hazır giyim"
+MAT-140,Tekstil Etiketleri ve Serigrafi Baskı Ürünleri,Tekstil / Ambalaj Ürünü,"Hazır giyim için dokuma/baskılı marka etiketleri, ısı transfer etiketleri ve serigrafi tekstil aksesuarları"
+MAT-141,"Plastik Depo, Tank ve Fıçı",Plastik Ürünü,"Rotasyonel kalıplama veya şişirme ile üretilen polietilen su/kimyasal depoları, tanklar ve fıçılar"
+MAT-142,"İşlenmiş Kanatlı Eti, Hindi, Döner ve Dondurulmuş Köfte",Gıda Ürünü,"Entegre tesiste işlenmiş hindi/piliç ürünleri, et/tavuk döner ve dondurulmuş köfte ürünleri"
+MAT-143,Ham Kanatlı Eti (Hindi / Piliç) ve Kırmızı Et,Gıda / Hammadde,"İleri işleme, döner ve köfte üretiminde kullanılan ham hindi, piliç ve kırmızı et hammaddesi"
+MAT-144,Karton Bardak ve Tek Kullanımlık Ambalaj Ürünleri,Kağıt / Ambalaj Ürünü,PE kaplı kağıttan üretilen baskılı/baskısız karton bardaklar ve tek kullanımlık gıda/otel ambalajları
+MAT-145,"Yapı Kimyasalları, Harç ve Çimento Esaslı Yapıştırıcılar",Yapı Kimyasalı Ürünü,"Seramik yapıştırıcısı, mantolama sıvası, derz dolgu ve çatı su yalıtım malzemeleri"
+MAT-146,"Çimento, Kalsit (CaCO3) ve Mineral Dolgular",Mineral / Hammadde,"Yapı kimyasalları, sıva ve boya üretiminde kullanılan çimento, mikronize kalsit, kuvars kumu ve dolgu mineralleri"
+MAT-147,Çimento Esaslı Yapı Kimyasalları (Harç / Yapıştırıcı / Sıva),Yapı Kimyasalı,"Seramik ve granit yapıştırma harcı, mantolama/strafor sıvası, derz dolgu ve makine sıvası ürünleri"
+MAT-148,"Çimento, Silis Kumu ve Kalsit (Mineral Dolgu)",Mineral / Hammadde,"Yapı kimyasalları, kuru harç ve boya üretiminde kullanılan bağlayıcı çimento ve mineral dolgular"
+MAT-149,Tarımsal PE Sera Örtüsü ve Malç Filmi (Üretim),Plastik Ürünü,Co-ekstrüzyon veya tek katlı üretimle imal edilen UV/IR/EVA katkılı sera örtüsü ve malç filmi
+MAT-150,"Meyve Suyu, Nektar, Meyve Şurubu ve Konsantre İçecek",Gıda / İçecek Ürünü,"Konsantre meyve suyu, meyve nektarı, şurup, limonata, şerbet ve bag-in-box içecek ürünleri"
+MAT-151,Taze Meyve (Narenciye / Portakal / Limon),Gıda / Hammadde,Sıkma meyve suyu ve konsantre üretiminde kullanılan taze tarımsal meyve
+MAT-152,Meyve Posası ve Narenciye Kabuğu Atığı,Organik / Gıda Yan Ürünü,"Meyve sıkma ve işleme prosesinden çıkan pektin, uçucu yağ ve hayvan yemi değeri yüksek organik posa"
+MAT-153,Endüstriyel Yıkama Deterjanı ve Hijyen Kimyasalları,Kimyasal / Yardımcı,"Endüstriyel çamaşırhanelerde kullanılan deterjan, ağartıcı, yumuşatıcı ve dezenfektan kimyasallar"
+MAT-154,Endüstriyel Çamaşırhane Yıkama Atıksuyu ve Termal Atık Isı,Su / Enerji Atığı,Yüksek hacimli tekstil yıkama tünellerinden çıkan sıcak ve yüzey aktif maddeli atıksu
+MAT-155,Kullanım Ömrünü Tamamlamış Otel Tekstili ve Kurutma Tiftiği,Tekstil Atığı,Endüstriyel yıkama ve kurutma süreçlerinden çıkan pamuk/polyester tiftik ve ıskarta çarşaf/havlu
+MAT-156,Çiğ Süt,Gıda / Hammadde,Peynir ve süt ürünleri imalatında kullanılan pastörize edilecek çiğ inek/keçi/koyun sütü
+MAT-157,Gurme Peynir ve Süt Ürünleri,Gıda Ürünü,"Gouda, Edam, Maasdam, Mozzarella, Parmesan ve isli peynir gibi işlenmiş süt ürünleri"
+MAT-158,Peynir Altı Suyu (PAS),Organik / Gıda Yan Ürünü,Peynir pıhtılaştırma prosesinden çıkan protein ve laktozca zengin sıvı süt yan ürünü
+MAT-159,Biyoteknik Mücadele Yapışkan Tuzakları ve Feromonlar,Tarım Ürünü,"Sarı/mavi/siyah yapışkan kart ve rulo tuzaklar, delta tuzaklar ve zararlı böcek feromonları"
+MAT-160,Sıcak Eriyik (Hot-Melt) / Entomolojik Yapıştırıcı,Kimyasal / Yardımcı,Yapışkan böcek tuzaklarının kaplanmasında kullanılan kokusuz polimer bazlı yapıştırıcı
+MAT-161,"Ofset, Ofis ve Ambalaj Kağıdı (Bobin / Tabaka)",Kağıt / Selüloz,"Matbaa, fotokopi ve ambalaj amaçlı jumbo bobin ve dilimlenmiş/tabakalanmış kağıt ürünleri"
+MAT-162,"Kağıt Kenar Kırpığı, Tozu ve Karton Masura Atığı",Kağıt Atığı,"Kağıt dilimleme ve tabakalama hatlarından çıkan temiz selülozik kırpık, kenar firesi ve masuralar"
+MAT-163,Hassas CNC İşlenmiş Havacılık Parçaları ve Cam Kalıpları,Makine / Metal Ürün,AS 9100 standartlarında havacılık yapısal parçaları ve cam endüstrisi için hassas metal kalıplar
+MAT-164,"Dökme Demir, Takım Çeliği ve Havacılık Metal Alaşımları",Metal,"Cam kalıbı, plastik enjeksiyon kalıbı ve havacılık parçası üretiminde kullanılan özel alaşımlı metaller"
+MAT-165,Kurşun-Asit Akümülatör (Araç / EFB / Ağır Hizmet Aküsü),Elektromekanik / Enerji Ürünü,"Otomotiv, ticari araç ve start-stop sistemleri için kurşun-asit akümülatörler"
+MAT-166,Kurşun ve Kurşun Alaşımları (Külçe / İkincil Kurşun),Metal,Akü ızgara ve plaka üretiminde kullanılan birincil ve izabe tesisinde geri kazanılmış kurşun
+MAT-167,Sülfürik Asit (Akü Elektroliti),Kimyasal / Hammadde,Kurşun-asit akümülatörlerin dolum ve formasyonunda kullanılan seyreltik H2SO4 çözeltisi
+MAT-168,Atık Akümülatör (Ömrünü Tamamlamış Kurşun-Asit Akü),Tehlikeli Atık / Hammadde,Geri kazanım ve kurşun izabe tesisine giren hurda araç aküleri
+MAT-169,Kurşun İzabe Cürufu ve Baca Tozu,Tehlikeli Atık / Mineral,İkincil kurşun ergitme ve rafinasyon fırınlarından çıkan ağır metal içerikli cüruf ve filtre tozu
+MAT-170,"Endüstriyel Soğutma Ünitesi, Soğuk Oda Paneli ve Mezbaha Ekipmanları",Makine / Elektromekanik Ürün,"Akıllı soğutma cihazları, poliüretan sandviç soğuk oda panelleri ve et işleme/mezbaha sistemleri"
+MAT-171,Soğutucu Akışkan (Amonyak / CO2 / HFC Gazları),Kimyasal / Yardımcı,Endüstriyel soğutma cihazlarının test ve şarjında kullanılan soğutucu akışkanlar
+MAT-172,Plastik Enjeksiyon Kalıpları ve Enjeksiyon Plastik Parçalar,Makine / Plastik Ürünü,Endüstriyel ve ticari kullanım amaçlı çelik enjeksiyon kalıpları ve kalıplanmış termoplastik parçalar
+MAT-173,"Kişisel Bakım, Temizlik ve Hijyen Ürünleri",Kimyasal / Hijyen Ürünü,"Sıvı sabun, yüzey temizleyici, dezenfektan ve kişisel hijyen ürünleri"
+MAT-174,Fotovoltaik Güneş Paneli (Solar Modül),Enerji Ürünü,Monokristal veya TOPCon hücreli elektrik üreten fotovoltaik güneş panelleri
+MAT-175,Fotovoltaik Güneş Hücresi (TOPCon / Silisyum Hücre),Enerji / Elektronik Bileşen,Silisyum wafer üzerine işlenen yüksek verimli fotovoltaik güneş hücreleri
+MAT-176,Silisyum Wafer / Ingot ve EVA / Backsheet Solar Bileşenleri,Enerji / Hammadde,"Güneş hücresi ve panel laminasyonunda kullanılan silisyum wafer, EVA kapsülleme filmi, backsheet ve bağlantı kutusu"
+MAT-177,Yapı Kimyasalları (Yapıştırıcı / Derz Dolgu / Sıva / Harç),Yapı / Kimyasal Ürün,"Çimento, alçı veya polimer esaslı seramik yapıştırıcı, derz dolgu, tamir harcı ve ısı yalıtım sıvası ürünleri"
+MAT-178,"Çimento, Alçı ve Mineral Dolgu (Kalsit / Kuvars Kumu)",Mineral / Hammadde,"Yapı kimyasalları ve prefabrike beton üretiminde bağlayıcı ve mineral dolgu olarak kullanılan çimento, alçı, kalsit ve kuvars kumu"
+MAT-179,"Temizlik, Deterjan ve Kozmetik Ürünleri",Kimyasal / Hijyen Ürünü,"Sıvı el sabunu, ıslak mendil, ev/mutfak temizleyicileri ve endüstriyel deterjan ürünleri"
+MAT-180,"Yüzey Aktif Maddeler, Esans ve Kozmetik Kimyasalları",Kimyasal / Hammadde,"Deterjan, sıvı sabun ve ıslak mendil solüsyonu üretiminde kullanılan sürfaktan, gliserin, koruyucu ve esans girdileri"
+MAT-181,Peynir ve Tereyağı (Süt Ürünleri),Gıda Ürünü,"Beyaz peynir, süzme peynir, kaşar, krem peynir, hellim ve tereyağı gibi işlenmiş süt ürünleri"
+MAT-182,Peynir Altı Suyu (Sıvı / Toz - PAST) ve Süt Tozu,Gıda / Yan Ürün - Ürün,Peynir üretiminden yan ürün olarak çıkan sıvı peynir altı suyu ile bunun kurutulmasıyla üretilen peynir altı suyu tozu (PAST) ve süt tozu
+MAT-183,Dondurma ve Meyveli Dondurma,Gıda Ürünü,"Süt, şeker ve meyve bazlı endüstriyel dondurma ürünleri"
+MAT-184,"Hidrolik ve Pnömatik Hortum, Rakor ve Bağlantı Elemanları",Makine / Akışkan Ekipmanı,"Hidrolik/pnömatik hortumlar, rakorlar, kaplinler, selenoid valfler ve basınçlı yıkama ekipmanları"
+MAT-185,Enjeksiyon Plastik Parçalar ve Sprey Başlıkları,Plastik Ürünü,"Tarım, temizlik, otomotiv, beyaz eşya ve sağlık sektörleri için plastik enjeksiyonla üretilen sprey başlıkları ve teknik parçalar"
+MAT-186,"Torf, Cocopeat ve Bitki Yetiştirme Ortamı",Tarım Ürünü / Substrat,"Fide ve sera yetiştiriciliğinde kullanılan torf, hindistan cevizi torfu (cocopeat) ve özel substrat karışımları"
+MAT-187,"Çocuk Oyun Parkı, Kent Mobilyası ve Kauçuk Zemin Kaplaması",Yapı / Kent Donatısı Ürünü,"Açık alan çocuk oyun grupları, fitness aletleri, bank, kamelya, çöp kovası ve kauçuk zemin kaplamaları"
+MAT-188,Radyofarmasötik İlaçlar (Nükleer Tıp Ürünleri),İlaç / Sağlık Ürünü,Nükleer tıp tanı ve tedavi uygulamalarında kullanılan siklotron/radyoizotop bazlı radyofarmasötik ürünler
+MAT-189,Farmasötik Kimyasallar ve Tıbbi Çözelti Hammaddeleri,Kimyasal / Sağlık Hammaddesi,"Radyofarmasötik ve hemodiyaliz çözeltisi üretiminde kullanılan farmasötik saflıkta tuz, asit, elektrolit ve öncül kimyasallar"
+MAT-190,Lityum-İyon (LFP) Batarya Paketi ve Enerji Depolama Sistemi,Elektrik / Enerji Ürünü,"Forklift, istif makinesi, deniz aracı ve sabit enerji depolama sistemleri için lityum-iyon (LFP) batarya paketleri"
+MAT-191,Lityum-İyon (LFP) Hücre ve Batarya Yönetim Sistemi (BMS),Elektronik / Batarya Bileşeni,"Batarya paketi montajında kullanılan LFP hücreler, BMS kartları, kablo demetleri ve bağlantı elemanları"
+MAT-192,CNC İşlenmiş Metal Makine ve Yedek Parçaları,Makine / Metal Ürünü,"Torna, freze ve CNC işleme merkezlerinde üretilen özel metal makine ve otomotiv yedek parçaları"
+MAT-193,Bi-Metal Şerit Testere (M42 / M51),Makine / Kesici Takım Ürünü,Metal kesiminde kullanılan 19-80 mm genişliğinde M42/M51 bi-metal şerit testere bıçakları
+MAT-194,Yüksek Hız Çeliği (HSS M42/M51) ve Yay Çeliği Şerit,Metal / Özel Çelik Hammadde,"Bi-metal şerit testere imalatında kullanılan İsveç çeliği, M42/M51 yüksek hız çeliği ve yay çeliği şeritler"
+MAT-195,"Dozaj Pompası, Su Şartlandırma ve Otomasyon Kontrol Cihazları",Elektrik / Elektronik / Makine Ürünü,"Havuz ve endüstriyel su şartlandırma için dijital/analog dozaj pompaları, pH/ORP/Cl kontrol cihazları ve panolar"
+MAT-196,"Elektronik Kart (PCB), Sensör ve Elektromekanik Bileşenler",Elektronik / Bileşen,"Otomasyon, ölçüm-kontrol cihazları ve dozaj pompalarında kullanılan PCB, sensör, ekran ve bobin bileşenleri"
+MAT-197,Kültür Mantarı ve Konserve Mantar Ürünleri,Gıda Ürünü,Taze ve konserve kültür mantarı ürünleri
+MAT-198,Endüstriyel ve Evsel Su Arıtma Sistemleri ve Ekipmanları,Makine / Çevre Teknolojisi Ürünü,"Ters ozmoz, deniz suyu arıtma, konteynerli tak-çalıştır arıtma ve endüstriyel atıksu arıtma ekipmanları"
+MAT-199,Elektrik Enerjisi,Enerji Ürünü,Enerji üretim tesislerinde üretilen elektrik enerjisi
+MAT-200,Kapalı Dikey Tarım (Bitki Fabrikası) Sistemleri ve Hidroponik Ürünler,Makine / Tarım Teknolojisi Ürünü,"LED aydınlatmalı, kontrollü atmosferli kapalı dikey tarım tesisleri ile hidroponik yeşil yapraklı bitkiler"
+MAT-201,Doğranmış ve Paketlenmiş Taze Salata / Sebze Ürünleri,Gıda Ürünü,"Yıkanmış, dezenfekte edilmiş ve kontrollü atmosferde paketlenmiş tüketime hazır taze salata ve sebze karışımları"
+MAT-202,Taze Yapraklı Sebzeler (Marul / Lahana / Aysberg),Gıda / Tarım Hammaddesi,"Salata doğrama ve paketleme tesislerine giren ham aysberg, lolorosso, yedikule marulu ve lahana"
+MAT-203,Bitkisel Sebze Ayıklama ve Kesim Atığı (Organik),Organik / Gıda Atığı,"Sebze ayıklama, dış yaprak temizleme ve doğrama proseslerinden çıkan temiz organik bitkisel atıklar"
+MAT-204,Prefabrike Betonarme Yapı Elemanları,Yapı Ürünü,"Endüstriyel tesis ve konutlar için fabrikada kalıplanmış ön gerilmeli/betonarme kolon, kiriş, makas ve panel elemanları"
+MAT-205,Agrega (Kum / Çakıl / Kırmataş) ve Beton,Mineral / Yapı Hammaddesi,"Prefabrike betonarme üretiminde kullanılan agrega, hazır beton ve üretim kaynaklı sertleşmiş beton kırığı"
+MAT-206,"Ofset Baskılı Kağıt, Form ve Karton Ambalaj Ürünleri",Kağıt / Matbaa Ürünü,"Matbaa ve ofset baskı ile üretilen basılı formlar, kataloglar, reklam materyalleri ve karton ambalajlar"
+MAT-207,"Baskı Kağıdı, Karton ve Matbaa Kağıt Firesi",Kağıt / Selüloz,Ofset ve form baskıda kullanılan bobin/tabaka kağıtlar ile giyotin kesim ve baskı ayar firesi
+MAT-208,Konsantre Hemodiyaliz Çözeltileri ve Tıbbi Sarf Malzemeleri,Sağlık / Medikal Ürünü,Diyaliz tedavilerinde kullanılan asidik/bazik konsantre hemodiyaliz çözeltileri ve medikal sarf ürünleri
+MAT-209,Yağlı Tohumlar (Ayçiçeği / Soya / Kanola),Gıda / Tarım Hammaddesi,Bitkisel ham yağ ve küspe üretimi için kırılan ve ekstrakte edilen yağlı tohumlar
+MAT-210,Bitkisel Yağ (Ham / Rafine / Vinterize),Gıda / Endüstriyel Yağ Ürünü,"Ayçiçeği, soya ve kanola tohumlarından elde edilen ham, rafine ve vinterize bitkisel yağ"
+MAT-211,Yağlı Tohum Küspesi (Hayvan Yemi Yan Ürünü),Organik / Tarım Yan Ürünü,Yağlı tohum kırma ve ekstraksiyonundan çıkan protein açısından zengin küspe
+MAT-212,Bitkisel Yağ Rafinasyon Atığı (Ağartma Toprağı / Soapstock),Endüstriyel / Organik Atık,"Yağ rafinasyonundan çıkan kullanılmış ağartma toprağı, soapstock ve asit yağ kalıntıları"
+MAT-213,Yağ Ekstraksiyon ve Rafinasyon Kimyasalları (Hekzan / Kostik / Ağartma Toprağı),Kimyasal / Yardımcı,"Bitkisel yağ solvent ekstraksiyonu, nötralizasyon ve ağartma proseslerinde kullanılan yardımcı maddeler"
+MAT-214,Panel Duvar ve Yapı Bölme Sistemleri,Yapı Ürünü,Modüler iç/dış mekan panel duvar ve bölme yapı sistemleri
+MAT-215,Alkollü ve Alkolsüz İçecekler (Ticari),Gıda / İçecek (Ticari),Dağıtım ve lojistiği yapılan ambalajlı alkollü ve alkolsüz içecek ürünleri
+MAT-216,Otomotiv Lastiği (Yeni ve Ömrünü Tamamlamış Lastik - ÖTL),Kauçuk / Otomotiv,Ticari satışı yapılan yeni araç lastikleri ile servis/değişim kaynaklı ömrünü tamamlamış lastikler
+MAT-217,Baskı ve Ambalaj Kağıdı / Karton (Bobin ve Tabaka),Kağıt / Selüloz,"Matbaa ve ambalaj baskısında kullanılan kuşe, ofset, kraft ve bristol kağıt/karton"
+MAT-218,Kağıt ve Karton Kesim Firesi / Kırpığı,Kağıt Atığı,"Matbaa, giyotin kesim ve ambalaj üretiminden çıkan temiz/baskılı kağıt ve karton kırpığı"
+MAT-219,Endüstriyel Kompresör ve Basınçlı Hava Ekipmanları (Ticari / Bakım),Makine / Ticari Ürün,"Vidalı kompresör, hava kurutucu, filtre, hava tankı, azot jeneratörü ve elektrik motorları"
+MAT-220,Havuz Kimyasalları ve Endüstriyel Temizlik Ürünleri,Kimyasal Ürünü,"Yüzme havuzu dezenfeksiyon/şartlandırma kimyasalları, kazan-kule kimyasalları ve endüstriyel hijyen ürünleri"
+MAT-221,Su Şartlandırma ve Temizlik Kimyasal Hammaddeleri,Kimyasal / Hammadde,"Klor bileşikleri, asit/alkali düzenleyiciler, yüzey aktif maddeler ve biyolojik formülasyon girdileri"
+MAT-222,"Treyler, Dorse, Römork ve Araç Üstü Kasa",Makine / Otomotiv Üstyapı Ürünü,"Frigorifik treyler, tenteli/damperli dorse, tarım römorku ve kamyon/kamyonet üstü kasalar"
+MAT-223,Buğday (Ham Tahıl),Gıda / Tarım Hammaddesi,Un değirmenlerinde temizlenip öğütülmek üzere tesise giren ekmeklik ve makarnalık buğday
+MAT-224,Buğday Unu (Ekmeklik ve Özel Amaçlı),Gıda Ürünü,"Fırın, baklava, börek, yufka ve endüstriyel kullanıma yönelik öğütülmüş buğday unu çeşitleri"
+MAT-225,"Buğday Kepeği, Razmol ve Değirmen Yan Ürünleri",Organik / Gıda Yan Ürünü,"Buğday öğütme ve eleme prosesinden çıkan kepek, razmol ve temizleme elek altı yan ürünleri"
+MAT-226,Ham Perlit ve Vermikülit Cevheri,Mineral / Hammadde,Termal genleştirme ve sınıflandırma için tesise giren ham volkanik perlit ve vermikülit minerali
+MAT-227,Genleştirilmiş Perlit ve Tarımsal Yetiştirme Ortamı,Mineral / Tarım Ürünü,"Tarım, fidecilik ve peyzaj için üretilen genleştirilmiş perlit, vermikülit ve torf karışımları"
+MAT-228,Perlit ve Mineral Eleme Tozu,Mineral Atık,"Perlit genleştirme, siklon ve eleme ünitelerinden çıkan ince taneli mineral tozu"
+MAT-229,"Dev Şemsiye, Tente, Gazebo ve Gölgeleme Sistemleri",Yapı / Gölgelendirme Ürünü,"Çelik ve alüminyum konstrüksiyonlu mega/dev şemsiye, katlanabilir tente, çadır ve asma-germe sistemleri"
+MAT-230,Teknik Branda ve Gölgelik Kumaşı (PVC / Akrilik / Polyester),Tekstil / Kompozit Hammadde,"Dış mekan şemsiye, tente ve asma-germe sistemlerinde kullanılan UV dayanımlı teknik branda kumaşı"
+MAT-231,Kurşun-Asit ve Endüstriyel Aküler (Ticari),Elektrik / Ticari Ürün,"Starter, traksiyoner, stasyoner, jel ve solar amaçlı ticari akü grupları"
+MAT-232,"Damla Sulama Filtreleri, Gübre Tankları ve Hidrofor Tankları",Makine / Metal Ürün,"Tarımsal sulama amaçlı meç/disk/turbo/jet filtreler, hidrosiklonlar, gübre ve hidrofor genleşme tankları"
+MAT-233,Havalandırma Kanalları ve HVAC Mekanik Tesisat Ekipmanları,Metal / Yapı Ürünü,Galvanizli sacdan imal edilen havalandırma kanalları ve iklimlendirme tesisat bileşenleri
+MAT-234,"ATV, Motosiklet, Scooter ve Elektrikli 2-3 Tekerlekli Araçlar",Otomotiv / Makine Ürünü,"Yakıtlı ve elektrikli ATV, ATV T3 traktör, motosiklet, scooter ve e-bisiklet araçları"
+MAT-235,"Araç Şasi, Motor, Batarya ve Plastik Gövde Bileşenleri",Otomotiv / Bileşen,"2-3-4 tekerlekli araç montajında kullanılan motor, elektrikli aktarma, batarya ve grenaj parçaları"
+MAT-236,Endüstriyel Çamaşır Yıkama ve Tekstil Hijyen Hizmeti,Hizmet / Tekstil,"Hastane ve otel/turizm tekstillerinin endüstriyel yıkama, dezenfeksiyon, ütüleme ve paketleme hizmeti"
+MAT-237,Endüstriyel Çamaşır Deterjanı ve Dezenfektan Kimyasalları,Kimyasal / Yardımcı,"Endüstriyel çamaşırhanelerde kullanılan sıvı/toz deterjan, ağartıcı, yumuşatıcı ve hijyen kimyasalları"
+MAT-238,Tekstil Yıkama Atıksuyu (Deterjan ve Lif İçerikli),Su / Endüstriyel Atıksu,"Endüstriyel çamaşırhane yıkama ve durulama aşamalarından çıkan sıcak, yüzey aktif ve lif içerikli atıksu"
+MAT-239,"Kesici Takımlar (Freze, Profil ve Kanal Açma Bıçakları)",Metal / Takım Ürünü,Ahşap ve metal işleme makineleri için imal edilen ve bilenen kesici bıçak ve freze takımları
+MAT-240,Takım Çeliği ve Karbür (Sert Metal),Metal / Hammadde,"Kesici takım imalatında kullanılan yüksek hız çeliği (HSS), takım çeliği ve tungsten karbür uçlar"
+MAT-241,"Yapı Kimyasalları, Harç ve Yalıtım Malzemeleri (Ticari)",Yapı / Ticari Ürün,"Distribütörlüğü yapılan seramik yapıştırıcı, derz dolgu, mantolama harcı, çelik/PP lif donatı ve su yalıtım ürünleri"
+MAT-242,Nargile Tütünü (Aromalı Tütün Mamulü),Tütün / Gıda Benzeri Ürün,İç piyasa ve ihracata yönelik üretilen aromalı nargile tütünü ürünleri
+MAT-243,"Ham Tütün Yaprağı, Melas, Gliserin ve Gıda Aromaları",Tarım / Gıda Hammaddesi,"Nargile tütünü formülasyonunda kullanılan işlenmiş tütün yaprağı, melas/şurup, bitkisel gliserin ve aromalar"
+MAT-244,Tütün İşleme Sap ve Toz Atığı (Organik Biyokütle),Organik / Tarımsal Atık,"Tütün yaprağı ayıklama, kıyma ve eleme işlemlerinden çıkan organik tütün sapı ve tozu"
+MAT-245,Alçı Levha ve Asma Tavan Profilleri (Galvanizli Sac),Metal / Yapı Ürünü,Galvanizli sacdan roll-forming ile üretilen alçıpan/asma tavan profilleri ve bağlantı aksesuarları
+MAT-246,Sütlü Tatlılar ve İrmik Helvası (Hazır Gıda),Gıda Ürünü,"Endüstriyel tesiste üretilen sütlaç, kazandibi, profiterol, tiramisu, magnolia ve irmik helvası çeşitleri"
+MAT-247,"Süt, Şeker, İrmik, Pirinç ve Pastacılık Hammaddeleri",Gıda / Hammadde,"Sütlü tatlı ve helva üretiminde kullanılan süt, krema, şeker, irmik, pirinç, kakao ve meyve girdileri"
+MAT-248,Sütlü Tatlı Üretim Organik Gıda Firesi ve Yıkama Atıksuyu,Organik / Gıda Atığı,"Tatlı pişirme, dolum ve kazan yıkama proseslerinden çıkan yüksek organik yüklü gıda firesi ve atıksu"
+MAT-249,Ahşap İç Mekan Kapıları ve Pervaz Sistemleri,Ahşap / Yapı Ürünü,"Masif panel ve ahşap kaplamalı oda kapıları, ayarlı geçme kasa ve pervaz sistemleri"
+MAT-250,"EPS / XPS Polistiren Isı Yalıtım Levhası, Söve ve Dekorasyon Ürünleri",Polimer / Yapı Ürünü,"EPS blok, ısı yalıtım levhası, yerden ısıtma plakası, iç/dış cephe söve/kartonpiyer ve strafor ambalaj kutuları"
+MAT-251,Genleştirilebilir Polistiren (EPS) Granül ve XPS Plaka Hammaddesi,Polimer / Hammadde,Buharla şişirilerek EPS blok/kalıp üretilen polistiren granül ve kesim amaçlı yüksek yoğunluklu XPS/EPS levha
+MAT-252,EPS / XPS Polistiren Kesim Fire ve Kırpığı,Plastik Atık,"Sıcak tel kesim, CNC şekillendirme ve kalıplama süreçlerinden çıkan temiz genleştirilmiş polistiren kırpığı"
+MAT-253,Yol Bakım Makineleri (Asfalt Yama Ünitesi) ve Endüstriyel Makine Parçaları,Makine Ürünü,"Asfalt yama ünitesi, yama kafası ve endüstriyel makine/ekipman imalatı"
+MAT-254,Plastik Taşıma ve Depolama Kasaları (Tarım / Gıda / Peyzaj),Plastik Ürünü,"Tarım, et, balık, unlu mamul taşımacılığı ve peyzaj için enjeksiyonla üretilen plastik kasalar"
+MAT-255,Medikal Plastik Ürünler ve Steril Numune Kapları,Plastik / Medikal Ürün,Plastik enjeksiyon ile üretilen tek kullanımlık medikal sarf malzemeleri ve numune kapları
+MAT-256,Kurşun-Asit Akü Hurdası (Ömrünü Tamamlamış Akü),Tehlikeli Atık / Metal-Plastik,"Kullanılmış araç akülerinden oluşan kurşun, sülfürik asit ve polipropilen kasa içeren geri dönüşüm girdisi"
+MAT-257,İkincil Kurşun (Geri Kazanılmış Kurşun Külçe / Alaşım),İkincil Metal,Hurda akülerin kırılması ve kurşun izabe tesisinde ergitilmesiyle elde edilen geri kazanılmış kurşun
+MAT-258,Kurşun İzabe Cürufu ve Atık Akü Asidi (Sülfürik Asit),Tehlikeli Atık / Kimyasal,Kurşun-asit akü geri dönüşümü ve izabe prosesinden çıkan cüruf ve nötralize edilen elektrolit/asit atıkları
+MAT-259,Biyolojik Mücadele Ajanları ve Bombus Arısı Kolonisi,Tarım / Biyolojik Ürün,"Doğal polinasyon amaçlı bombus arısı kovanları ile faydalı böcek, yırtıcı akar ve biyolojik mücadele organizmaları"
+MAT-260,Oyun ve Bilardo Masası (Ahşap / Mermer Tablalı),Mobilya / Spor Ürünü,"Masif ahşap/MDF gövdeli, doğal taş/arduvaz tablalı profesyonel bilardo, yemek-bilardo, masa tenisi ve langırt masaları"
+MAT-261,Bilardo Çuhası ve Oyun Masası Aksesuarları,Tekstil / Bileşen,"Bilardo masası kaplamasında kullanılan yün/naylon çuha, lastik bant ve oyun aksesuarları"
+MAT-262,Rendering Ürünleri (Hayvansal Don Yağı ve Et-Kemik Unu),Organik / Hayvansal Ürün,"Hayvansal yan ürünlerin (kemik, yağ, kırpıntı) pişirme ve presleme ile işlenmesiyle elde edilen don yağı ve et-kemik unu"
+MAT-263,"Ofset Baskılı Kağıt, Sürekli Form ve Oluklu Mukavva Kutu",Kağıt / Ambalaj Ürünü,"Ofset ve flekso baskılı oluklu mukavva koli, sıvama kutu, stand ve sürekli form ürünleri"
+MAT-264,Kuşe / Kraft Kağıt ve Oluklu Mukavva Bobin,Kağıt / Hammadde,Ofset matbaa ve oluklu mukavva üretiminde kullanılan rulo ve tabaka kağıt hammaddesi
+MAT-265,Kağıt ve Karton Kesim Kırpığı (Temiz Selüloz Firesi),Kağıt / Selüloz Atığı,"Matbaa, giyotin kesim ve oluklu mukavva şekillendirme hatlarından çıkan temiz kağıt/karton kırpıkları"
+MAT-266,"Ofset Baskı Mürekkebi, Dispersiyon Lak ve CTP Kalıp",Kimyasal / Matbaa Yardımcıları,"Ofset baskıda kullanılan mürekkep, su bazlı lak, hazne suyu ve alüminyum CTP baskı kalıpları"
+MAT-267,Dondurulmuş / Şoklu Hazır Gıda ve Endüstriyel Soslar,Gıda Ürünü,"HoReCa kanalına yönelik şoklanmış hazır gıda, dondurulmuş unlu mamuller ve endüstriyel sos çeşitleri"
+MAT-268,"Evsel ve Endüstriyel Temizlik Ürünleri (Kireç/Yağ Çözücü, Deterjan)",Kimyasal / Temizlik Ürünü,"Pas ve kireç çözücü, yağ çözücü, yüzey temizleyici ve çamaşır/bulaşık deterjanı formülasyonları"
+MAT-269,"Temizlik Kimyasalı Hammaddeleri (Asit, Alkali, Yüzey Aktif Madde)",Kimyasal / Hammadde,"Nitrik/sitrik/fosforik asit, sodyum hidroksit, SLES/LABSA yüzey aktif maddeler ve esanslar"
+MAT-270,"Fotovoltaik Güneş Hücresi, EVA Film ve Backsheet",Enerji / Elektronik Hammadde,"Solar panel üretiminde kullanılan monokristal/polikristal PV hücreler, EVA kapsülleme filmi ve arka tabaka"
+MAT-271,Otel Buklet Kozmetikleri ve Doğada Çözünür (Biyobozunur) Ambalaj,Kozmetik / Biyobozunur Ambalaj Ürünü,"Otel şampuanı, duş jeli, sabun gibi buklet ürünleri ile doğada çözünebilen selülozik/ekolojik tek kullanımlık ambalajlar"
+MAT-272,Kozmetik Baz Hammaddeleri ve Biyobozunur Polimer / Selüloz,Kimyasal / Biyopolimer Hammadde,"Şampuan, losyon ve sabun formülasyon bileşenleri ile biyobozunur ambalaj üretiminde kullanılan selüloz/biyopolimer girdileri"
+MAT-273,"Çelik Boru, Açık Profil ve Dilinmiş Rulo Sac",Metal / Yapı Ürünü,"Rulo sac dilme ve roll-form hatlarında üretilen demir-çelik boru, kapalı/açık profil ve sera konstrüksiyon elemanları"
+MAT-274,Mermer Kesme ve Hidrolik Sondaj Makineleri,Makine Ürünü,"Mermer ocakları için köprülü sistem kesme makineleri, hidrolik sondaj ve delici makineleri"
+MAT-275,Endüstriyel Çamaşırhane Yıkama Hizmeti (Otel Tekstili),Hizmet / Tekstil Bakımı,"Tünel yıkama, kurutma ve silindir ütü hatlarında otel tekstillerinin yüksek kapasiteli endüstriyel yıkama ve RFID takip hizmeti"
+MAT-276,Çamaşırhane Atıksuyu ve Tekstil Tüyü (Lint),Atıksu / Tekstil Atığı,Endüstriyel tekstil yıkama prosesinden çıkan deterjanlı sıcak atıksu ve kurutma filtrelerinden toplanan tekstil tüyü
+MAT-277,Hollow Fiber MBR Membran Modülü (Atıksu Arıtma),Çevre Teknolojisi / Polimer Ürünü,PET destek tabakalı güçlendirilmiş hollow fiber membran biyoreaktör (MBR) filtrasyon modülleri
+MAT-278,Nargile Tütünü ve İşlenmiş Tütün Mamulleri,Tarım / Tütün Ürünü,Aromalandırılmış nargile tütünü ve ambalajlı tütün ürünleri
+MAT-279,"Ham Tütün Yaprağı, Gliserin, Melas ve Gıda Aroması",Tarım / Hammadde,"Nargile tütünü imalatında kullanılan işlenmemiş tütün yaprağı, bitkisel gliserin, pekmez/melas ve aromalar"
+MAT-280,Tütün Tozu ve Sapı (Biyokütle Atığı),Organik / Tarım Atığı,"Tütün yaprağı kıyma, eleme ve harmanlama proseslerinden çıkan tütün sapı ve ince toz artıkları"
+MAT-281,Endüstriyel Soğutma Grupları ve Soğuk Hava Deposu Sistemleri,Makine / HVAC Ürünü,"Ticari ve endüstriyel soğutma cihazları, soğuk hava deposu panelleri ve ısıtma-soğutma tesisat sistemleri"
+MAT-282,Plastik Meyve ve Tarım Taşıma Kasası (PP / PE),Plastik Ürünü,Enjeksiyon kalıplama ile üretilen tek kullanımlık PP ve çok kullanımlık PE meyve/sebze/zeytin kasaları
+MAT-283,"Baharat, Aromalı İçecek Tozu, Bitki Çayı ve Lokum",Gıda Ürünü,"Öğütülmüş/paketli baharatlar, baharat setleri, meyve aromalı toz içecekler, poşet çay ve lokum çeşitleri"
+MAT-284,"Ham Baharat, Kurutulmuş Bitki, Şeker ve Nişasta",Gıda / Hammadde,"Baharat işleme, toz içecek harmanlama ve lokum pişirmede kullanılan ham tarımsal ve gıda girdileri"
+MAT-285,Organik Baharat Elek Altı ve Gıda Tozu Firesi,Organik / Gıda Atığı,"Baharat temizleme, öğütme, eleme ve paketleme hatlarından çıkan bitkisel kabuk/sap ve gıda tozu artıkları"
+MAT-286,Alüminyum Biyet (Ekstrüzyon Kütüğü),Metal Ürünü,1050/1070/1080/6060/6063 serisi alüminyum alaşımlarından dökülmüş ve homojenize edilmiş ekstrüzyon biyetleri
+MAT-287,Alüminyum Cürufu (Dross) ve Tufal,Metalurji Atığı,Alüminyum ergitme ve biyet döküm fırınlarından sıyrılan oksitli alüminyum cürufu
+MAT-288,Doğal Sıkma Meyve ve Sebze Suyu (Katkısız),Gıda / İçecek Ürünü,"Portakal, nar, üzüm, elma, domates ve havuçtan konsantresiz sıkılarak pastörize edilen doğal meyve/sebze suları"
+MAT-289,"Taze Meyve ve Sebze (Portakal, Nar, Üzüm, Elma, Domates, Havuç)",Tarım / Gıda Hammaddesi,"Sıkma meyve suyu üretimi için tesise giren taze narenciye, meyve ve sebzeler"
+MAT-290,"Meyve ve Sebze Posası / Kabuğu (Narenciye, Nar, Elma Posası)",Organik / Gıda Yan Ürünü,"Meyve ve sebze sıkma/ekstraksiyon hattından yüksek tonajda çıkan yaş posa, kabuk ve çekirdek yan ürünleri"
+MAT-291,Poliüretan Cephe ve Dekoratif Yapı Elemanları,Polimer / Yapı Ürünü,"Sert poliüretan ve prekast esaslı dış cephe kaplama, söve, kolon, kartonpiyer ve dekoratif mimari elemanlar"
+MAT-292,Poliol ve İzosiyanat (MDI/TDI),Kimyasal / Hammadde,Poliüretan köpük ve sert poliüretan yapı elemanı üretiminde kullanılan temel kimyasal bileşenler
+MAT-293,Aktif Karbon Kumaş (ACC),Teknik Tekstil / Kimyasal Ürün,"Yüksek özgül yüzey alanlı (1000-1109 m2/g), elastik aktif karbon kumaş ve adsorpsiyon malzemeleri"
+MAT-294,Prekürsör Tekstil Kumaşı / Selülozik Elyaf,Tekstil / Hammadde,Karbonizasyon ve aktivasyon prosesiyle aktif karbon kumaş üretiminde kullanılan viskon/selüloz/PAN bazlı kumaş
+MAT-295,Endüstriyel Deterjan ve Hijyen Kimyasalları,Kimyasal / Temizlik Ürünü,"Endüstriyel çamaşırhane, mutfak, zemin, kişisel ve genel hijyen amaçlı sıvı/toz deterjan, sabun ve temizlik ürünleri"
+MAT-296,Yüzey Aktif Maddeler (SLES/LABSA/Alkali/Enzim),Kimyasal / Hammadde,"Endüstriyel temizlik, hijyen ve sıvı sabun formülasyonlarında kullanılan anyonik/noniyonik yüzey aktifler ve yardımcı kimyasallar"
+MAT-297,Çamaşırhane Yıkama Atıksuyu ve Tekstil Havı,Atıksu / Tekstil Atığı,Endüstriyel tekstil yıkama ve kurutma proseslerinden çıkan deterjanlı atıksu ve kurutucu filtre tekstil havı
+MAT-298,Biyolojik Mücadele Etmenleri (Faydalı Böcek / Parazitoit),Tarım / Biyoteknoloji Ürünü,Tarımsal zararlılara karşı üretilen faydalı böcek ve parazitoit (ör. Trichogramma) biyolojik mücadele ürünleri
+MAT-299,Otomotiv Plastik Yedek Parçaları,Plastik / Otomotiv Ürünü,Plastik enjeksiyon ile üretilen otomotiv iç/dış aksam ve yedek parçaları
+MAT-300,Mühendislik Plastikleri (ABS / PA / POM / PC),Polimer / Plastik,Otomotiv enjeksiyon parçaları ve endüstriyel aksamlarda kullanılan teknik termoplastik granüller
+MAT-301,Hazır Gıda ve Dondurulmuş Sandviç / Döner / Köfte Ürünleri,Gıda Ürünü,"Pişmiş, soslu ve ambalajlı hazır hamburger, sandviç, tost, döner, köfte ve etli hazır gıda ürünleri"
+MAT-302,"Kanatlı Eti, Süt Ürünleri ve Gıda Sosları",Gıda / Hammadde,"Hazır gıda üretiminde kullanılan piliç eti, kaşar/cheddar peyniri, tereyağı ve sos bileşenleri"
+MAT-303,Çift Cam Arası Jaluzi Sistemleri,Yapı Ürünü,"Isıcam ünitesi içine entegre edilmiş motorlu, solar, mıknatıslı veya butonlu alüminyum jaluzi sistemleri"
+MAT-304,"Kağıt Ambalaj, Karton Bardak ve Tek Kullanımlık Servis Ürünleri",Kağıt / Ambalaj Ürünü,"Yağlı/sülfit/kuşe/kraft kağıt ambalajlar, karton bardak-kase-tabak ve tek kullanımlık gıda/otel sarf ürünleri"
+MAT-305,Bobin Kağıt (Kraft / Kuşe / Sülfit / PE Kaplı Karton),Kağıt / Hammadde,"Karton bardak, gıda ambalaj kağıdı ve servis ürünleri imalatında kullanılan bobin kağıt ve karton hammaddeleri"
+MAT-306,Kağıt ve Karton Kesim Firesi (Kırpıntı),Kağıt / Selüloz Atığı,"Kağıt kesim, dilimleme, bardak/koli şekillendirme veya geri dönüşüm proseslerindeki temiz selüloz/karton kırpıntıları"
+MAT-307,Plastik Bidon ve Kapak (HDPE),Plastik / Ambalaj Ürünü,Şişirme ve enjeksiyon kalıplama ile üretilen 50 cc - 30 L arası HDPE plastik bidon ve ventilli kapaklar
+MAT-308,"PP/PE Dokuma Çuval, Gölgelendirme Tülü ve Tarımsal İp",Plastik / Tarımsal Tekstil Ürünü,"PP/PE iplik ekstrüzyonu ve dokuma ile üretilen tarımsal çuval, file, gölgeleme tülü ve balya/tarım ipi"
+MAT-309,CTP Su Kaydırağı ve Aquapark Sistemleri,Kompozit Ürünü,RTM ve laminasyon yöntemiyle cam elyaf takviyeli polyesterden üretilen su kaydırakları ve aquapark yapıları
+MAT-310,Modüler Konteyner Yapı ve Ofis/Konut Sistemleri,Metal / Yapı Ürünü,"20' ve 40' yük konteynerlerinin dönüşümü ile üretilen modüler ofis, konut ve ticari yaşam alanları"
+MAT-311,Çelik İskele ve Betonarme Kalıp Sistemleri,Metal / Yapı Ürünü,"Cephe iskelesi, taşıyıcı döşeme iskelesi, kolon-perde kalıp panelleri ve güvenlik sistemleri"
+MAT-312,Oluklu Polipropilen Levha ve Plastik Koli / Seperatör,Plastik / Ambalaj Ürünü,"Ekstrüzyon oluklu PP levhadan kesilip şekillendirilen otomotiv, tarım, mermer ve sanayi kutuları ile seperatörler"
+MAT-313,"Kuruyemiş, Kuru Meyve ve Şekerleme Ürünleri",Gıda Ürünü,"Kavrulmuş/çiğ kuruyemiş, leblebi, çekirdek, kuru meyve, helva, lokum ve pişmaniye ürünleri"
+MAT-314,"Ham Kuruyemiş, Çekirdek ve Kuru Meyve Hammaddeleri",Gıda / Hammadde,"İşlenmek ve kavrulmak üzere tesise giren çiğ fıstık, fındık, badem, ayçekirdeği, nohut ve kuru meyveler"
+MAT-315,"Kuruyemiş Kabuğu, Zar ve Eleme Artığı",Organik / Biyokütle Atığı,"Kuruyemiş eleme, kabuk ayırma ve kavurma proseslerinden çıkan organik kabuk, zar ve kırık artıkları"
+MAT-316,LED ve Fiber Optik Aydınlatma Armatürleri,Elektrik / Elektronik Ürünü,"Mimari cephe, peyzaj, havuz, endüstriyel ve dekoratif LED ile fiber optik aydınlatma sistemleri"
+MAT-317,"LED Çip, Elektronik Kart (PCB) ve Sürücü Bileşenleri",Elektrik / Elektronik Hammadde,"Aydınlatma armatürü imalatında kullanılan LED modülleri, baskı devre kartları, sürücüler ve optik lensler"
+MAT-318,Spor Giyim ve Hazır Giyim (Konfeksiyon) Ürünleri,Tekstil / Konfeksiyon Ürünü,"Örme ve dokuma kumaşlardan üretilen spor giyim, takım forması, kurumsal giyim ve promosyon tekstil ürünleri"
+MAT-319,"Motosiklet, ATV ve Hafif Elektrikli Araçlar",Otomotiv / Ulaşım Ürünü,"Chopper, scooter, ATV, 3 ve 4 tekerlekli elektrikli mobilite araçları ve yedek parçaları"
+MAT-320,"Reklam Panosu, Tabela ve Kurumsal Yönlendirme Sistemleri",Metal / Reklam Ürünü,"Alüminyum, çelik, kompozit ve LED bileşenli açık hava reklam tabelaları, totemler ve yönlendirme sistemleri"
+MAT-321,CNC Router ve Ahşap İşleme Makineleri,Makine Ürünü,Mobilya ve panel işleme sektörüne yönelik CNC router ve ahşap işleme makineleri
+MAT-322,"Yapı Kimyasalları (Çimento/Polimer Esaslı Harç, Yapıştırıcı ve Yalıtım)",Kimyasal / Yapı Ürünü,"Seramik yapıştırıcısı, derz dolgu, tamir harcı, su/ısı yalıtım sistemleri, mastik ve zemin kaplamaları"
+MAT-323,"Çimento, Kalsit, Silis Kumu ve Mineral Dolgular",Mineral / Hammadde,"Yapı kimyasalları ve kuru harç üretiminde kullanılan portland/beyaz çimento, mikronize kalsit ve kuvars/silis kumu"
+MAT-324,"Polimer Dispersiyon, Epoksi/Poliüretan Reçine ve Harç Katkıları",Kimyasal / Hammadde,"Yapı kimyasallarında kullanılan selüloz eter, yeniden dağılabilir polimer tozu (RDP), epoksi/PU reçine ve priz düzenleyiciler"
+MAT-325,Yapı Kimyasalı Toz Filtre Tutumu ve Harç Firesi,Mineral / Kimyasal Atık,Kuru harç karıştırma ve dolum hatlarının torbalı filtrelerinden tutulan ince mineral/çimento tozu ve ambalaj firesi
+MAT-326,"Motor Yağı, Endüstriyel Yağ, Gres ve Katyonik Asfalt Emülsiyonu",Kimyasal / Petrokimya Ürünü,"Parafinik/yarı sentetik baz yağ esaslı motor, hidrolik, dişli, endüstriyel yağlar, gres ve CRS-1/CRS-2 asfalt emülsiyonları"
+MAT-327,Baz Yağ (Parafinik / Sentetik) ve Madeni Yağ Katık Paketleri,Kimyasal / Petrokimya Hammadde,"Madeni yağ ve gres harmanlamada kullanılan rafineri baz yağları, performans katıkları ve bitüm emülgatörleri"
+MAT-328,"Buğday Unu, Ekmek/Pastacılık Miksleri ve Karma Hayvan Yemi",Gıda / Yem Ürünü,"Fırıncılık unları, tam buğday unu, doğal ekmek/pastacılık miksleri ile büyükbaş, küçükbaş ve kanatlı yemleri"
+MAT-329,"Buğday, Mısır, Arpa ve Yem Hammaddeleri (Küspe / Tahıl)",Tarım / Gıda Hammadde,"Un değirmenciliği ve karma yem üretiminde kullanılan ham tahıllar, yağlı tohum küspeleri ve mineral/vitamin premiksleri"
+MAT-330,"Kepek, Razmol ve Rüşeym (Değirmencilik Yan Ürünleri)",Tarım / Gıda Yan Ürünü,"Buğday öğütme prosesinden çıkan, yem sanayisinde ve gıdada değerlendirilen kepek, razmol ve rüşeym"
+MAT-331,"Soğutma Sistemleri, Soğuk Depo Panelleri ve Mezbaha Ekipmanları",Makine / Soğutma Ürünü,"Endüstriyel soğutma cihazları, poliüretan sandviç soğuk depo panelleri ve et/tavuk/balık işleme tesisi ekipmanları"
+MAT-332,Kurşun-Asit / Jel Akümülatör,Elektrik / Enerji Ürünü,"Binek, ticari, ağır vasıta, marin ve güneş enerjisi sistemleri için kurşun-asit ve jel akümülatörler"
+MAT-333,Kurşun (Saf / Alaşımlı) ve Kurşun Oksit,Metal / Hammadde,"Akümülatör ızgara ve plaka üretiminde kullanılan kurşun külçe, kurşun alaşımı ve kurşun oksit"
+MAT-334,Sülfürik Asit (Elektrolit),Kimyasal / Hammadde,Akümülatör dolum ve formasyon prosesinde kullanılan seyreltik sülfürik asit (H2SO4) çözeltisi
+MAT-335,Kurşun İçerikli Akü Üretim Atığı (Cüruf / Pasta / Asidik Atıksu),Tehlikeli Atık,"Akü plaka dökümü, pastalama ve formasyon süreçlerinden kaynaklanan kurşunlu cüruf/toz ve asidik yıkama suyu"
+MAT-336,Modifiye Atmosfer Paketleme (MAP) Filmi ve Ambalajı,Plastik Ürünü,Taze meyve ve sebze raf ömrünü uzatmak için gaz geçirgenliği kontrollü çok katlı plastik ambalaj filmi ve torbaları
+MAT-337,Tarımsal Plastik Örtü ve Sera Filmi (Üretim),Plastik Ürünü,"Co-ekstrüzyon ile üretilen çok katlı PE sera örtüsü, malç filmi, solarizasyon örtüsü, silaj ve havuz filmi"
+MAT-338,Süt ve Süt Ürünleri (Peynir / Yoğurt / Ayran / Tereyağı),Gıda Ürünü,Çiğ sütten pastörizasyon ve fermantasyonla üretilen işlenmiş süt ve süt ürünleri
+MAT-339,Peynir Altı Suyu ve Süt İşleme Yan Ürünleri,Organik / Gıda Yan Ürünü,Peynir ve süt ürünleri üretiminden çıkan laktoz ve protein açısından zengin peynir altı suyu
+MAT-340,Endüstriyel ve Ev Tipi Temizlik / Dezenfektan / Kozmetik Ürünleri,Kimyasal / Temizlik Ürünü,"Sıvı/toz deterjan, çamaşır suyu, sıvı sabun, şampuan, dezenfektan, kolonya ve ıslak mendil ürünleri"
+MAT-341,"Yüzey Aktif Maddeler, Sodyum Hipoklorit ve Temizlik Kimyasalları",Kimyasal / Hammadde,"Deterjan, sabun, dezenfektan ve kozmetik formülasyonlarında kullanılan SLES, LABSA, kostik, hipoklorit, gliserin ve esans girdileri"
+MAT-342,"Bayrak, Tekstil Baskı ve Kurumsal Promosyon Ürünleri",Tekstil / Reklam Ürünü,"Dijital baskılı polyester bayrak, duvar kumaşı, lightbox display, kupa, madalya ve ahşap/cam plaketler"
+MAT-343,Modüler Elektro Gitar ve Müzik Aleti Bileşenleri,Müzik Aleti / Sanat Ürünü,"Ahşap gövdeli, titanyum sap/köprü sistemli ve modüler elektronik efekt kartlı elektro gitarlar"
+MAT-344,Titanyum Alaşımı,Metal / Hammadde,Hassas CNC işlemede kullanılan yüksek mukavemetli titanyum çubuk/blok bileşen hammaddesi
+MAT-345,Elektronik Kart (PCB) ve Elektromekanik Kontrol Bileşenleri,Elektrik / Elektronik,"Otomasyon panosu, sensör, CNC kontrol ünitesi, manyetik pikap ve efekt kartı bileşenleri"
+MAT-346,"Makarna, Noodle ve Taze Unlu Gıda Ürünleri",Gıda Ürünü,"İrmik/buğday unu bazlı taze veya kuru makarna, noodle, şehriye ve kuskus ürünleri"
+MAT-347,Hazır Sandviç ve İkram Gıda Ürünleri,Gıda Ürünü,Perakende ve havayolu ikramına yönelik ambalajlı taze hazır sandviç ve soğuk gıda ürünleri
+MAT-348,Taze Gıda Bileşenleri (Sebze / Peynir / Şarküteri / Sos),Gıda / Hammadde,"Hazır sandviç ve gıda üretiminde kullanılan taze sebze, peynir, şarküteri ve sos girdileri"
+MAT-349,Gıda İşleme Organik Atığı (Sebze / Ekmek / Hazırlık Artığı),Organik / Gıda Atığı,"Gıda hazırlama, dilimleme ve paketleme süreçlerinden çıkan gıda dışı organik atıklar"
+MAT-350,Polikarbonat (PC) Damacana ve Plastik Kapak,Plastik Ürünü,19 litre polikarbonat su damacanası ve gıda uyumlu plastik kapaklar
+MAT-351,Polikarbonat (PC) Granül,Polimer / Plastik,Şişirme kalıplama ile 19 lt damacana üretiminde kullanılan polikarbonat termoplastik hammaddesi
+MAT-352,"CNC Kesim, Söve Kaplama ve Endüstriyel Otomasyon Makineleri",Makine Ürünü,"CNC strafor/köpük kesim makinesi, söve harç kaplama makinesi, CNC router ve CNC plazma sac kesim makineleri"
+MAT-353,Karbon Lifi ve Aktif Karbon Lifi,İleri Malzeme / Kimya Ürünü,Kimyasal ve ısıl işlemle üretilen teknik karbon lifi ve yüksek yüzey alanlı aktif karbon lifi
+MAT-354,Karbon Lifi Öncül Polimeri (PAN / Selüloz Elyaf) ve Aktivasyon Kimyasalları,Kimyasal / Hammadde,Karbonizasyon ve aktivasyon proseslerinde kullanılan poliakrilonitril (PAN) veya selüloz bazlı öncül elyaf ve kimyasal ajanlar
+MAT-355,Endüstriyel Çamaşırhane Yıkama Hizmeti (Temiz Tekstil),Hizmet / Tekstil,"Otel ve turizm tesislerinin nevresim, havlu ve tekstillerinin endüstriyel yıkama, ütüleme ve paketleme hizmeti"
+MAT-356,Çamaşırhane Yıkama Atıksuyu ve Tekstil Tiftiği (Lint),Su / Tekstil Atığı,Endüstriyel tekstil yıkama ve kurutma proseslerinden çıkan deterjanlı atıksu ve kurutma filtresi tiftiği
+MAT-357,Plastik ve Silikon Enjeksiyon Ürünleri,Polimer / Plastik Ürünü,Enjeksiyon kalıplama ile üretilen endüstriyel ve tüketici tipi plastik ve silikon parçalar
+MAT-358,Alkollü İçecekler ve Kokteyl Konsantreleri,Gıda / İçecek Ürünü,"Tarımsal etil alkolden üretilen distile alkollü içecekler (rakı, votka, cin, likör) ve katkısız kokteyl miksleri"
+MAT-359,"Meyve Suyu Konsantresi, Aroma ve Şeker / Tahıl (Buğday) Girdisi",Gıda / Hammadde,"Alkollü içecek fermantasyon/distilasyonu ve kokteyl miksi üretiminde kullanılan buğday, anason, meyve konsantresi ve şeker"
+MAT-360,Cam Şişe (İçecek Ambalajı),Cam / Ambalaj,Alkollü ve alkolsüz içecek/kokteyl dolumunda kullanılan birincil cam şişeler
+MAT-361,Distilasyon Posası (Şlempe / Tahıl Posası),Organik / Gıda Yan Ürünü,Tahıl bazlı alkol fermantasyonu ve damıtma prosesinden çıkan protein ve lifçe zengin organik posa
+MAT-362,Ahşap ve Metal Kesici Takımlar (PCD / CBN / Karbür),Makine / Takım Ürünü,"Ahşap ve metal işleme makineleri için PCD, CBN ve sert metal (karbür) kesici takımlar ve bıçaklar"
+MAT-363,"Takım Çeliği, Tungsten Karbür ve PCD/CBN Uçlar",Metal / İleri Malzeme,"Kesici takım gövdesi ve kesici ağız üretiminde kullanılan yüksek hız/takım çeliği, karbür ve elmas (PCD/CBN) uçlar"
+MAT-364,Taşlama Çamuru (Karbür / Çelik Tozu ve Yağ Karışımı),Metal / Tehlikeli Atık,Kesici takım bileme ve CNC taşlama proseslerinden çıkan soğutma yağlı metal/karbür çamuru
+MAT-365,Mikroorganizma İçeren Biyolojik Sıvı Gübre,Tarım Ürünü,Faydalı mikroorganizma kültürleri içeren tarımsal biyolojik sıvı gübre ve toprak düzenleyiciler
+MAT-366,Nonwoven (Spunlace) Kumaş ve Hijyen Selülozu,Tekstil / Kağıt Hammadde,"Islak mendil, yüzey temizlik havlusu ve bebek bezi üretiminde kullanılan dokusuz yüzey kumaş ve selüloz"
+MAT-367,"Endüstriyel Fan, Beton Santrali ve Tünel Kalıbı Ekipmanları",Makine / Metal Ürün,"Çelik sac ve profilden imal edilen endüstriyel fanlar, filtreler, mobil beton santralleri ve baraj/tünel kalıpları"
+MAT-368,"Sineklik Tülü, Sineklik ve Panjur Plastik Aksesuarları",Plastik / Yapı Ürünü,"Pileli sineklik tülü, sineklik köşe/aksesuar parçaları, panjur tapası ve panjur başlığı"
+MAT-369,"Çiğ Deniz Ürünleri (Çipura, Levrek, Alabalık, Orkinos vb.)",Gıda / Su Ürünü,İşleme tesisine giren taze veya dondurulmuş bütün deniz ve kültür balıkları
+MAT-370,İşlenmiş Deniz Ürünleri (Taze / Dondurulmuş Balık),Gıda Ürünü,"Temizlenmiş, filetolanmış, paketlenmiş ve dondurulmuş su ürünleri"
+MAT-371,EPS (Genleştirilmiş Polistiren) ve Polistiren Granül,Polimer / İzolasyon,"Söve, dış cephe kaplama, ısı yalıtım levhası ve soğuk zincir ambalajında kullanılan EPS"
+MAT-372,Fiber Lazer Kesim Makinesi,Makine Ürünü,"Sac, boru ve profil kesimine yönelik CNC kontrollü endüstriyel fiber lazer kesim makineleri"
+MAT-373,Elektromekanik ve Otomasyon Bileşenleri (Servo / Redüktör / Lazer Kaynağı),Makine / Elektronik Bileşen,"CNC ve endüstriyel makinelerde kullanılan servo motor, redüktör, lazer rezonatörü ve kontrol üniteleri"
+MAT-374,PUR / PIR Dolgulu Sandviç Panel,Yapı / Kompozit Ürünü,"Çatı, cephe ve soğuk oda uygulamaları için boyalı çelik sac arası poliüretan/poliizosiyanurat dolgulu panel"
+MAT-375,"EPS Söve, Polimer ve Poliüretan Dekoratif Yapı Elemanları",Yapı / Polimer Ürünü,"İç ve dış cephe dekoratif duvar paneli, süpürgelik, çıta, söve ve GRC yapı elemanları"
+MAT-376,"Gazbeton Blok, Panel ve Mineral Isı Yalıtım Levhası",Yapı / Mineral Ürünü,"Otoklavlı gazbeton duvar bloğu, lento, çatı/döşeme paneli ve mineral esaslı ısı yalıtım levhası (Ytong/Multipor)"
+MAT-377,"Kuvars Kumu (Silis), Çimento ve Kireç",Mineral / Hammadde,"Gazbeton üretiminde kullanılan silisli kum, Portland çimentosu, sönmemiş kireç ve alçıtaşı girdileri"
+MAT-378,Alüminyum Tozu (Gözenek Oluşturucu Katkı),Metal / Kimyasal Katkı,Gazbeton hamurunda hidrojen gazı oluşturarak gözenekli yapı sağlayan ince alüminyum tozu
+MAT-379,Gazbeton Kırığı ve Kesim Tozu,Mineral Atık,"Gazbeton kesim, otoklavlama ve paketleme proseslerinden çıkan mineral esaslı kırık ve toz fireleri"
+MAT-380,Güneş Enerjisi Su Isıtma Sistemi ve Kollektörü,Enerji / Makine Ürünü,"Düzlemsel/vakum tüplü güneş kollektörü, izoleli sıcak su boyleri ve taşıyıcı sehpa sistemleri"
+MAT-381,Ateşli Silah ve Savunma Sanayi Tüfek/Tabanca Sistemleri,Savunma / Makine Ürünü,"Pompalı/yarı otomatik yivsiz av tüfeği, yivli tüfek, piyade tüfeği, tabanca ve yedek parçaları"
+MAT-382,Mühendislik Polimeri (PA6 / PA66 / ABS / PBT),Polimer / Plastik,"Yüksek mukavemetli enjeksiyon parçaları, silah gövdesi ve otomotiv konnektörlerinde kullanılan teknik polimerler"
+MAT-383,Endüstriyel Çamaşırhane Yıkama ve Otel Tekstili Kiralama Hizmeti,Hizmet / Tekstil,"Turizm ve konaklama tesisleri için yüksek kapasiteli endüstriyel yıkama, ütüleme ve tekstil kiralama hizmeti"
+MAT-384,Endüstriyel Tekstil Yıkama Deterjanı ve Hijyen Kimyasalları,Kimyasal / Yardımcı,"Endüstriyel çamaşırhanelerde kullanılan ana yıkama deterjanı, oksijen/klor ağartıcı, yumuşatıcı ve nötralize ediciler"
+MAT-385,Çamaşırhane Proses Atıksuyu ve Tekstil Havı (Lint),Su / Tekstil Atığı,Endüstriyel tekstil yıkama ve kurutma süreçlerinden çıkan deterjanlı atıksu ve filtre tekstil havı
+MAT-386,"Beyaz Eşya, TV ve Elektronik Tüketici Ürünleri (Ticari/Dağıtım)",Elektrik / Elektronik Ticari Ürün,"Bölge lojistik deposundan dağıtımı yapılan buzdolabı, çamaşır/bulaşık makinesi, TV, klima ve küçük ev aletleri"
+MAT-387,Otomotiv ve Endüstriyel Kablo Demeti (Wire Harness),Elektrik / Otomotiv Ürünü,"Otomotiv (far, ayna, OBC, koltuk, motor kontrol) ve endüstriyel sistemler için konnektörlü kablo grupları"
+MAT-388,"İşlenmiş Tıbbi-Aromatik Bitkiler, Baharatlar ve Uçucu Yağlar",Gıda / Tarım Ürünü,"Temizlenmiş, elenmiş, öğütülmüş kekik, defne, adaçayı, biberiye, keçiboynuzu tozu ve buhar distilasyonu uçucu yağlar"
+MAT-389,"Ham Tıbbi-Aromatik Bitki, Baharat ve Keçiboynuzu",Tarım / Hammadde,"İşleme tesisine giren kurutulmuş/ham kekik, defne yaprağı, adaçayı, biberiye, kimyon, rezene ve keçiboynuzu"
+MAT-390,"Bitkisel İşleme Posası, Sap ve Elek Altı Biyokütle Atığı",Organik / Biyokütle Atığı,"Baharat temizleme, eleme, öğütme ve buhar distilasyonu proseslerinden çıkan sap, toz ve posa biyokütlesi"
+MAT-391,"Ham Kağıt, Kraft, Fluting ve Kuşe Karton Bobin",Kağıt / Hammadde,"Oluklu mukavva, ofset karton kutu ve kağıt gıda kabı üretiminde kullanılan selüloz esaslı kağıt/karton rulolar"
+MAT-392,Kağıt ve Oluklu Mukavva Kesim Firesi (Kırpıntı),Kağıt Atığı,"Ofset baskı, kalıplı kesim ve koli üretim hatlarından çıkan temiz geri dönüştürülebilir kağıt/karton kırpıntısı"
+MAT-393,Ham Pamuk Elyafı (Balya Pamuk),Tekstil / Hammadde,Ring/penye/open-end pamuk ipliği eğirme tesislerine giren çırçırlanmış doğal pamuk elyafı
+MAT-394,Pamuk İplik Eğirme Telefi (Penye / Tarak / Üstübü),Tekstil Atığı,"Harman-hallaç, tarak, penye ve iplik eğirme hatlarından çıkan kısa pamuk lifi ve iplik telefleri"
+MAT-395,Perakende Gıda ve Hızlı Tüketim Ürünleri (Dağıtım),Gıda / Ticari Ürün,"Zincir market bölge dağıtım deposundan mağazalara sevk edilen paketli gıda, temizlik ve temel tüketim ürünleri"
+MAT-396,Yol Çizgi Makinesi ve Havasız (Airless) Boya Pompası,Makine Ürünü,"Yatay trafik işaretleme yol çizgi makineleri, cam küreciği/boya uygulama ekipmanları ve havasız boya pompaları"
+MAT-397,"Süt ve Süt Ürünleri (UHT Süt, Yoğurt, Ayran, Peynir, Tereyağı)",Gıda Ürünü,"Pastörize/UHT süt, fermente süt ürünleri, beyaz/kaşar/özel peynirler, tereyağı, kaymak ve dondurma"
+MAT-398,Peynir Altı Suyu (PAS) ve Süt İşleme Yan Ürünleri,Organik / Gıda Yan Ürünü,Peynir ve süzme yoğurt üretiminden çıkan protein ve laktozca zengin sıvı yan ürün
+MAT-399,"Hazır Giyim, Konfeksiyon ve Ev Tekstili Ürünleri",Tekstil Ürünü,"Kesim, dikim ve ütü-paket süreçlerinden geçmiş giyim ve ev tekstili mamulleri"
+MAT-400,Konfeksiyon Kumaş Kesim Kırpıntısı (Tekstil Firesi),Tekstil Atığı,Konfeksiyon ve ev tekstili pastal kesim masalarından çıkan pamuk/polyester/karışım kumaş parçaları
+MAT-401,Örgü Teli ve Tel Çit Sistemleri,Metal / Yapı Ürünü,Galvanizli veya PVC kaplı çelik telden örülerek üretilen çevre güvenlik ve tarım çit telleri
+MAT-402,"Plastik Taşıma, Hal ve İhracat Kasası",Plastik Ürünü,"Tarım, hal, gıda ve sanayi lojistiğinde kullanılan enjeksiyon kalıplı PP/HDPE taşıma kasaları"
+MAT-403,"Otomotiv Body Kit, Tampon ve Kişiselleştirme Aksesuarları",Otomotiv / Plastik Ürün,"Araç dış/iç görünüm yenileme (facelift) tampon, body kit, far seti ve trim aksesuarları"
+MAT-404,Cerrahi El Aletleri (KBB Tıbbi Cihaz),Medikal / Metal Ürünü,"Kulak Burun Boğaz (KBB) mikrocerrahi, endoskopik sinüs ve rinoplasti ameliyatlarına yönelik paslanmaz çelik el aletleri"
+MAT-405,Mermer ve Granit İşleme Makineleri,Makine Ürünü,"Doğal taş fabrikalarına yönelik mermer torna, boy-en ebatlama, alın pah ve cila makineleri"
+MAT-406,Toplu Yemek ve Catering Gıda Ürünleri,Gıda / Hizmet Ürünü,Endüstriyel mutfakta pişirilip termobox/ambalajla kurumlara sevk edilen sıcak/soğuk toplu yemek ve köfte ürünleri
+MAT-407,"Taze Sebze-Meyve, Bakliyat ve Temel Gıda Hammaddeleri",Gıda / Hammadde,"Endüstriyel toplu yemek üretiminde kullanılan taze sebze-meyve, et, bakliyat, yağ ve baharat girdileri"
+MAT-408,Organik Mutfak Atığı ve Bitkisel Atık Yağ,Organik / Gıda Atığı,"Sebze-meyve ayıklama kabukları, yemek hazırlık artıkları ve kızartma kaynaklı kullanılmış bitkisel yağlar"
