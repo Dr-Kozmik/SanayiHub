@@ -73,3 +73,24 @@ test('ortak araç farklı sınıfları birleştirmez', () => {
   const load = { kg: 4, start: 1, end: 3, pickup: point, dropoff: point };
   assert.deepEqual(groupLoads([{ ...load, id: '1', compatibility: 'a' }, { ...load, id: '2', compatibility: 'b' }], 10), []);
 });
+
+test('sahiplenilmiş firma kendi ilanına teklif alır, gizlenirse anlaşma engellenir', async (ctx) => {
+  const companyId = (await third('GET', '/auth/me')).body.companyId;
+  const where = { id: companyId };
+  ctx.after(async () => {
+    await t.db.company.update({ where, data: { origin: 'USER', status: 'PENDING' } });
+  });
+  await t.db.company.update({ where, data: { origin: 'RESEARCH', status: 'ACTIVE', visibility: 'PUBLIC' } });
+  const posted = await third('POST', '/listings', {
+    kind: 'SUPPLY', materialId, title: 'Beyan ' + randomUUID(), quantity: '20', unit: 'kg',
+    legalClass: 'PRODUCT', unitPriceMinor: 100, publish: true,
+  });
+  assert.equal(posted.status, 201);
+  assert.equal(posted.body.origin, 'USER');
+  const result = await buyer('POST', '/offers', { listingId: posted.body.id, quantity: '2', unitPriceMinor: 100 }, { 'idempotency-key': randomUUID() });
+  assert.equal(result.status, 201);
+  await t.db.company.update({ where, data: { status: 'HIDDEN' } });
+  const decision = await third('POST', '/offers/' + result.body.id + '/decision', { action: 'accept', version: 1 });
+  assert.ok([403, 409].includes(decision.status));
+  assert.equal((await t.db.offer.findUniqueOrThrow({ where: { id: result.body.id } })).status, 'PENDING');
+});

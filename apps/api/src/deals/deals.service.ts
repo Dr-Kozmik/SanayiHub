@@ -64,7 +64,7 @@ export class DealsService {
     if (own.status !== 'ACTIVE') throw new ConflictException('Firmanız onaylandıktan sonra teklif verebilir');
     const listing = await this.db.listing.findFirst({ where: { id: input.listingId, status: 'ACTIVE', company: visibleCompanies(actor) } });
     if (!listing) throw new NotFoundException('İlan bulunamadı');
-    if (listing.origin === 'RESEARCH' || !await this.db.company.count({ where: { id: listing.companyId, origin: { not: 'RESEARCH' }, status: 'ACTIVE' } }))
+    if (listing.origin === 'RESEARCH' || !await this.db.company.count({ where: { id: listing.companyId, status: 'ACTIVE', OR: [{ origin: { not: 'RESEARCH' } }, { memberships: { some: { role: 'COMPANY_ADMIN' } } }] } }))
       throw new ConflictException('Doğrulanmamış araştırma kaydına teklif verilemez');
     validateTrade(listing.tradeType, input.unitPriceMinor, input.barterTerms);
     if (listing.companyId === companyId) throw new BadRequestException('Kendi ilanınıza teklif veremezsiniz');
@@ -107,6 +107,9 @@ export class DealsService {
     if (input.action === 'counter') validateTrade(offer.tradeType, input.unitPriceMinor!, input.barterTerms);
     const terms = { barterTerms: input.barterTerms ?? null, quantity: input.quantity ?? offer.quantity, unitPriceMinor: input.unitPriceMinor ?? offer.unitPriceMinor };
     await this.db.$transaction(async (tx) => {
+      if ((input.action === 'accept' || input.action === 'counter') &&
+          (await tx.company.count({ where: { id: { in: [companyId, other] }, status: 'ACTIVE' } })) !== 2)
+        throw new ConflictException('İşlem için iki firma da etkin olmalı');
       const data: Prisma.OfferUpdateManyMutationInput & { turnCompanyId?: string } =
         input.action === 'counter' ? { ...terms, turnCompanyId: other, version: { increment: 1 } }
           : { status: ({ accept: 'ACCEPTED', reject: 'REJECTED', withdraw: 'WITHDRAWN' } as const)[input.action], version: { increment: 1 } };
