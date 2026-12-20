@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { GoogleGenAI, type Content, type GenerateContentParameters, type GenerateContentResponse } from '@google/genai';
 import { z } from 'zod';
 import { DbService } from '../db.service.js';
@@ -25,10 +25,18 @@ const plan = z.object({
   choice,
   hash: z.string(),
 });
+const chatSchema = z.object({ reply: z.string().trim().min(1).max(900), search: z.string().trim().max(160).nullable() });
+const chatRules = `Bu turda araç yok ve kaynak numarası seçilmez. Yalnız verilen JSON şemasıyla yanıt ver.
+reply: Kullanıcıya 1-4 cümlelik, doğal ve yardımsever Türkçe yanıt. Selamlaşmaya karşılık ver, endüstriyel simbiyoz, atık, enerji, lojistik ve sürdürülebilirlik kavramlarını genel bilgiyle açıkla, gerekiyorsa tek bir netleştirici soru sor. Konu tamamen dışındaysa kibarca konuya dön.
+Gerçek firma adı, fiyat, miktar, oran, mevzuat maddesi veya platformda kayıt olduğu iddiası yazma. Bir arama yaptığını söyleme.
+Selam verilmediyse selamlama ve kendini tanıtma; doğrudan konuya gir. Önceki mesajları göremezsin: "ister misiniz" gibi evet/hayır teklifi yapma, bunun yerine yazılabilecek örnek bir cümle öner, örneğin "500 kg alüminyum için alıcı bul".
+SİMBİYOZ: sanayi bölgesindeki firmaların atık, yan ürün, malzeme, kapasite, enerji ve taşımayı eşleştirdiği platform.
+search: Kullanıcı belirli bir malzeme için alıcı veya tedarikçi, firma listesi ya da enerji analizi istiyorsa isteği kısa bir aramaya çevir: "talaş için alıcı bul", "ahşap palet tedarikçisi bul", "metal sektöründeki firmaları göster", "enerji tüketimini analiz et". Metinde elden çıkarılacak ya da aranan somut bir malzeme geçiyorsa search mutlaka dolu olsun. Malzeme belli değilse veya soru genelse null.`;
 type Run = (name: string, args: unknown) => Promise<Card[]>;
 type Reply = Pick<GenerateContentResponse, 'candidates' | 'usageMetadata'>;
 @Injectable()
 export class GeminiService {
+  private readonly log = new Logger('Gemini');
   private active = 0;
   private cooldown = 0;
   private inflight = new Set<string>();
@@ -46,7 +54,8 @@ export class GeminiService {
     instruction: string,
     config: GenerateContentParameters['config'],
     deadline: number,
-  ) {
+    retry = true,
+  ): Promise<Content | undefined> {
     const timeout = deadline - Date.now();
     if (
       timeout <= 0 ||
@@ -78,11 +87,17 @@ export class GeminiService {
         .$executeRaw`UPDATE "AiUsage" SET successes=successes+1,"inputTokens"="inputTokens"+${u?.promptTokenCount ?? 0},"outputTokens"="outputTokens"+${u?.candidatesTokenCount ?? 0},"thinkingTokens"="thinkingTokens"+${u?.thoughtsTokenCount ?? 0} WHERE day=CURRENT_DATE AND scope IN (${userId},'global')`;
       return result.candidates?.[0]?.content;
     } catch (e) {
-      if (Number((e as { status?: number }).status) >= 429) this.cooldown = Date.now() + 60000;
-      throw e;
+      const status = Number((e as { status?: number }).status) || 0;
+      // Yalnız durum kodu yazılır; kullanıcı metni ve anahtar günlüğe girmez.
+      this.log.warn(`Gemini isteği başarısız: ${status || (e as Error).message?.slice(0, 20) || 'bilinmiyor'}`);
+      if (status === 429) this.cooldown = Date.now() + 60000;
+      if (status < 500 || !retry) throw e;
     } finally {
       this.active--;
     }
+    // Geçici sunucu hatası bir kez yinelenir; yineleme de kotadan düşer.
+    await new Promise((r) => setTimeout(r, 400));
+    return this.request(userId, contents, instruction, config, deadline, false);
   }
   private deadline() {
     return Date.now() + limit('GEMINI_TIMEOUT_MS', 10000, 30000);
@@ -104,6 +119,22 @@ export class GeminiService {
       const output = intentSchema.parse(JSON.parse(answer?.parts?.find((p) => p.text && !p.thought)?.text ?? 'null'));
       await this.db.aiCache.createMany({ data: [{ key, output }], skipDuplicates: true });
       return output;
+    } catch {
+      return null;
+    }
+  }
+  /** Kuralların anlamadığı soruya serbest yanıt. Yalnız kullanıcının metni gönderilir; platform verisi gönderilmez. */
+  async chat(text: string, userId: string) {
+    if (!this.enabled) return null;
+    try {
+      const answer = await this.request(
+        userId,
+        [{ role: 'user', parts: [{ text }] }],
+        chatRules,
+        { responseMimeType: 'application/json', responseJsonSchema: z.toJSONSchema(chatSchema) },
+        this.deadline(),
+      );
+      return chatSchema.parse(JSON.parse(answer?.parts?.find((p) => p.text && !p.thought)?.text ?? 'null'));
     } catch {
       return null;
     }

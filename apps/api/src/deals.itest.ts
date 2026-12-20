@@ -121,7 +121,7 @@ test('Gemini: kapalıyken çağrı yok; sahte sağlayıcıyla doğrulama, önbel
   const userId = randomUUID();
   assert.equal(await gemini.classify('belirsiz', userId), null);
   assert.equal(calls, 0);
-  Object.assign(process.env, { GEMINI_ENABLED: 'true', GEMINI_API_KEY: 'sahte', GEMINI_MODEL: 'sahte', GEMINI_DAILY_CALL_LIMIT: '1000' });
+  Object.assign(process.env, { GEMINI_ENABLED: 'true', GEMINI_API_KEY: 'sahte', GEMINI_MODEL: 'sahte', GEMINI_DAILY_CALL_LIMIT: '1000', GEMINI_USER_DAILY_LIMIT: '5' });
   try {
     assert.equal((await gemini.classify('belirsiz', userId))?.days, 3);
     await gemini.classify('belirsiz', userId);

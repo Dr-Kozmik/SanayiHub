@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { detectIntent, findMaterials, parseQuantity } from './intent.js';
+import { detectIntent, findMaterials, similarMaterials, parseQuantity } from './intent.js';
 const materials = ['Alüminyum levha (demo)', 'Alüminyum talaş (demo)', 'Alüminyum', 'Ahşap palet (demo)', 'Karbon Çelik', 'Cam elyaf kumaş (demo)'].map((name) => ({ id: name, name }));
 const names = (t: string) => findMaterials(t, materials).map((m) => m.name);
 test('Türkçe miktar biçimleri', () => {
@@ -27,4 +27,11 @@ test('Atık öneki alıcı malzemesini arama dışında bırakmaz', () => {
   const catalog = [{ id: 'MAT-101', name: 'Atık Plastik Hurdası (PE / PP / Karışık Termoplastik)' }];
   assert.deepEqual(findMaterials('Atık Plastik Hurdası tedarikçisi bul', catalog), catalog);
   assert.deepEqual(findMaterials('Atık', catalog), []);
+});
+
+test('tam yazılan çok sözcüklü malzeme benzerine kaymaz, belirsiz sözcük seçenek sunar', () => {
+  const list = ['Alüminyum levha (demo)', 'Alüminyum talaş (demo)', 'Ahşap Talaşı ve Tozu'].map((name) => ({ id: name, name }));
+  assert.deepEqual(findMaterials('300 kg alüminyum talaş için alıcı bul', list).map((m) => m.name), ['Alüminyum talaş (demo)']);
+  assert.equal(findMaterials('500 kg alüminyum için alıcı bul', list).length, 2);
+  assert.deepEqual(similarMaterials('talaş için alıcı bul', list.map((m) => m.name)), ['Ahşap Talaşı ve Tozu', 'Alüminyum talaş (demo)']);
 });

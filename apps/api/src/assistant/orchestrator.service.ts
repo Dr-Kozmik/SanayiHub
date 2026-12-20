@@ -193,7 +193,37 @@ export class OrchestratorService {
       return {...generic('listing_draft',cards),draft,material:base.material,
         missingFields:['Kalite', 'Tarih aralığı', ...(supply?['Yasal sınıf']:[])]};
     }
-    if (q.allowExternalAI && this.gemini.enabled && (!traditional.length || name)) {
+    const chat = async () => {
+      state.attempted = true;
+      const reply = await this.gemini.chat(text, actor.userId);
+      if (!reply) return null;
+      // Arama metni modelden gelir; sonuçlar yine yetkili yerel sorgudan oluşur.
+      if (reply.search && !unsafe(reply.search)) {
+        const typed = parseQuantity(text);
+        const amount = typed.quantity ? String(typed.quantity).replace('.', ',') + ' ' + typed.unit : '500 kg';
+        const search = typed.quantity && !parseQuantity(reply.search).quantity ? amount + ' ' + reply.search : reply.search;
+        const found = await this.tools.rules.query(actor, { zoneId, text: search });
+        const cards = baseline(found);
+        const material = 'material' in found ? found.material : undefined;
+        if (cards.length || (material && found.intent === 'resource_match' && 'quantity' in found && found.quantity))
+          return { ...found, query: text, provider: 'gemini' as const, cards };
+        // Kesin sonuç yoksa katalogdaki malzemeler seçenek olur; model malzeme adı veya sonuç üretemez.
+        const names = material ? [material.name] : await this.tools.rules.similarMaterials(reply.search);
+        if (names.length)
+          return {
+            ...generic('chat', [], material ? `${material.name} için miktar da gerekli. Örnek bir arama seçin veya kendi miktarınızı yazın.` : 'Kayıtlarda buna yakın malzemeler var. Hangisini kastettiğinizi seçin.', 'gemini'),
+            suggestions: names.map((n) => `${amount} ${n} ${/tedarik|satan|ureten/.test(fold(search)) ? 'tedarikçisi bul' : 'için alıcı bul'}`),
+          };
+      }
+      return { ...generic('chat', [], reply.reply, 'gemini'), suggestions: base.suggestions };
+    };
+    const external = q.allowExternalAI && this.gemini.enabled;
+    const unclear = !name && (base.title === 'Bu isteği anlayamadım' || (base.intent === 'resource_match' && !traditional.length));
+    if (external && unclear) {
+      const answer = await chat();
+      if (answer) return answer;
+    }
+    if (external && !unclear && (!traditional.length || name)) {
       state.attempted = true;
       const result = await this.gemini.consult(actor, zoneId, text, { intent: memory?.intent, count: previous.length }, run);
       if (result?.length) {
@@ -209,6 +239,10 @@ export class OrchestratorService {
         name,
         name.includes('energy') ? { days: Math.min(31, Math.max(1, Number(t.match(/(\d+)\s*gun/)?.[1] ?? 7))) } : {},
       );
+      if (external && name === 'search_knowledge_base' && !cards.length) {
+        const answer = await chat();
+        if (answer) return answer;
+      }
       if (name === 'prepare_listing_draft' && 'draft' in base && base.draft && cards.length)
         return { ...base, cards, summary: cards[0]!.detail };
       if ('operations' in base && base.operations) return { ...base, cards: cards.length ? cards : traditional };

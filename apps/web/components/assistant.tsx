@@ -214,7 +214,7 @@ export function Results({
   const list = <ul className="space-y-2">{cards}</ul>;
   return (
     <div className="my-3 space-y-2 text-sm">
-      <Badge>{providers[r.providerState] ?? 'Sağlayıcı bilinmiyor'}</Badge>
+      <Badge>{r.intent === 'chat' ? 'Gemini · Genel yanıt' : providers[r.providerState] ?? 'Sağlayıcı bilinmiyor'}</Badge>
       {r.status === 'missing_data' && <p>Yeterli kayıt bulunamadı.</p>}
       {preview && (
         <div className="rounded-lg bg-amber-50 p-3 text-amber-950">
